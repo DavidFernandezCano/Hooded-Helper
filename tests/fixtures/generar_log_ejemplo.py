@@ -46,8 +46,10 @@ def sube(nivel, clase="Monk"):
     msg(f": {PJ} ({clase}) is now level {nivel}")
 
 
-def pasiva(n, nombre):
-    msg(f"Successfully allocated passive skill id: nodo_{n}, name: {nombre}", "DEBUG")
+def pasiva(n, nombre, quitar=False, id_=None):
+    # formato real: "Successfully allocated passive skill id: melee17, name: Melee Damage" (cliente en inglés)
+    accion = "unallocated" if quitar else "allocated"
+    msg(f"Successfully {accion} passive skill id: {id_ or f'nodo_{n}'}, name: {nombre}", "DEBUG")
 
 
 def marca(n):
@@ -112,6 +114,9 @@ sube(18)
 area("G2_2", 19, "Traitor's Passage")
 sube(19)
 pasiva(102, "Ice Breaker")
+pasiva(104, "Thin Ice", id_="cold_notable4")          # pasiva clave de la build de ejemplo (tramo 13-25)
+pasiva(105, "Melee Damage", id_="melee17")
+pasiva(105, "Melee Damage", quitar=True, id_="melee17")  # respec: deja de estar asignada
 area("G2_3", 20, "The Halani Gates")
 sube(20)
 area("G2_4_1", 21, "Keth")
@@ -138,6 +143,7 @@ marca(1)
 area("G2_8", 28, "Deshar")
 msg(": You have received 2 Passive Skill Points.")
 pasiva(103, "Flow Like Water")
+pasiva(106, "Glaciation", id_="cold_notable9")       # pasiva clave del tramo 26-40: aviso en directo
 marca(2)
 # ------------------------------------------------------------------ trozo 2: Path of Mourning y Spires
 area("G2_9_1", 29, "Path of Mourning")

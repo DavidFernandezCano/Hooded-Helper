@@ -169,10 +169,11 @@ doc = {
             "bases": [
                 b("arma", "Engraved Knife", 27, 27, ARMA, "Físico > rayo plano > +nivel melee"),
             ],
-            "pasivas": [{"nombre": "Prospero's Blade", "nota": "1ª ascendencia (Assassin) tras Balbala; da Prospero's Coins"}],
+            "pasivas": [FLW, EOS, CA, MS],
             "consejos": [
                 c("HAZ", "1ª ascendencia: Balbala (acto 2) suelta su Barya; supera el Trial of the Sekhemas.", True),
                 c("INFO", "Nv 22: Poison Trap rompe armadura, pero pide una trampa en el set de armas 2."),
+                c("INFO", "Ascendencia Assassin: 1º Prospero's Blade (da Prospero's Coins)."),
                 c("INFO", "Brutality I no reduce el daño de caos en la 1.0 (FAQ de la guía)."),
             ],
         },
@@ -193,11 +194,12 @@ doc = {
                 b("botas", "Hunting Shoes", 33, 35, BOTAS, ""),
                 b("amuleto", "Stellar Amulet", 24, 38, ["nivel_melee", "vida", "res_elem"], "+nivel melee > vida > res"),
             ],
-            "pasivas": [{"nombre": "Reaper's Touch", "nota": "Ascendencia: +daño contra únicos; la guía la pone tras Prospero's Blade"}],
+            "pasivas": [FLW, EOS, CA, MS],
             "consejos": [
                 c("HAZ", "Azak Bog: Grim Bargain si Blade of Night aún mata de un golpe; si no, Herald of Plague.", True),
                 c("INFO", "Nv 31: Electrocution Trap con Innervate da un 25 % del daño como rayo; la guía lo probará."),
                 c("COMPRA", "Amuleto: +nivel a melee antes que vida y resistencias."),
+                c("INFO", "Ascendencia: Reaper's Touch (+daño a únicos) tras Prospero's Blade."),
             ],
         },
         {
@@ -217,11 +219,12 @@ doc = {
                 b("guantes", "Cambric Wraps", 51, 52, ["dano_fisico", "nivel_melee", "velocidad_ataque", "vida"], ""),
                 b("arma", "Arcane Dirk", 56, 56, ARMA, "Busca dos"),
             ],
-            "pasivas": [{"nombre": "Soul Collector", "nota": "Ascendencia con la Barya de nv 60: rachas de muertes"}],
+            "pasivas": [FLW, EOS, CA, MS],
             "consejos": [
                 c("HAZ", "Isle of Kin: Lesser Jeweller's Orb para el 3er soporte de Blade of Night.", True),
                 c("COMPRA", "Anillos: físico plano > rayo plano > fuego/frío plano > resistencias y vida."),
                 c("VIGILA", "Botas: no cambies si pierdes velocidad de movimiento, aunque ganes vida o res."),
+                c("INFO", "Ascendencia con la Barya de nv 60: Soul Collector (rachas de muertes)."),
             ],
         },
         {
@@ -241,11 +244,12 @@ doc = {
                 b("botas", "Bladed Shoes", 65, 67, BOTAS, ""),
                 b("casco", "Brigand Mask", 65, 68, DEF, ""),
             ],
-            "pasivas": [{"nombre": "Elusive Shade", "nota": "4ª ascendencia probable según la guía: sigilo y esquiva"}],
+            "pasivas": [FLW, EOS, CA, MS],
             "consejos": [
                 c("COMPRA", "Dagas de mapas: % físico + físico plano, rayo plano y +nivel a melee."),
                 c("COMPRA", "Casco y pechera: vida y resistencias; cualquier tipo de defensa vale."),
                 c("INFO", "La guía es de leveling y teórica (previa a la 1.0): el autor la irá actualizando."),
+                c("INFO", "4ª ascendencia probable: Elusive Shade (sigilo y esquiva) [?]"),
             ],
         },
     ],

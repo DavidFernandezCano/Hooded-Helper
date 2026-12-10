@@ -94,6 +94,8 @@ function Prueba-Modo([string]$m) {
 
     Write-Host "=== integración: $m" -ForegroundColor Cyan
     $env:HH_IT_DIR = $it
+    # sin log: que el programa no encuentre el Client.txt real del PC (solo lectura, pero es personal)
+    $env:HH_PRUEBAS_SIN_LOG = $(if ($m -eq 'sinlog') { '1' } else { '' })
     $psi = New-Object Diagnostics.ProcessStartInfo
     $psi.FileName = $Ahk
     $psi.Arguments = "/ErrorStdOut=UTF-8 `"$(Join-Path $tests 'integracion_driver.ahk')`""
@@ -132,7 +134,7 @@ function Prueba-Modo([string]$m) {
 
 $fallos = 0
 foreach ($m in $Modo) { if (-not (Prueba-Modo $m)) { $fallos++ } }
-Remove-Item Env:HH_IT_DIR -ErrorAction SilentlyContinue
+Remove-Item Env:HH_IT_DIR, Env:HH_PRUEBAS_SIN_LOG -ErrorAction SilentlyContinue
 Write-Host ''
 Write-Host ($(if ($fallos) { "INTEGRACIÓN: $fallos modo(s) con fallos" } else { "INTEGRACIÓN OK ($($Modo.Count) modos)" }))
 exit $(if ($fallos) { 1 } else { 0 })

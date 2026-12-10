@@ -44,13 +44,13 @@ Para una sola prueba AHK sin el lanzador:
 
 ## Modo oculto (por defecto) y `-Visible`
 
-Por defecto **no se ve nada en pantalla** y puedes seguir trabajando mientras corren. El lanzador crea un
-escritorio Win32 aparte, `hh_pruebas_<PID>` (`CreateDesktop` en la estación `WinSta0`), y se relanza a sí mismo
-dentro con `CreateProcess` (`STARTUPINFO.lpDesktop = "WinSta0\hh_pruebas_<PID>"`), uno por ejecución.
-Todo lo que abren las pruebas nace en ese escritorio, que nunca se muestra. La salida vuelve por una tubería
-y se reimprime con sus colores.
-Un *job* con `KILL_ON_JOB_CLOSE` cierra todo lo que hayan abierto las pruebas al acabar (también con Ctrl+C) y
-el escritorio desaparece solo cuando ya no queda nada en él.
+Por defecto **no se ve nada en pantalla** y puedes seguir trabajando mientras corren. Cada prueba se lanza
+con `CreateProcess` en un escritorio Win32 nuevo, `hh_pruebas_<PID>_<n>` (`CreateDesktop` en la estación
+`WinSta0` y `STARTUPINFO.lpDesktop`), que nunca se muestra; todo lo que abre (ventanas de AHK, el programa de
+la integración...) nace allí. Uno por prueba y no uno para todas: un escritorio oculto guarda estado de
+activación de las pruebas anteriores, y con uno compartido `demo_regex` fallaba o se colgaba en el menú
+después de `demo_wizard`. Un *job* con `KILL_ON_JOB_CLOSE` mata la prueba y todo lo que haya abierto al
+acabar, al pasarse de tiempo o con Ctrl+C, y el escritorio desaparece solo cuando ya no queda nada en él.
 
 En un escritorio que no es el de entrada Windows no da ventana en primer plano (`GetForegroundWindow` y
 `WinExist("A")` devuelven 0) y bloquea la entrada simulada (`SendInput`, `Click`, `Send`, `SetCursorPos`
@@ -59,15 +59,27 @@ fallan con acceso denegado; no se escapa nada a tu escritorio). Por eso el lanza
 
 - `demo_toasts`: «no roba el foco» se comprueba con la ventana activa del hilo (`GetActiveWindow`); el
   «juego» falso y los avisos son del mismo hilo, así que un aviso que se activase por error también se vería.
-- `demo_regex`: igual para el foco, y los clics reales y las teclas del menú se mandan como mensajes
-  (`WM_LBUTTONDOWN/UP`, `WM_RBUTTONDOWN/UP` y `WM_KEYDOWN` a la ventana `#32768` del menú), que recorren el
-  mismo código del botón. Lo único que no se prueba así es la ruta del ratón físico (que Windows genere
-  `WM_MOUSEACTIVATE` al hacer clic); `WM_MOUSEACTIVATE -> MA_NOACTIVATE` se comprueba aparte con `SendMessage`.
+- `demo_regex`: igual para el foco; los clics reales se mandan como mensajes (`WM_LBUTTONDOWN/UP`,
+  `WM_RBUTTONDOWN/UP`), que recorren el mismo código del botón, y en el menú el ayudante elige la entrada con
+  los mensajes de la ventana `#32768` (`MN_SELECTITEM` y `MN_BUTTONDOWN/UP`, comprobando el resaltado) en vez
+  de con las flechas e Intro: los `WM_KEYDOWN` enviados al menú se perdían a veces y la prueba se colgaba.
+  Lo que no se prueba así es la ruta del ratón y el teclado físicos (que Windows genere `WM_MOUSEACTIVATE`
+  al hacer clic); `WM_MOUSEACTIVATE -> MA_NOACTIVATE` se comprueba aparte con `SendMessage`. El menú sale
+  pegado al borde derecho porque no se puede mover el cursor (en las capturas se ve así).
+  «Al cerrar el menú se devuelve el foco a la ventana del juego» **se salta** (sale un `aviso:`): sin
+  ventana en primer plano `RegexButton` no sabe a quién devolverlo y el resultado dependería del escritorio,
+  no del código. Por eso en modo oculto `demo_regex` da un PASS menos que con `-Visible`.
+
+Un cuadro de diálogo (por ejemplo el de error de AHK) en un escritorio oculto no lo cierra nadie: la prueba
+acaba por **tiempo agotado**. Para verlo, repítela con `-Capturas` (la captura sale con el cuadro) o con
+`-Visible`. Por eso `integracion_driver.ahk` tiene su propio `OnError` (imprime `FALLO` y sale) y reintenta
+hasta 3 s si `Client.txt` está ocupado un instante (error 32 al añadir líneas; pasaba de vez en cuando en
+el modo `en` y avisa con `aviso: Client.txt ocupado...`).
 
 Para probarlo todo con entrada real usa **`-Visible`** (el modo de siempre): las ventanas salen en tu
 escritorio y entonces **no toques el ratón ni el teclado** mientras corren las demos (abren ventanas, simulan
 clics y miran qué ventana tiene el foco). En los dos modos las pruebas van una detrás de otra, nunca en
-paralelo, y **no lances dos ejecuciones a la vez**: aunque cada una tenga su escritorio, comparten el
+paralelo, y **no lances dos ejecuciones a la vez**: aunque cada prueba tenga su escritorio, comparten el
 portapapeles y las carpetas de `%TEMP%` (`hh_demo_regex`, `hh_it_<modo>`...).
 
 Ojo en los dos modos: el portapapeles es de la estación de ventanas, no del escritorio, así que `demo_regex`
@@ -79,9 +91,9 @@ El lanzador crea una carpeta temporal y la pasa a las pruebas en la variable `AH
 quiere una captura crea `<AHKCAP_DIR>\req_<nombre>` y espera a que aparezca `done_<nombre>`. Un vigilante en
 segundo plano del propio lanzador ve la petición, captura la pantalla virtual completa (todos los monitores)
 y la guarda en `tests\capturas\<prueba>\<nombre>.png`. En el modo oculto no hay pantalla que copiar
-(`CopyFromScreen` falla con «controlador no válido»): se pinta cada ventana visible del escritorio
-oculto con `PrintWindow`, de abajo arriba en el orden Z, sobre fondo negro y en su sitio de la pantalla
-virtual. Salen con el marco clásico de Windows y sin la transparencia de los avisos; para capturas idénticas
+(`CopyFromScreen` falla con «controlador no válido»): un hilo que se pasa al escritorio de la prueba
+(`SetThreadDesktop`) pinta cada ventana visible con `PrintWindow`, de abajo arriba en el orden Z, sobre fondo
+negro y en su sitio de la pantalla virtual. Salen con el marco clásico de Windows y sin la transparencia de los avisos; para capturas idénticas
 a lo que ve el jugador usa `-Capturas -Visible`. Sin `-Capturas` no hay `AHKCAP_DIR` y las demos se
 saltan las capturas. `demo_ajustes` y `demo_settings_v11` reciben además el argumento `cap`.
 `tests\capturas\` está en el `.gitignore`.

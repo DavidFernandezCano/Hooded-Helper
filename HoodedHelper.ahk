@@ -91,6 +91,7 @@ class App {
     static lr := ""
     static lastAreaToast := ""
     static zoneToasted := Map()
+    static passiveToasted := Map()      ; "personaje|pasiva" -> true (aviso de pasiva clave, una vez)
     static vista := ""
     static gamePanelOpen := false   ; tienda (M) u otro panel del juego a pantalla completa abierto
     static chatOpen := false        ; escribiendo en el chat (Intro): no interpretar teclas
@@ -270,8 +271,8 @@ class App {
             this.tail := ""
         }
         p := Trim(this.cfg["general"]["rutaLog"])
-        if (p = "" || !FileExist(p))
-            p := FindClientLog()
+        if (p = "" || !FileExist(p))   ; HH_PRUEBAS_SIN_LOG=1: pruebas sin buscar el Client.txt real del PC
+            p := EnvGet("HH_PRUEBAS_SIN_LOG") = "1" ? "" : FindClientLog()
         this.logPath := p
         if (p = "") {
             this.Refresh()
@@ -324,7 +325,7 @@ class App {
         if this.replaying
             return
         type := ev["type"]
-        if (type = "area" || type = "level" || type = "death") {
+        if (type = "area" || type = "level" || type = "death" || type = "passive") {
             this.Refresh()
             if (type != "area")
                 this.WakeUp()
@@ -347,6 +348,28 @@ class App {
             case "death":
                 if this._IsOwn(ev)
                     this.ToastEvent("muerte", I18n.T("main.muerte.titulo"), I18n.T("main.muerte.cab", this.gs.deaths))
+            case "passive":
+                this.ToastPassive()
+        }
+    }
+
+    ; Pasiva clave de la build recién asignada en el juego: aviso corto, una vez por pasiva y personaje
+    static ToastPassive() {
+        lp := this.gs.lastPassive
+        if (!this.bd || !(lp is Map) || lp["dir"] != "allocated" || !lp["nueva"])
+            return
+        for p in this.bd.PasivasTodas() {
+            if !(GameState.PassiveKey(p["nombre"]) = GameState.PassiveKey(lp["name"])
+                || (p["id"] != "" && GameState.PassiveKey(p["id"]) = GameState.PassiveKey(lp["id"])))
+                continue
+            k := this.gs.character "|" GameState.PassiveKey(p["nombre"])
+            if this.passiveToasted.Has(k)
+                return
+            this.passiveToasted[k] := true
+            this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.pasiva.titulo", p["nombre"]),
+                "cabecera", I18n.T("main.pasiva.cab"), "duracionMs", 5000,
+                "lineas", p["nota"] != "" ? [Map("tipo", "INFO", "texto", p["nota"])] : []))
+            return
         }
     }
 
@@ -686,7 +709,9 @@ class App {
                 for gm in vm["gemas"]          ; color de cada soporte (fondo teñido en el panel)
                     gm["colores"] := GemColors.ForList(gm.Get("soportes", []))
                 vm["bases"] := this.bd.SiguientesBases(n, 2)
-                vm["pasivas"] := this.bd.Pasivas(n)
+                ; pasivas clave del tramo con "hecha" (asignada según el log): primero las que faltan; si ya
+                ; están todas, se ven las hechas con ✓ (no se mezclan con las del tramo siguiente)
+                vm["pasivas"] := this.gs.MarkPassives(this.bd.Pasivas(n))
                 for c in this.bd.Consejos(n)
                     notas.Push(Map("tipo", c["tipo"], "texto", c["texto"], "importante", c["importante"], "usuario", false))
             } catch as e
@@ -1066,7 +1091,12 @@ class App {
     static CheckUpdates(manual := false) {
         if manual
             this.CheckProgramVersion(true)   ; asíncrono: el botón de Ajustes mira también el programa
-        url := this.UpdCfg("url", Updater.UrlOficial)
+        ; url vacía a propósito = actualizaciones desactivadas (UpdCfg trata "" como "falta" y daría la oficial)
+        url := Updater.UrlOficial
+        try {
+            if (this.cfg.Has("actualizacion") && this.cfg["actualizacion"].Has("url"))
+                url := Trim(String(this.cfg["actualizacion"]["url"]))
+        }
         if (url = "") {
             if manual
                 try this.settings.SetUpdateStatus(I18n.T("main.upd.desactivadas"))

@@ -9,8 +9,8 @@
     alguna línea que empieza por FAIL o FALLO, se pasa del tiempo máximo o escribe algo en stderr.
     Al final saca una tabla resumen y sale con 0 (todo bien) o 1 (algún fallo).
 
-    Por defecto todo corre en un escritorio Win32 aparte ('hh_pruebas_<PID>') que nunca se muestra: no aparece
-    nada en pantalla y se puede seguir usando el ordenador. Con -Visible corre en el escritorio normal.
+    Por defecto cada prueba corre en un escritorio Win32 nuevo (hh_pruebas_<PID>_<n>) que nunca se muestra:
+    no aparece nada en pantalla y se puede seguir usando el ordenador. Con -Visible corren en tu escritorio.
 
 .PARAMETER Ahk
     Ruta de AutoHotkey64.exe v2. Si no se da: C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe y luego el PATH.
@@ -29,7 +29,7 @@
 
 .PARAMETER Visible
     Ejecuta las pruebas en tu escritorio, viendo las ventanas (no toques ratón ni teclado mientras tanto).
-    Sin -Visible van al escritorio oculto 'hh_pruebas_<PID>'; allí demo_toasts y demo_regex comprueban el foco con
+    Sin -Visible van a escritorios ocultos; allí demo_toasts y demo_regex comprueban el foco con
     GetActiveWindow y simulan clics y teclas con mensajes (ver tests\LEEME.md).
 
 .PARAMETER Timeout
@@ -47,34 +47,33 @@ param(
     [switch]$Capturas,
     [switch]$Detalle,
     [int]$Timeout = 120,
-    [switch]$Visible,
-    # Uso interno: lo pone el propio lanzador al relanzarse dentro del escritorio oculto
-    [Parameter(DontShow)][switch]$EnEscritorioOculto
+    [switch]$Visible
 )
 
 $ErrorActionPreference = 'Stop'
 $tests = $PSScriptRoot
 $raiz = Split-Path $tests -Parent
-# Uno por ejecución (con el PID): CreateDesktop con un nombre que ya existe abre ese escritorio, y dos
-# ejecuciones a la vez en el mismo escritorio se pisarían el foco y los menús
-$nombreEscritorio = $(if ($EnEscritorioOculto -and $env:HH_ESCRITORIO_PRUEBAS) { $env:HH_ESCRITORIO_PRUEBAS } else { "hh_pruebas_$PID" })
+$oculto = -not $Visible
+$nEscritorio = 0
 
 # ------------------------------------------------------------------ modo oculto (por defecto)
-# Se crea un escritorio Win32 aparte (CreateDesktop) en la estación WinSta0 y se relanza este mismo
-# script dentro con CreateProcess (STARTUPINFO.lpDesktop). Todo lo que abran las pruebas (ventanas de
-# AHK, el programa de la integración...) nace en ese escritorio, que nunca se muestra. La salida vuelve
-# por una tubería y aquí se reimprime. Un objeto de trabajo (job) con KILL_ON_JOB_CLOSE garantiza que,
-# al acabar o si se corta con Ctrl+C, no queda ningún proceso de las pruebas vivo en el escritorio.
-function Invoke-EnEscritorioOculto {
-    if (-not ('HoodedHelper.EscritorioOculto' -as [type])) {
-        Add-Type -TypeDefinition @'
+# Cada prueba se lanza con CreateProcess en un escritorio Win32 nuevo (CreateDesktop en la estación WinSta0,
+# STARTUPINFO.lpDesktop), que nunca se muestra; todo lo que abra (ventanas de AHK, el programa de la
+# integración...) nace allí. Uno por prueba: así ninguna hereda el estado de foco que deja la anterior.
+# Un objeto de trabajo (job) con KILL_ON_JOB_CLOSE mata a la prueba y a todo lo que haya abierto al acabar,
+# al pasarse de tiempo o si se corta con Ctrl+C; el escritorio desaparece cuando ya no queda nada en él.
+if ($oculto) {
+    Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System;
+using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 namespace HoodedHelper {
-public sealed class EscritorioOculto : IDisposable {
+public sealed class PruebaOculta : IDisposable {
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct STARTUPINFO {
         public int cb; public string lpReserved; public string lpDesktop; public string lpTitle;
@@ -83,9 +82,20 @@ public sealed class EscritorioOculto : IDisposable {
     }
     [StructLayout(LayoutKind.Sequential)]
     struct PROCESS_INFORMATION { public IntPtr hProcess, hThread; public int dwProcessId, dwThreadId; }
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+    delegate bool EnumProc(IntPtr h, IntPtr l);
+
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     static extern IntPtr CreateDesktop(string name, IntPtr dev, IntPtr devmode, int flags, uint access, IntPtr sa);
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern IntPtr OpenDesktop(string name, int flags, bool inherit, uint access);
     [DllImport("user32.dll", SetLastError = true)] static extern bool CloseDesktop(IntPtr h);
+    [DllImport("user32.dll", SetLastError = true)] static extern bool SetThreadDesktop(IntPtr h);
+    [DllImport("user32.dll")] static extern bool EnumDesktopWindows(IntPtr desk, EnumProc f, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     static extern bool CreateProcess(string app, StringBuilder cmd, IntPtr pa, IntPtr ta, bool inherit, uint flags,
         IntPtr env, string dir, ref STARTUPINFO si, out PROCESS_INFORMATION pi);
@@ -99,45 +109,55 @@ public sealed class EscritorioOculto : IDisposable {
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
 
     IntPtr escritorio, trabajo, proceso;
-    AnonymousPipeServerStream tubo;
-    public StreamReader Salida;
-    public int Pid;
+    AnonymousPipeServerStream tuboOut, tuboErr, tuboIn;
+    public StreamReader Salida, Errores;
+    public string Escritorio;
 
-    public static EscritorioOculto Lanzar(string nombre, string linea, string dir) {
-        var e = new EscritorioOculto();
-        try { e.Iniciar(nombre, linea, dir); } catch { e.Dispose(); throw; }
-        return e;
+    // linea: línea de órdenes completa; entorno: "NOMBRE=valor" (el bloque de entorno entero del proceso)
+    public static PruebaOculta Lanzar(string nombre, string linea, string dir, string[] entorno) {
+        var p = new PruebaOculta();
+        try { p.Iniciar(nombre, linea, dir, entorno); } catch { p.Dispose(); throw; }
+        return p;
     }
 
-    void Iniciar(string nombre, string linea, string dir) {
-        const uint GENERIC_ALL = 0x10000000;
-        escritorio = CreateDesktop(nombre, IntPtr.Zero, IntPtr.Zero, 0, GENERIC_ALL, IntPtr.Zero);
+    void Iniciar(string nombre, string linea, string dir, string[] entorno) {
+        Escritorio = nombre;
+        escritorio = CreateDesktop(nombre, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000 /* GENERIC_ALL */, IntPtr.Zero);
         if (escritorio == IntPtr.Zero) throw new InvalidOperationException("CreateDesktop: error " + Marshal.GetLastWin32Error());
 
         trabajo = CreateJobObject(IntPtr.Zero, null);
         if (trabajo == IntPtr.Zero) throw new InvalidOperationException("CreateJobObject: error " + Marshal.GetLastWin32Error());
-        int tam = IntPtr.Size == 8 ? 144 : 112;             // JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        int tam = IntPtr.Size == 8 ? 144 : 112;              // JOBOBJECT_EXTENDED_LIMIT_INFORMATION
         IntPtr info = Marshal.AllocHGlobal(tam);
         try {
             for (int i = 0; i < tam; i++) Marshal.WriteByte(info, i, 0);
-            Marshal.WriteInt32(info, 16, 0x2000);           // LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            Marshal.WriteInt32(info, 16, 0x2000);            // LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
             if (!SetInformationJobObject(trabajo, 9, info, tam))
                 throw new InvalidOperationException("SetInformationJobObject: error " + Marshal.GetLastWin32Error());
         } finally { Marshal.FreeHGlobal(info); }
 
-        tubo = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable);
-        IntPtr hijo = tubo.ClientSafePipeHandle.DangerousGetHandle();
+        tuboOut = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable);
+        tuboErr = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable);
+        tuboIn = new AnonymousPipeServerStream(PipeDirection.Out, HandleInheritability.Inheritable);
         var si = new STARTUPINFO();
         si.cb = Marshal.SizeOf(typeof(STARTUPINFO));
         si.lpDesktop = "WinSta0\\" + nombre;
-        si.dwFlags = 0x100;                                  // STARTF_USESTDHANDLES
-        si.hStdOutput = hijo; si.hStdError = hijo;
+        si.dwFlags = 0x100;                                   // STARTF_USESTDHANDLES
+        si.hStdInput = tuboIn.ClientSafePipeHandle.DangerousGetHandle();
+        si.hStdOutput = tuboOut.ClientSafePipeHandle.DangerousGetHandle();
+        si.hStdError = tuboErr.ClientSafePipeHandle.DangerousGetHandle();
+
+        var ent = new List<string>(entorno);
+        ent.Sort(StringComparer.OrdinalIgnoreCase);
+        IntPtr bloque = Marshal.StringToHGlobalUni(string.Join("\0", ent.ToArray()) + "\0\0");
         PROCESS_INFORMATION pi;
-        const uint CREATE_SUSPENDED = 0x4, CREATE_NO_WINDOW = 0x08000000;
-        if (!CreateProcess(null, new StringBuilder(linea, 32767), IntPtr.Zero, IntPtr.Zero, true,
-                CREATE_SUSPENDED | CREATE_NO_WINDOW, IntPtr.Zero, dir, ref si, out pi))
-            throw new InvalidOperationException("CreateProcess: error " + Marshal.GetLastWin32Error());
-        proceso = pi.hProcess; Pid = pi.dwProcessId;
+        try {
+            const uint CREATE_SUSPENDED = 0x4, CREATE_UNICODE_ENVIRONMENT = 0x400, CREATE_NO_WINDOW = 0x08000000;
+            if (!CreateProcess(null, new StringBuilder(linea, 32767), IntPtr.Zero, IntPtr.Zero, true,
+                    CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW, bloque, dir, ref si, out pi))
+                throw new InvalidOperationException("CreateProcess: error " + Marshal.GetLastWin32Error());
+        } finally { Marshal.FreeHGlobal(bloque); }
+        proceso = pi.hProcess;
         if (!AssignProcessToJobObject(trabajo, proceso)) {
             int err = Marshal.GetLastWin32Error();
             TerminateProcess(proceso, 1); CloseHandle(pi.hThread);
@@ -145,81 +165,68 @@ public sealed class EscritorioOculto : IDisposable {
         }
         ResumeThread(pi.hThread);
         CloseHandle(pi.hThread);
-        tubo.DisposeLocalCopyOfClientHandle();
-        Salida = new StreamReader(tubo, new UTF8Encoding(false));
+        tuboOut.DisposeLocalCopyOfClientHandle();
+        tuboErr.DisposeLocalCopyOfClientHandle();
+        tuboIn.DisposeLocalCopyOfClientHandle();
+        tuboIn.Dispose(); tuboIn = null;                      // la prueba lee fin de archivo si mira stdin
+        var utf8 = new UTF8Encoding(false);
+        Salida = new StreamReader(tuboOut, utf8);
+        Errores = new StreamReader(tuboErr, utf8);
     }
 
     public bool Termino(int ms) { return WaitForSingleObject(proceso, (uint)ms) == 0; }
-
     public int Codigo() { uint c; GetExitCodeProcess(proceso, out c); return (int)c; }
 
+    // Mata a la prueba y a todo lo que haya abierto (sigue vivo o no); el escritorio se va con ellos
     public void Dispose() {
-        // Cerrar el job mata al lanzador oculto y a todo lo que haya abierto (y siga vivo)
         if (trabajo != IntPtr.Zero) { CloseHandle(trabajo); trabajo = IntPtr.Zero; }
         if (proceso != IntPtr.Zero) { WaitForSingleObject(proceso, 5000); CloseHandle(proceso); proceso = IntPtr.Zero; }
-        if (tubo != null) { try { tubo.Dispose(); } catch { } tubo = null; }
-        // El escritorio desaparece cuando no queda ningún hilo en él ni ningún handle abierto
+        foreach (var t in new Stream[] { tuboOut, tuboErr, tuboIn }) if (t != null) try { t.Dispose(); } catch { }
+        tuboOut = tuboErr = tuboIn = null;
         if (escritorio != IntPtr.Zero) { CloseDesktop(escritorio); escritorio = IntPtr.Zero; }
+    }
+
+    // Captura del escritorio oculto: no se puede copiar de la pantalla (CopyFromScreen falla, no se muestra),
+    // así que se pinta cada ventana visible con PrintWindow, de la de más abajo a la de más arriba en el
+    // orden Z, en su sitio de la pantalla virtual. Se hace en un hilo propio que se pasa a ese escritorio.
+    public static int Capturar(string nombre, Graphics g, int origenX, int origenY) {
+        int n = 0; Exception fallo = null;
+        IntPtr d = OpenDesktop(nombre, 0, false, 0x1 | 0x40 /* READOBJECTS | ENUMERATE */);
+        if (d == IntPtr.Zero) throw new InvalidOperationException("OpenDesktop: error " + Marshal.GetLastWin32Error());
+        // CloseDesktop falla mientras algún hilo lo use: se cierra después de que acabe el hilo
+        var hilo = new Thread(() => {
+            try {
+                if (!SetThreadDesktop(d)) { fallo = new InvalidOperationException("SetThreadDesktop: error " + Marshal.GetLastWin32Error()); return; }
+                var lista = new List<IntPtr>();
+                EnumDesktopWindows(d, (h, l) => { lista.Add(h); return true; }, IntPtr.Zero);
+                lista.Reverse();                              // EnumDesktopWindows va de arriba abajo
+                foreach (var h in lista) {
+                    RECT r;
+                    if (!IsWindowVisible(h) || IsIconic(h) || !GetWindowRect(h, out r)) continue;
+                    int w = r.R - r.L, alto = r.B - r.T;
+                    if (w <= 0 || alto <= 0) continue;
+                    using (var bmp = new Bitmap(w, alto)) {
+                        bool ok;
+                        using (var gv = Graphics.FromImage(bmp)) {
+                            IntPtr hdc = gv.GetHdc();
+                            try { ok = PrintWindow(h, hdc, 0); } finally { gv.ReleaseHdc(hdc); }
+                        }
+                        if (!ok) continue;
+                        lock (g) g.DrawImageUnscaled(bmp, r.L - origenX, r.T - origenY);
+                        n++;
+                    }
+                }
+            } catch (Exception e) { fallo = e; }
+        });
+        hilo.Start();
+        hilo.Join();
+        CloseDesktop(d);
+        if (fallo != null) throw fallo;
+        return n;
     }
 }
 }
 '@
-    }
-
-    $argsHijo = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-EnEscritorioOculto')
-    if ($Ahk) { $argsHijo += @('-Ahk', $Ahk) }
-    if ($Solo.Count) { $argsHijo += @('-Solo', ($Solo -join ',')) }
-    if ($Capturas) { $argsHijo += '-Capturas' }
-    if ($Detalle) { $argsHijo += '-Detalle' }
-    $argsHijo += @('-Timeout', [string]$Timeout)
-    $env:HH_ESCRITORIO_PRUEBAS = $nombreEscritorio   # el hijo lo hereda para sus mensajes
-    $linea = (@((Join-Path $PSHOME 'powershell.exe')) + $argsHijo | ForEach-Object {
-        if ($_ -notmatch '[\s"]') { $_ } else { '"' + ($_ -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"' }
-    }) -join ' '
-
-    Write-Host "Modo oculto: las pruebas corren en el escritorio '$nombreEscritorio' (no se ve nada; -Visible para verlas)." -ForegroundColor DarkGray
-    $eo = $null
-    try {
-        $eo = [HoodedHelper.EscritorioOculto]::Lanzar($nombreEscritorio, $linea, $raiz)
-        $finVisto = $null
-        while ($true) {
-            $t = $eo.Salida.ReadLineAsync()
-            # Un proceso suelto que herede la tubería podría dejarla abierta: si el lanzador oculto ya
-            # terminó, se esperan 3 s más como mucho
-            while (-not $t.Wait(250)) {
-                if ($eo.Termino(0)) {
-                    if (-not $finVisto) { $finVisto = [Diagnostics.Stopwatch]::StartNew() }
-                    elseif ($finVisto.Elapsed.TotalSeconds -gt 3) { break }
-                }
-            }
-            if (-not $t.IsCompleted -or $null -eq $t.Result) { break }
-            Write-LineaColor $t.Result
-        }
-        [void]$eo.Termino(-1)
-        return $eo.Codigo()
-    } finally {
-        if ($eo) { $eo.Dispose() }
-    }
-}
-
-# Reimprime una línea de la salida del lanzador oculto con los colores del modo visible
-function Write-LineaColor([string]$l) {
-    if ($l -match '^(== \S+ )(OK|FALLO|TIEMPO|SALTADA|FALTA EL ARCHIVO)(.*)$') {
-        Write-Host $Matches[1] -NoNewline -ForegroundColor Cyan
-        $c = switch ($Matches[2]) { 'OK' { 'Green' } 'SALTADA' { 'Yellow' } default { 'Red' } }
-        Write-Host ($Matches[2] + $Matches[3]) -ForegroundColor $c
-    } elseif ($l -match '^RESULTADO: todas bien') { Write-Host $l -ForegroundColor Green }
-    elseif ($l -match '^(RESULTADO:|FALLO:|  Error de captura:)|^\s+(FAIL|FALLO)\b') { Write-Host $l -ForegroundColor Red }
-    elseif ($l -match '^AVISO|^\s*SALTADA') { Write-Host $l -ForegroundColor Yellow }
-    else { Write-Host $l }
-}
-
-if (-not $Visible -and -not $EnEscritorioOculto) {
-    exit (Invoke-EnEscritorioOculto)
-}
-if ($EnEscritorioOculto) {
-    # La salida va por una tubería al lanzador visible: en UTF-8 para que lleguen bien los acentos
-    [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 }
 
 # ------------------------------------------------------------------ localizar programas
@@ -283,6 +290,7 @@ foreach ($n in 'demo_toasts', 'demo_wizard', 'demo_regex', 'demo_treemap') {
     Add-Prueba $n 'ahk' (Join-Path $tests "$n.ahk")
 }
 Add-Prueba 'validar_build' 'py' (Join-Path $tests 'validar_build\probar_validar_build.py')
+Add-Prueba 'mobalytics' 'py' (Join-Path $tests 'validar_build\probar_mobalytics.py')
 $tu = Join-Path $tests 'test_updater.ps1'
 if (Test-Path -LiteralPath $tu) { Add-Prueba 'test_updater' 'ps1' $tu -Segundos ([Math]::Max($Timeout, 300)) }
 $ip = Join-Path $tests 'integracion.ps1'
@@ -306,63 +314,14 @@ if (-not $filtradas.Count) {
 
 # ------------------------------------------------------------------ vigilante de capturas
 $vigilante = $null
-$compartido = [hashtable]::Synchronized(@{ Prueba = ''; Parar = $false; Hechas = 0; Errores = @(); Oculto = $false })
+$compartido = [hashtable]::Synchronized(@{ Prueba = ''; Parar = $false; Hechas = 0; Errores = @(); Oculto = $false; Escritorio = '' })
 $capTmp = $null
 if ($Capturas) {
     # Sin esto, con escalado de pantalla > 100 % la captura sale recortada
     Add-Type -Namespace HoodedHelper -Name Dpi -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();'
     [void][HoodedHelper.Dpi]::SetProcessDPIAware()
     Add-Type -AssemblyName System.Drawing, System.Windows.Forms
-    if ($EnEscritorioOculto) {
-        # En un escritorio que no se muestra no hay nada que copiar de la pantalla (CopyFromScreen da
-        # «controlador no válido»): se pinta cada ventana visible con PrintWindow, de la de más abajo a la
-        # de más arriba, en su sitio de la pantalla virtual.
-        Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Runtime.InteropServices;
-namespace HoodedHelper {
-public static class CapturaVentanas {
-    delegate bool EnumProc(IntPtr h, IntPtr l);
-    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
-    [DllImport("user32.dll")] static extern bool EnumDesktopWindows(IntPtr desk, EnumProc f, IntPtr l);
-    [DllImport("user32.dll")] static extern IntPtr GetThreadDesktop(int tid);
-    [DllImport("kernel32.dll")] static extern int GetCurrentThreadId();
-    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
-    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
-    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
-
-    // Devuelve cuántas ventanas ha pintado
-    public static int Pintar(Graphics g, int origenX, int origenY) {
-        var lista = new List<IntPtr>();
-        EnumDesktopWindows(GetThreadDesktop(GetCurrentThreadId()), (h, l) => { lista.Add(h); return true; }, IntPtr.Zero);
-        lista.Reverse();                     // EnumDesktopWindows va de arriba abajo en el orden Z
-        int n = 0;
-        foreach (var h in lista) {
-            RECT r;
-            if (!IsWindowVisible(h) || IsIconic(h) || !GetWindowRect(h, out r)) continue;
-            int w = r.R - r.L, alto = r.B - r.T;
-            if (w <= 0 || alto <= 0) continue;
-            using (var bmp = new Bitmap(w, alto)) {
-                using (var gv = Graphics.FromImage(bmp)) {
-                    IntPtr hdc = gv.GetHdc();
-                    bool ok;
-                    try { ok = PrintWindow(h, hdc, 0); } finally { gv.ReleaseHdc(hdc); }
-                    if (!ok) continue;
-                }
-                g.DrawImageUnscaled(bmp, r.L - origenX, r.T - origenY);
-                n++;
-            }
-        }
-        return n;
-    }
-}
-}
-'@
-        $compartido.Oculto = $true
-    }
+    $compartido.Oculto = $oculto
 
     $capTmp = Join-Path ([IO.Path]::GetTempPath()) ("hh_ahkcap_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Path $capTmp -Force | Out-Null
@@ -388,7 +347,7 @@ public static class CapturaVentanas {
                     try {
                         if ($c.Oculto) {
                             $g.Clear([System.Drawing.Color]::Black)
-                            [void][HoodedHelper.CapturaVentanas]::Pintar($g, $r.Left, $r.Top)
+                            if ($c.Escritorio) { [void][HoodedHelper.PruebaOculta]::Capturar($c.Escritorio, $g, $r.Left, $r.Top) }
                         } else {
                             $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size)
                         }
@@ -430,7 +389,7 @@ function Invoke-Prueba($p) {
     if ($Capturas) { $psi.EnvironmentVariables['AHKCAP_DIR'] = $capTmp }
     elseif ($psi.EnvironmentVariables.ContainsKey('AHKCAP_DIR')) { $psi.EnvironmentVariables.Remove('AHKCAP_DIR') }
     # Las demos que miran el foco o simulan clics/teclas cambian de método en el escritorio oculto
-    if ($EnEscritorioOculto) { $psi.EnvironmentVariables['HH_ESCRITORIO_OCULTO'] = '1' }
+    if ($oculto) { $psi.EnvironmentVariables['HH_ESCRITORIO_OCULTO'] = '1' }
     elseif ($psi.EnvironmentVariables.ContainsKey('HH_ESCRITORIO_OCULTO')) { $psi.EnvironmentVariables.Remove('HH_ESCRITORIO_OCULTO') }
 
     $argumentos = @($p.Args)
@@ -463,22 +422,45 @@ function Invoke-Prueba($p) {
     $psi.Arguments = ($lista | ForEach-Object { Format-Arg $_ }) -join ' '
 
     $reloj = [Diagnostics.Stopwatch]::StartNew()
-    $proc = [System.Diagnostics.Process]::Start($psi)
-    $tOut = $proc.StandardOutput.ReadToEndAsync()
-    $tErr = $proc.StandardError.ReadToEndAsync()
-    $agotado = -not $proc.WaitForExit($p.Segundos * 1000)
-    if ($agotado) {
-        & taskkill.exe /PID $proc.Id /T /F 2>&1 | Out-Null
-        [void]$proc.WaitForExit(5000)
+    if ($oculto) {
+        # Escritorio nuevo para cada prueba (ver «modo oculto» arriba); el job mata lo que quede al final
+        $entorno = @($psi.EnvironmentVariables.Keys | ForEach-Object { "$_=$($psi.EnvironmentVariables[$_])" })
+        $linea = (Format-Arg $psi.FileName) + ' ' + $psi.Arguments
+        $escritorio = 'hh_pruebas_{0}_{1}' -f $PID, (++$script:nEscritorio)
+        $po = [HoodedHelper.PruebaOculta]::Lanzar($escritorio, $linea, $psi.WorkingDirectory, $entorno)
+        $compartido.Escritorio = $escritorio
+        try {
+            $tOut = $po.Salida.ReadToEndAsync()
+            $tErr = $po.Errores.ReadToEndAsync()
+            $agotado = -not $po.Termino($p.Segundos * 1000)
+            $codigo = $(if ($agotado) { $null } else { $po.Codigo() })
+            if ($agotado) { $po.Dispose() }
+            $reloj.Stop()
+            # Un proceso nieto que herede la salida podría dejarla abierta: no esperamos más de 10 s
+            $salida = $(if ($tOut.Wait(10000)) { $tOut.Result } else { '' })
+            $errores = $(if ($tErr.Wait(10000)) { $tErr.Result } else { '' })
+        } finally {
+            $compartido.Escritorio = ''
+            $po.Dispose()
+        }
     } else {
-        $proc.WaitForExit()   # vacía los búferes de salida
+        $proc = [System.Diagnostics.Process]::Start($psi)
+        $tOut = $proc.StandardOutput.ReadToEndAsync()
+        $tErr = $proc.StandardError.ReadToEndAsync()
+        $agotado = -not $proc.WaitForExit($p.Segundos * 1000)
+        if ($agotado) {
+            & taskkill.exe /PID $proc.Id /T /F 2>&1 | Out-Null
+            [void]$proc.WaitForExit(5000)
+        } else {
+            $proc.WaitForExit()   # vacía los búferes de salida
+        }
+        $reloj.Stop()
+        # Un proceso nieto que herede la salida podría dejarla abierta: no esperamos más de 10 s
+        $salida = $(if ($tOut.Wait(10000)) { $tOut.Result } else { '' })
+        $errores = $(if ($tErr.Wait(10000)) { $tErr.Result } else { '' })
+        $codigo = $(if ($agotado) { $null } else { $proc.ExitCode })
+        $proc.Dispose()
     }
-    $reloj.Stop()
-    # Un proceso nieto que herede la salida podría dejarla abierta: no esperamos más de 10 s
-    $salida = $(if ($tOut.Wait(10000)) { $tOut.Result } else { '' })
-    $errores = $(if ($tErr.Wait(10000)) { $tErr.Result } else { '' })
-    $codigo = $(if ($agotado) { $null } else { $proc.ExitCode })
-    $proc.Dispose()
 
     $lineas = @($salida -split "`r?`n")
     $patronOk = $(if ($p.Tipo -eq 'py') { '^\s*(PASS|ok)\b' } else { '^\s*PASS\b' })
@@ -501,8 +483,8 @@ function Invoke-Prueba($p) {
 Write-Host "AutoHotkey: $Ahk"
 Write-Host "Python:     $(if ($python) { $python } else { '(no encontrado)' })"
 if ($Capturas) { Write-Host "Capturas:   $(Join-Path $tests 'capturas') (AHKCAP_DIR=$capTmp)" }
-if ($EnEscritorioOculto) {
-    Write-Host "Pruebas:    $($filtradas.Count), en el escritorio oculto '$nombreEscritorio' (puedes seguir usando el ordenador)."
+if ($oculto) {
+    Write-Host "Pruebas:    $($filtradas.Count), cada una en un escritorio oculto (no se ve nada; -Visible para verlas)."
 } else {
     Write-Host "Pruebas:    $($filtradas.Count). No toques el ratón ni el teclado mientras corren las demos."
 }

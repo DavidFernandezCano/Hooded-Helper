@@ -279,6 +279,40 @@ Clic(p.pasRows[1].name)
 Check("sin modo interactivo no llama a OnTradeClick", trade.Length = 2)
 Check("sin modo interactivo no llama a OnPassiveClick", pasClic.Length = 1)
 
+; pasivas hechas (asignadas según el log): ✓ verde, nombre atenuado, sin nota, misma altura.
+; El orden (no hechas primero) lo decide GameState.MarkPassives (probado en test_motor); aquí llega ya ordenado.
+WinGetPos(, , , &hAntes, p.gui)
+vmHecha := vmFull.Clone()
+vmHecha["pasivas"] := [Map("nombre", "Ice Breaker", "nota", "Primer notable", "hecha", false),
+    Map("nombre", "Falling Rain", "nota", "Nota que no se ve", "hecha", true),
+    Map("nombre", "Whirling Assault", "nota", "Si sobra punto", "hecha", true)]
+p.Update(vmHecha)
+pr := p.pasRows
+Check("pasiva no hecha: ◆ y nombre normal", pr[1].mark.Text = Chr(0x25C6) && p.st[pr[1].name.Hwnd]["fg"] = BuildPanel.COL["texto"]
+    && pr[1].nota.Visible && pr[1].nota.Text = "Primer notable")
+Check("pasiva hecha: ✓ verde visible", pr[2].mark.Visible && pr[2].mark.Text = Chr(0x2713) && p.st[pr[2].mark.Hwnd]["fg"] = BuildPanel.COL["verde"]
+    && pr[3].mark.Text = Chr(0x2713))
+Check("pasiva hecha: nombre atenuado", p.st[pr[2].name.Hwnd]["fg"] = BuildPanel.COL["sub"] && pr[2].name.Text = "Falling Rain")
+Check("pasiva hecha: sin nota", !pr[2].nota.Visible && !pr[3].nota.Visible)
+WinGetPos(, , , &hHecha, p.gui)
+Check("pasivas hechas: misma altura (" hAntes " / " hHecha ")", hHecha = hAntes)
+ControlGetPos(, &y1p, , &h1p, pr[1].name), ControlGetPos(, &y2p, , &h2p, pr[2].name)
+Check("pasivas hechas: filas de igual alto", h1p = h2p && y2p = y1p + h1p)
+Revisa(p, "5b pasivas hechas")
+Snap("5b_pasivas_hechas")
+; en modo interactivo con árbol la fila hecha sigue pudiéndose pulsar (nombre en dorado)
+vmHechaA := vmHecha.Clone(), vmHechaA["arbol"] := true
+p.Update(vmHechaA)
+p.SetInteractive(true)
+Check("hecha + interactivo: nombre en dorado, ✓ se mantiene", p.st[pr[2].name.Hwnd]["fg"] = BuildPanel.COL["oro"] && pr[2].mark.Text = Chr(0x2713))
+Clic(pr[3].name)
+Check("hecha: el clic sigue abriendo el árbol", pasClic.Length = 2 && pasClic[2] = "Whirling Assault@x", JoinA(pasClic))
+p.SetInteractive(false)
+Check("hecha sin interactivo: vuelve a atenuado", p.st[pr[2].name.Hwnd]["fg"] = BuildPanel.COL["sub"])
+p.Update(vmFull)
+Check("sin 'hecha': vuelve el ◆ y la nota", pr[2].mark.Text = Chr(0x25C6) && p.st[pr[2].name.Hwnd]["fg"] = BuildPanel.COL["texto"]
+    && pr[1].nota.Visible)
+
 ; altura máxima: muchas notas largas -> recorta por orden
 vmMax := vmFull.Clone()
 vmMax["notas"] := [vmFull["notas"][2], vmFull["notas"][2], vmFull["notas"][2]]

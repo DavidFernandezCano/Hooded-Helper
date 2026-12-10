@@ -33,10 +33,32 @@ Feed(chunk) {
     for line in StrSplit(txt, "`n", "`r") {
         if (line = "")
             continue
-        FileAppend(line "`r`n", it "\logs\Client.txt", "UTF-8-RAW")
+        AnadirLinea(line "`r`n", it "\logs\Client.txt")
         Sleep 15
     }
 }
+; Otro proceso (el antivirus, el indexador...) puede tener Client.txt abierto un instante sin compartir la
+; escritura y FileAppend falla con el error 32: se reintenta hasta 3 s. Si sigue sin poder, FALLO y fuera
+; (sin el cuadro de error de AHK, que en el escritorio oculto de ejecutar_pruebas.ps1 nadie puede cerrar).
+AnadirLinea(txt, ruta) {
+    t0 := A_TickCount, n := 0
+    loop {
+        try {
+            FileAppend(txt, ruta, "UTF-8-RAW")
+            if n
+                Out("aviso: Client.txt ocupado, escrito al reintento " n)
+            return
+        } catch as e {
+            if (A_TickCount - t0 > 3000) {
+                Out("FALLO: no se puede escribir en Client.txt tras " n " reintentos: " e.Message)
+                ExitApp(1)
+            }
+            n++
+            Sleep 50
+        }
+    }
+}
+OnError((e, *) => (Out("FALLO: error en el driver: " e.Message " (línea " e.Line ")"), ExitApp(1)))
 Run('"' A_AhkPath '" /ErrorStdOut=UTF-8 /include "' A_ScriptDir '\it_prelude.ahk" "' it '\HoodedHelper\HoodedHelper.ahk"', it "\HoodedHelper", , &pid)
 Out("lanzado pid " pid)
 Sleep 6000

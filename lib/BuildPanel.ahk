@@ -25,7 +25,7 @@
 ;   "build", Map("nombre",...,"tramo",...,"desde",13,"hasta",30)        ; "" si no hay build
 ;   "gemas", [Map("habilidad",...,"soportes",[...],"principal",true,"nuevo",false,"nota","")],   ; máx. 4
 ;   "bases", [Map("hueco","arma","base",...,"nivel_objeto",10,"nivel_personaje",8,"stats",[...],"ya",true,"nota","")],  ; máx. 2
-;   "pasivas", [Map("nombre",...,"nota","")],                             ; máx. 3
+;   "pasivas", [Map("nombre",...,"nota","","hecha",false)],               ; máx. 3 (las no hechas primero)
 ;   "notas", [Map("tipo","HAZ","texto",...,"importante",false[,"usuario",true])],   ; máx. 3
 ;   "sinBuild", "Importa una build en Ajustes → Build (Ctrl+F4)",
 ;   "mecanica", Map("texto","Orbe exaltado","icono","C:\...\assets\iconos\exaltado.png","valor",3,
@@ -36,6 +36,10 @@
 ; para que el alfa no deje ver el de la ventana; sin icono si el archivo no existe) + etiqueta pequeña
 ; + "→" + recompensa en negrita. Borde/fondo según "valor": 3 dorado intenso, 2 dorado suave, 1 gris.
 ; La etiqueta llega ya traducida en el vm (si falta: bpanel.mecanica).
+;
+; Pasivas clave: "hecha" (opcional, false si falta) = el personaje ya la tiene asignada (log del juego).
+; Fila hecha: ✓ (U+2713) en verde en lugar de ◆, nombre en color atenuado (sub; en modo interactivo con
+; árbol sigue en dorado para indicar que se puede pulsar) y sin nota. Misma altura que las demás filas.
 ;
 ; "hueco" y "stats" pueden venir como códigos del JSON (arma, arma2..., dano_fisico, vel_ataque...): se
 ; muestran con las claves bpanel.hueco.* / bpanel.stat.* si existen; si no, tal cual (los "_" como espacios).
@@ -722,15 +726,16 @@ class BuildPanel {
         loop nP {
             pv := this.vm["pasivas"][A_Index]
             r := (A_Index <= this.pasRows.Length) ? this.pasRows[A_Index] : this._NewPas()
-            this._Put(r.mark, bx, y, mkW, rh)
+            hecha := pv.Get("hecha", false) ? true : false
+            this._Put(r.mark, bx, y, mkW, rh, Chr(hecha ? 0x2713 : 0x25C6), K["verde"])   ; ✓ / ◆
             x := bx + mkW + this._S(2)
             nm := pv.Get("nombre", "")
             wN := Min(this._W(nm, "smB") + 2, bx + cw - x)
             ; en modo interactivo y con árbol disponible, el nombre va en dorado: clic = minimapa del árbol
             clic := this.interactive && this.vm.Get("arbol", false) && this.OnPassiveClick
-            this._Put(r.name, x, y, wN, rh, nm, clic ? K["oro"] : K["texto"])
+            this._Put(r.name, x, y, wN, rh, nm, clic ? K["oro"] : hecha ? K["sub"] : K["texto"])
             x += wN
-            nota := pv.Get("nota", "")
+            nota := hecha ? "" : pv.Get("nota", "")      ; hecha: sin nota (el control sobrante se oculta)
             if (nota != "" && bx + cw - x - this._S(6) >= this._S(30))
                 this._Put(r.nota, x + this._S(6), y, bx + cw - x - this._S(6), rh, nota)
             y += rh

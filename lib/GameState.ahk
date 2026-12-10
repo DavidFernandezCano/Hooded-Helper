@@ -6,7 +6,7 @@
 ;   gs.OnChange := (st, motivo) => Refrescar(st, motivo)
 ;   gs.Apply(parser.Parse(linea))                   ; devuelve el motivo del cambio o ""
 ;
-; Opciones (Map, 2º parámetro): ownName, zonesFile, tablesFile, unknownFile, onChange.
+; Opciones (Map, 2º parámetro): ownName, zonesFile, tablesFile, unknownFile, onChange, stateDir.
 ;
 ; Recuperar estado al arrancar sin disparar avisos:
 ;   gs.BeginReplay()  ... Apply(...) de las últimas líneas ...  gs.EndReplay()
@@ -20,7 +20,18 @@
 ;   bonus: Map fire, cold, lightning, chaos, spirit, life, lifePct, mana, manaPct, str, dex, int
 ;   bonusOther: Array de textos de bonus no clasificados ("+1 Charm Slot", ...)
 ;   questPassive, questWeaponSet, questOther (Map tipo -> n)
-;   passivesAllocated
+;   passivesAllocated (contador neto, árbol del personaje y del atlas)
+;   passiveNames / passiveIds: Map(clave en minúsculas -> nombre o id tal cual) de las pasivas que el
+;     personaje actual tiene asignadas (allocated/unallocated del log; las del atlas, id "Atlas...", no cuentan)
+;   lastPassive: Map(dir, id, name, nueva) de la última pasiva del log ("nueva" = no estaba ya asignada)
+;   HasPassive(nombre, id := "") -> bool  ·  MarkPassives(lista) -> Array (ver abajo)
+;   Persistencia: opción stateDir (por defecto <baseDir>\estado; "" = no guardar). Archivo
+;     estado\pasivas_<personaje>.txt (UTF-8, una pasiva por línea: "nombre|id"). Se carga al conocer el
+;     personaje (primera línea de nivel o cambio de personaje) y se reescribe al cambiar el conjunto.
+;   OJO idioma: el log trae el nombre en el idioma del cliente (en un cliente en inglés, inglés; en español
+;     NO comprobado con un log real: puede venir traducido). Las builds guardan el nombre en inglés, así que
+;     HasPassive también compara por id interno ("melee17", "ranger_huntress_notable2") si la pasiva de la
+;     build lo trae (campo opcional "id").
 ;   maxGemLevel, nextGemLevel, nextGemAt (0 si no hay más)
 ;   resPenalty (negativo, p. ej. -30), afk, sessions, lastReason
 ; ToMap() -> Map con las claves del modelo de vista de SPEC_UI.md (personaje, clase, nivel, zona...).
@@ -39,6 +50,9 @@ class GameState {
         this.phrasesFile := o.Has("phrasesFile") ? o["phrasesFile"] : this.baseDir "\frases_desconocidas.txt"
         this.spiritMax := o.Has("spiritMax") ? o["spiritMax"] : 100     ; 0.5: 30+30+40
         this.OnChange := o.Has("onChange") ? o["onChange"] : ""
+        this.stateDir := o.Has("stateDir") ? RTrim(o["stateDir"], "\/") : this.baseDir "\estado"
+        this.lastPassive := ""
+        this._passDirty := false
 
         this.replaying := false
         this._replayDirty := false
@@ -195,6 +209,9 @@ class GameState {
         this.questWeaponSet := 0
         this.questOther := Map()
         this.passivesAllocated := 0
+        this.passiveNames := Map()
+        this.passiveIds := Map()
+        this._idName := Map()          ; id (minúsculas) -> nombre (minúsculas)
         this.resPenalty := 0
     }
 
@@ -206,6 +223,7 @@ class GameState {
 
     EndReplay() {
         this.replaying := false
+        this._SavePassives()
         if this._replayDirty
             this._Notify("replay")
         this._replayDirty := false
@@ -228,6 +246,8 @@ class GameState {
             case "logopen": r := this._OnLogOpen(ev)
             case "afk":     r := this._OnAfk(ev)
         }
+        if (this._passDirty && !this.replaying)
+            this._SavePassives()
         if (r != "")
             this._Notify(r)
         return r
@@ -258,10 +278,15 @@ class GameState {
             return ""               ; otro jugador del grupo
         reason := "level"
         if (this.character != "" && name != this.character) {
+            this._SavePassives()        ; lo pendiente del personaje anterior (p. ej. durante el replay)
             this.ResetCharacterData()   ; cambio de personaje
             reason := "character"
+            this.character := name
+            this._LoadPassives(false)
         } else if (this.character = "") {
             reason := "character"
+            this.character := name
+            this._LoadPassives(true)    ; se suma a lo leído antes de conocer el personaje
         }
         this.character := name
         this.cls := ev["cls"]
@@ -344,8 +369,150 @@ class GameState {
     }
 
     _OnPassive(ev) {
-        this.passivesAllocated += (ev["dir"] = "allocated") ? 1 : -1
+        alloc := (ev["dir"] = "allocated")
+        this.passivesAllocated += alloc ? 1 : -1
+        id := ev.Has("id") ? Trim(ev["id"]) : ""
+        name := ev.Has("name") ? Trim(ev["name"]) : ""
+        nueva := false
+        if !RegExMatch(id, "i)^Atlas") {            ; el árbol del atlas va aparte
+            kn := GameState.PassiveKey(name), ki := GameState.PassiveKey(id)
+            if alloc {
+                nueva := !((kn != "" && this.passiveNames.Has(kn)) || (ki != "" && this.passiveIds.Has(ki)))
+                if ((kn != "" && !this.passiveNames.Has(kn)) || (ki != "" && !this.passiveIds.Has(ki)))
+                    this._passDirty := true
+                if (kn != "")
+                    this.passiveNames[kn] := name
+                if (ki != "") {
+                    this.passiveIds[ki] := id
+                    if (kn != "")
+                        this._idName[ki] := kn
+                }
+            } else {
+                ; quitar por id; por nombre solo si no queda otro nodo asignado con el mismo nombre
+                if (ki != "" && this.passiveIds.Has(ki))
+                    this.passiveIds.Delete(ki), this._passDirty := true
+                if (kn != "" && this.passiveNames.Has(kn) && !this._OtherIdWithName(kn))
+                    this.passiveNames.Delete(kn), this._passDirty := true
+            }
+        }
+        this.lastPassive := Map("dir", alloc ? "allocated" : "unallocated", "id", id, "name", name, "nueva", nueva)
         return "passive"
+    }
+
+    ; Los nodos pequeños se repiten ("Melee Damage" en melee17, melee18...): al quitar uno, el nombre sigue
+    ; asignado si queda otro id con ese nombre (solo se sabe para los ids guardados con nombre).
+    _OtherIdWithName(kn) {
+        for ki, k2 in this._idName
+            if (k2 = kn && this.passiveIds.Has(ki))
+                return true
+        return false
+    }
+
+    ; ¿El personaje tiene asignada esta pasiva? Por nombre (minúsculas) o por id interno.
+    HasPassive(nombre, id := "") {
+        kn := GameState.PassiveKey(nombre), ki := GameState.PassiveKey(id)
+        return (kn != "" && this.passiveNames.Has(kn)) || (ki != "" && this.passiveIds.Has(ki))
+    }
+
+    ; Marca una lista de pasivas de la build (Array de Map con nombre[, id]) con "hecha" true|false y la
+    ; devuelve ordenada: primero las no hechas y luego las hechas (cada grupo en su orden original).
+    ; Devuelve Maps nuevos (no toca los de la build).
+    MarkPassives(lista) {
+        pend := [], hechas := []
+        if !(lista is Array)
+            return pend
+        for p in lista {
+            if !(p is Map)
+                continue
+            q := p.Clone()
+            q["hecha"] := this.HasPassive(q.Get("nombre", ""), q.Get("id", ""))
+            if q["hecha"]
+                hechas.Push(q)
+            else
+                pend.Push(q)
+        }
+        for q in hechas
+            pend.Push(q)
+        return pend
+    }
+
+    static PassiveKey(s) {
+        s := StrReplace(Trim(s), Chr(0x2019), "'")
+        return StrLower(RegExReplace(s, "\s+", " "))
+    }
+
+    PassivesFile(character := "") {
+        if (character = "")
+            character := this.character
+        if (this.stateDir = "" || character = "")
+            return ""
+        return this.stateDir "\pasivas_" RegExReplace(character, "[\\/:*?`"<>|\s]", "_") ".txt"
+    }
+
+    ; Carga estado\pasivas_<personaje>.txt. merge = sumar a lo que ya hay (si no, se empieza de cero).
+    _LoadPassives(merge) {
+        if !merge {
+            this.passiveNames := Map(), this.passiveIds := Map(), this._idName := Map()
+        }
+        hadBefore := this.passiveNames.Count + this.passiveIds.Count
+        f := this.PassivesFile()
+        if (f = "" || !FileExist(f)) {
+            this._passDirty := hadBefore > 0
+            return 0
+        }
+        text := ""
+        try text := FileRead(f, "UTF-8")
+        n := 0
+        for line in StrSplit(text, "`n", "`r") {
+            line := Trim(line, " `t" Chr(0xFEFF))
+            if (line = "" || SubStr(line, 1, 1) = "#")
+                continue
+            parts := StrSplit(line, "|",, 2)
+            name := Trim(parts[1]), id := parts.Length > 1 ? Trim(parts[2]) : ""
+            kn := GameState.PassiveKey(name), ki := GameState.PassiveKey(id)
+            if (kn != "")
+                this.passiveNames[kn] := name
+            if (ki != "") {
+                this.passiveIds[ki] := id
+                if (kn != "")
+                    this._idName[ki] := kn
+            }
+            n += 1
+        }
+        ; si antes de conocer el personaje ya se leyeron pasivas, el archivo se reescribe con la unión
+        this._passDirty := hadBefore > 0
+        return n
+    }
+
+    ; Reescribe el archivo del personaje actual (si hay cambios). Una línea por pasiva: "nombre|id".
+    _SavePassives() {
+        if !this._passDirty
+            return false
+        f := this.PassivesFile()
+        if (f = "")
+            return false
+        this._passDirty := false
+        ; nombre por id: lo recordado del archivo + lo visto en el log
+        out := "", usados := Map()
+        for ki, id in this.passiveIds {
+            kn := this._idName.Has(ki) ? this._idName[ki] : ""
+            nm := (kn != "" && this.passiveNames.Has(kn)) ? this.passiveNames[kn] : ""
+            if (nm != "")
+                usados[kn] := true
+            out .= nm "|" id "`n"
+        }
+        for kn, nm in this.passiveNames
+            if !usados.Has(kn)
+                out .= nm "`n"
+        try {
+            DirCreate(this.stateDir)
+            tmp := f ".tmp"
+            try FileDelete(tmp)
+            FileAppend(out, tmp, "UTF-8-RAW")
+            FileMove(tmp, f, 1)
+            return true
+        }
+        return false
     }
 
     _OnLogOpen(ev) {

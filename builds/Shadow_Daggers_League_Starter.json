@@ -499,8 +499,20 @@
       ],
       "pasivas": [
         {
-          "nombre": "Prospero's Blade",
-          "nota": "1ª ascendencia (Assassin) tras Balbala; da Prospero's Coins"
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
         }
       ],
       "consejos": [
@@ -512,6 +524,11 @@
         {
           "tipo": "INFO",
           "texto": "Nv 22: Poison Trap rompe armadura, pero pide una trampa en el set de armas 2.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Ascendencia Assassin: 1º Prospero's Blade (da Prospero's Coins).",
           "importante": false
         },
         {
@@ -629,8 +646,20 @@
       ],
       "pasivas": [
         {
-          "nombre": "Reaper's Touch",
-          "nota": "Ascendencia: +daño contra únicos; la guía la pone tras Prospero's Blade"
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
         }
       ],
       "consejos": [
@@ -647,6 +676,11 @@
         {
           "tipo": "COMPRA",
           "texto": "Amuleto: +nivel a melee antes que vida y resistencias.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Ascendencia: Reaper's Touch (+daño a únicos) tras Prospero's Blade.",
           "importante": false
         }
       ]
@@ -758,8 +792,20 @@
       ],
       "pasivas": [
         {
-          "nombre": "Soul Collector",
-          "nota": "Ascendencia con la Barya de nv 60: rachas de muertes"
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
         }
       ],
       "consejos": [
@@ -776,6 +822,11 @@
         {
           "tipo": "VIGILA",
           "texto": "Botas: no cambies si pierdes velocidad de movimiento, aunque ganes vida o res.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Ascendencia con la Barya de nv 60: Soul Collector (rachas de muertes).",
           "importante": false
         }
       ]
@@ -886,8 +937,20 @@
       ],
       "pasivas": [
         {
-          "nombre": "Elusive Shade",
-          "nota": "4ª ascendencia probable según la guía: sigilo y esquiva"
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
         }
       ],
       "consejos": [
@@ -904,6 +967,11 @@
         {
           "tipo": "INFO",
           "texto": "La guía es de leveling y teórica (previa a la 1.0): el autor la irá actualizando.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "4ª ascendencia probable: Elusive Shade (sigilo y esquiva) [?]",
           "importante": false
         }
       ]

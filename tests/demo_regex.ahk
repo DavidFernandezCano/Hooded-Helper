@@ -39,8 +39,9 @@ TipTexto() {
 ; En el escritorio oculto de ejecutar_pruebas.ps1 (HH_ESCRITORIO_OCULTO=1) no hay ventana en primer plano
 ; (GetForegroundWindow da 0 fuera del escritorio de entrada) ni llega la entrada simulada (SendInput y
 ; SetCursorPos fallan con acceso denegado). Allí: la ventana activa es la de este hilo (GetActiveWindow; el
-; "juego", el botón y el menú son de este mismo hilo) y los clics y teclas se mandan como mensajes
-; (WM_LBUTTONDOWN/UP, WM_RBUTTONDOWN/UP y WM_KEYDOWN al menú), que recorren el mismo código del botón.
+; "juego", el botón y el menú son de este mismo hilo), los clics se mandan como mensajes (WM_LBUTTONDOWN/UP,
+; WM_RBUTTONDOWN/UP), que recorren el mismo código del botón, y el ayudante elige en el menú con los
+; mensajes de la ventana del menú (MN_SELECTITEM, MN_BUTTONDOWN/UP) en vez de con el teclado.
 global oculto := EnvGet("HH_ESCRITORIO_OCULTO") = "1"
 Activa() {
     h := oculto ? DllCall("GetActiveWindow", "ptr") : WinExist("A")
@@ -197,17 +198,36 @@ if !WinExist("ahk_class #32768") {
 FileAppend("si", A_Args[1])
 Sleep 300
 Cap("03_menu")
-Tecla("Down"), Tecla("Down"), Tecla("Down")
+if EnvGet("HH_ESCRITORIO_OCULTO") != "1" {
+    Send("{Down}{Down}{Down}")
+    Sleep 200
+    Cap("04_menu_sel")
+    Send("{Enter}")
+    ExitApp
+}
+; Escritorio oculto: no llega SendInput, y el bucle modal del menú a veces tira los WM_KEYDOWN que se le
+; mandan (cuando Windows ha dejado activo el programa en vez del "juego"). Se usan los mensajes propios de la
+; ventana del menú, que no pasan por ese filtro: MN_SELECTITEM resalta la 4ª entrada (Copiar, separador, 1º,
+; 2º) y MN_BUTTONDOWN/MN_BUTTONUP la eligen, como un clic. Se comprueba el resaltado (MF_HILITE) y se
+; repite hasta que el menú se cierra.
+m := WinExist("ahk_class #32768")
+hm := SendMessage(0x01E1, 0, 0, , "ahk_id " m)               ; MN_GETHMENU
+t := A_TickCount
+while !(DllCall("GetMenuState", "ptr", hm, "uint", 3, "uint", 0x400, "uint") & 0x80) && A_TickCount - t < 3000 {
+    SendMessage(0x01E5, 3, 0, , "ahk_id " m)                 ; MN_SELECTITEM
+    Sleep 50
+}
 Sleep 200
 Cap("04_menu_sel")
-Tecla("Enter")
-Tecla(k) {
-    ; en el escritorio oculto no llega SendInput: WM_KEYDOWN al menú (lo procesa su bucle modal)
-    if EnvGet("HH_ESCRITORIO_OCULTO") != "1"
-        return Send("{" k "}")
-    PostMessage(0x100, GetKeyVK(k), 0, , "ahk_class #32768")
-    Sleep 30
+t := A_TickCount
+while WinExist("ahk_id " m) && A_TickCount - t < 5000 {
+    PostMessage(0x01ED, 3, 0, , "ahk_id " m)                 ; MN_BUTTONDOWN
+    PostMessage(0x01EF, 3, 0, , "ahk_id " m)                 ; MN_BUTTONUP
+    t2 := A_TickCount
+    while WinExist("ahk_id " m) && A_TickCount - t2 < 500
+        Sleep 20
 }
+ExitApp
 Cap(n) {
     d := EnvGet("AHKCAP_DIR")
     if !DirExist(d)
@@ -239,7 +259,11 @@ Check(hayIni && hayGrupo && hayAuto, "el menú tiene presets de config.ini, subm
 segundo := rb.Presets()[2]
 Check(copias.Length = 1 && rb.Active = segundo["nombre"] && rb.Manual, "elegir en el menú activa el preset: " rb.Active)
 Check(A_Clipboard = segundo["regex"], "y lo copia: " A_Clipboard)
-if focoOk
+; Fuera del escritorio de entrada RegexButton no ve ventana activa (WinExist("A") = 0) y no tiene a quién
+; devolver el foco: la comprobación pasaría o fallaría según el estado del escritorio, no según el código
+if focoOk && oculto
+    Out("aviso: «al cerrar el menú se devuelve el foco» solo se comprueba con -Visible")
+else if focoOk
     Check(EsActiva(foco.Hwnd), "al cerrar el menú se devuelve el foco a la ventana del juego")
 Sleep 300
 

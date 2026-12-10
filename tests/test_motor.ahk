@@ -22,10 +22,13 @@ appDir := A_ScriptDir "\.."
 unknownTest := A_ScriptDir "\zonas_desconocidas_test.txt"
 try FileDelete(unknownTest)
 try FileDelete(A_ScriptDir "\frases_test.txt")
+estadoTest := A_Temp "\hh_test_estado_" A_TickCount          ; pasivas_<pj>.txt (nunca en estado\ del repo)
+try DirDelete(estadoTest, true)
 
 parser := LogParser()
 changes := Map()
-gs := GameState(appDir, Map("unknownFile", unknownTest, "phrasesFile", A_ScriptDir "\frases_test.txt"))
+gs := GameState(appDir, Map("unknownFile", unknownTest, "phrasesFile", A_ScriptDir "\frases_test.txt",
+    "stateDir", estadoTest))
 gs.OnChange := OnStateChange
 OnStateChange(st, motivo) {
     global changes
@@ -87,6 +90,10 @@ for k, v in gs.questOther
     s .= " " k "=" v
 Out(s)
 Out("Pasivas asignadas (neto): " gs.passivesAllocated)
+s := "Pasivas del personaje (" gs.passiveNames.Count "):"
+for k, v in gs.passiveNames
+    s .= " [" v "]"
+Out(s)
 Out("Gema: max=" gs.maxGemLevel "  siguiente=" gs.nextGemLevel " a nivel " gs.nextGemAt)
 Out("Penalizacion resistencias: " gs.resPenalty)
 Out("Zonas en tabla: " gs.zones.Count "  zonas visitadas: " visitOrder.Length "  sin nombre en tabla: " unnamed.Count)
@@ -151,6 +158,69 @@ Check(g2.bonus["cold"] = 10, "bonus ES frío")
 try FileDelete(A_ScriptDir "\frases_test.txt")
 e := parser.Parse("2025/12/12 12:05:25 ***** LOG FILE OPENING *****")
 Check(e != "" && e["type"] = "logopen", "logopen")
+
+; ---- pasivas asignadas (conjunto por personaje, unallocated, persistencia) ----
+; del log de ejemplo: Unbroken, Ice Breaker, Thin Ice, Flow Like Water, Glaciation; Melee Damage se quita
+Check(gs.passiveNames.Count = 5, "pasivas del log de ejemplo (" gs.passiveNames.Count ")")
+Check(gs.HasPassive("Thin Ice") && gs.HasPassive("glaciation") && gs.HasPassive("GLACIATION "), "HasPassive sin mayúsculas")
+Check(!gs.HasPassive("Melee Damage") && !gs.HasPassive("Hail"), "unallocated / no asignada")
+Check(gs.HasPassive("Nombre traducido", "cold_notable9"), "HasPassive por id")
+fEj := estadoTest "\pasivas_DavidMonk.txt"
+Check(FileExist(fEj) && InStr(FileRead(fEj, "UTF-8"), "Glaciation|cold_notable9"), "persistencia pasivas_DavidMonk.txt")
+
+Lv(pj, n, cls := "Monk") => parser.Parse("2026/12/11 20:00:00 1 a [INFO Client 1] : " pj " (" cls ") is now level " n)
+Pa(nombre, id, quitar := false) => parser.Parse("2026/12/11 20:00:00 1 a [DEBUG Client 1] Successfully "
+    (quitar ? "unallocated" : "allocated") " passive skill id: " id ", name: " nombre)
+e := Pa("Thin Ice", "cold_notable4")
+Check(e != "" && e["type"] = "passive" && e["dir"] = "allocated" && e["id"] = "cold_notable4" && e["name"] = "Thin Ice", "parser pasiva")
+eT := estadoTest "\b"
+g3 := GameState(appDir, Map("unknownFile", unknownTest, "stateDir", eT))
+g3.Apply(Lv("PjA", 10))
+g3.Apply(Pa("Thin Ice", "cold_notable4"))
+Check(g3.lastPassive["nueva"] && g3.HasPassive("thin ice"), "allocated nueva")
+g3.Apply(Pa("Thin Ice", "cold_notable4"))
+Check(!g3.lastPassive["nueva"], "allocated repetida no es nueva")
+g3.Apply(Pa("Thin Ice", "cold_notable4", true))
+Check(!g3.HasPassive("Thin Ice") && g3.lastPassive["dir"] = "unallocated", "unallocated quita")
+g3.Apply(Pa("Thin Ice", "cold_notable4"))
+Check(g3.lastPassive["nueva"], "reasignada tras quitar = nueva")
+g3.Apply(Pa("Melee Damage", "melee17")), g3.Apply(Pa("Melee Damage", "melee18"))
+g3.Apply(Pa("Melee Damage", "melee17", true))
+Check(g3.HasPassive("Melee Damage"), "mismo nombre en dos nodos: quitar uno no lo borra")
+g3.Apply(Pa("Melee Damage", "melee18", true))
+Check(!g3.HasPassive("Melee Damage"), "quitar el último nodo con ese nombre")
+g3.Apply(Pa("Wealthy Exiles", "AtlasRogueExilesNotable9"))
+Check(!g3.HasPassive("Wealthy Exiles"), "atlas no cuenta")
+; idioma: si el cliente traduce el nombre, solo sirve el id
+g3.Apply(Pa("Glaciación", "cold_notable9"))
+Check(g3.HasPassive("Glaciation", "cold_notable9") && !g3.HasPassive("Glaciation"), "nombre traducido: compara por id")
+mk := g3.MarkPassives([Map("nombre", "Thin Ice", "nota", "a"), Map("nombre", "Hail", "nota", "b"),
+    Map("nombre", "Glaciation", "nota", "c", "id", "cold_notable9"), Map("nombre", "Heavy Frost", "nota", "d")])
+Check(mk.Length = 4 && mk[1]["nombre"] = "Hail" && !mk[1]["hecha"] && mk[2]["nombre"] = "Heavy Frost"
+    && mk[3]["nombre"] = "Thin Ice" && mk[3]["hecha"] && mk[4]["nombre"] = "Glaciation" && mk[4]["hecha"], "MarkPassives: no hechas primero")
+; cambio de personaje: el nuevo empieza vacío; al volver se recupera del archivo
+g3.Apply(Lv("PjB", 3))
+Check(g3.passiveNames.Count = 0 && g3.passiveIds.Count = 0 && !g3.HasPassive("Thin Ice"), "personaje nuevo vacío")
+g3.Apply(Pa("Hail", "cold_notable7"))
+g3.Apply(Lv("PjA", 11))
+Check(g3.HasPassive("Thin Ice") && g3.HasPassive("x", "cold_notable9") && !g3.HasPassive("Hail"), "volver a PjA: cargado del archivo")
+Check(FileExist(eT "\pasivas_PjA.txt") && FileExist(eT "\pasivas_PjB.txt"), "un archivo por personaje")
+; logopen + personaje nuevo
+g3.Apply(parser.Parse("2026/12/11 20:00:00 ***** LOG FILE OPENING *****"))
+g3.Apply(Lv("PjNuevo", 2))
+Check(g3.passiveNames.Count = 0, "logopen + personaje nuevo: vacío")
+; "reinicio": instancia nueva; lo leído antes de conocer el personaje se suma a lo guardado
+g4 := GameState(appDir, Map("unknownFile", unknownTest, "stateDir", eT))
+g4.BeginReplay()
+g4.Apply(Pa("Heavy Frost", "cold_notable5"))
+g4.Apply(Lv("PjA", 12))
+g4.EndReplay()
+Check(g4.HasPassive("Thin Ice") && g4.HasPassive("Heavy Frost"), "reinicio: archivo + replay")
+Check(InStr(FileRead(eT "\pasivas_PjA.txt", "UTF-8"), "Heavy Frost|cold_notable5"), "archivo con la unión")
+g5 := GameState(appDir, Map("unknownFile", unknownTest, "stateDir", ""))
+g5.Apply(Lv("PjA", 12))
+Check(!g5.HasPassive("Thin Ice") && g5.PassivesFile() = "", "stateDir vacío: sin persistencia")
+try DirDelete(estadoTest, true)
 
 ; ---- LogTail: lectura incremental, línea parcial y truncado ----
 tmp := A_Temp "\poe2_logtail_test.txt"
