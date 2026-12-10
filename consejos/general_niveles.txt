@@ -1,0 +1,194 @@
+# PoE2 Consejero - consejos GENERALES por tramos de nivel
+# Base: 0.5.5 (9-dic-2026). La 1.0 sale el 11-dic-2026 (actos 5-6, sin Interludios).
+# [0.5] = lo elimina la 1.0 | [1.0] = solo en 1.0 | [?] = dato dudoso
+# {trade:preset} = enlace a la búsqueda del trade (data/comercio.txt); no se muestra.
+# Fuentes: RESEARCH.md, maxroll (leveling), mobalytics, poe2db. Máx. ~110 caracteres por consejo.
+
+[nivel 1-5]
+HAZ: Recoge y vende todo por oro: paga gemas, frascos y compras en vendedores.
+HAZ: Mira los vendedores en cada visita a la ciudad: un arma mejor vale más que cualquier otra cosa.
+HAZ: Esquiva rodando (espacio): al principio es tu mejor defensa.
+COMPRA: Arma de vendedor si sube tu daño: ahora el arma es casi todo tu daño.
+COMPRA: Botas con 10% de velocidad: usa Orb of Transmutation en cada base de botas que caiga. {trade:botas10}
+COMPRA: Nivel 4: frasco Medium Life (el caldero de la cabaña en The Grelwood da uno gratis).
+VIGILA: Tienes 2 huecos de soporte por gema: pon soportes que compartan etiquetas con tu habilidad.
+INFO: Las gemas solo suben con Uncut Skill Gems: úsalas primero en tu habilidad principal.
+
+[nivel 6-10]
+HAZ: Transmute libre en piezas normales; Augment solo si el objeto mágico ya tiene 1 mod bueno.
+HAZ: Guarda los Regal para objetos mágicos con 2 mods buenos que vayas a llevar un tiempo.
+COMPRA: Nivel 10: frascos Greater Life/Mana en la vendedora de Clearfell Encampment.
+COMPRA: Anillos con resistencia o vida en vendedores; empieza a juntar resistencia al frío. {trade:anillo_res}
+VIGILA: No gastes Exalted ni Chaos en equipo de nivel 1-15: lo cambiarás enseguida.
+VIGILA: Si te falta maná al subir gemas, pon un frasco de maná o maná en anillos.
+INFO: Apuesta (gamble) en Finn con oro sobrante si buscas una base concreta.
+
+[nivel 11-15]
+!HAZ: Libera al King in the Mists (Freythorn): +30 espíritu. Activa tu primer buff persistente.
+HAZ: Recoge Renly's Smithing Tools (Ogham Village): desbloquea la Salvage Bench.
+HAZ: No te saltes Crowbell ni Una's Lute (2 puntos de pasiva cada uno) ni Candlemass (+20 vida).
+COMPRA: Anillo Sapphire (frío) para Count Geonor: llega con 30-40% de resistencia al frío. {trade:anillo_frio}
+COMPRA: Ataques: arma con más daño físico. Hechizos: arma o foco con +nivel a hechizos. {trade:arma}
+VIGILA: Botas 15% pueden caer desde Ogham Manor: si no tienes velocidad aún, craftea botas ya.
+INFO: Jefe final del acto 1 a nivel ~15; vas bien si llegas con 14-16.
+
+[nivel 16-20]
+!VIGILA: Acto 2: resistencias -10%. Revisa el panel de personaje y repón lo que falte.
+HAZ: Libera a Balbala en Traitor's Passage: su Balbala's Barya abre el Trial of the Sekhemas.
+COMPRA: Nivel 16: frascos Grand Life/Mana en Ardura Caravan (los del acto 1 no pasan de ilvl 15).
+COMPRA: Botas con 15% de velocidad y anillo Topaz (rayo) en vendedores o crafteando. {trade:botas15}
+COMPRA: Soportes escasos en actos 2-3: compra los que te falten en la web de trade. {trade:soporte}
+VIGILA: Rudja (Mawdun Mine) pega fuego: sube resistencia al fuego antes con runas o anillo Ruby.
+INFO: Trade web útil desde ~20: filtra por Instant Buyout (compra inmediata), no por online/en persona.
+INFO: Lesser Jeweller's Orb añade el 3er hueco de soporte: úsalo en tu habilidad principal.
+
+[nivel 21-25]
+!HAZ: Haz el Trial of the Sekhemas (AL 22) para la 1ª ascendencia: ideal a nivel 22-25.
+HAZ: Kabala en Keth da 2 puntos de pasiva; recoge las reliquias de Keth y Bone Pits.
+HAZ: Valley of the Titans: usa las reliquias en el altar para +1 hueco de charm.
+COMPRA: Nivel 23: frascos Giant Life/Mana (vendedores del acto 2 tras refrescar su stock).
+COMPRA: Cambia de arma cada 5-10 niveles: es la mejora de daño más barata. {trade:arma}
+VIGILA: Equipa reliquias antes del Sekhemas: suben defensa y honor en la prueba.
+INFO: Artificer's Orb añade huecos de runa (body/2H: 2; 1H/casco/guantes/botas: 1).
+
+[nivel 26-30]
+HAZ: Entrega la Final Letter a Shambrin (Deshar): 2 puntos de pasiva.
+HAZ: Santuario de las Sisters of Garukhan (Spires of Deshar): +10% resistencia al rayo permanente.
+COMPRA: Nivel 30: frascos Colossal Life/Mana (Zarka, campamento del acto 2).
+COMPRA: Botas 20% pueden salir en vendedores de Spires of Deshar y del acto 3: míralos. {trade:botas20}
+COMPRA: Solar Amulet permite un soporte extra en habilidades de espíritu [?]. {trade:amuleto_solar}
+VIGILA: Ataques: pon calidad con Blacksmith's Whetstone al arma (sube el daño físico plano).
+INFO: Fin del acto 2 (Jamanra) a nivel ~30.
+
+[nivel 31-35]
+!VIGILA: Acto 3: resistencias -20%. Necesitas ~95% en equipo para ir al tope.
+HAZ: Mata a Mighty Silverfist (Jungle Ruins): 2 puntos de pasiva.
+HAZ: Venom Crypts: elige el Venom Draught que más te ayude (stun, ailments o regen de maná).
+COMPRA: Botas 20% de velocidad: haz Regal si salen con vida o resistencia. {trade:botas20}
+COMPRA: Anillo prismático (todas las resistencias) o con dos resistencias: tapa huecos. {trade:anillo_prismatico}
+VIGILA: Gastar oro en vendedores rinde mucho ahora: Gwendolyn y Sebastian venden mejor equipo [?].
+INFO: Desde ilvl 36 salen bastones con +3/+4 a hechizos: los casters deben buscarlos.
+
+[nivel 36-40]
+!HAZ: Trial of Chaos (Temple of Chaos) con el Chimeral Inscribed Ultimatum: 2ª ascendencia.
+HAZ: Ignagduk (The Azak Bog): +30 espíritu. Activa otro buff o un minion.
+HAZ: Blackjaw (Jiquani's Machinarium): +10% resistencia al fuego permanente.
+COMPRA: Nivel 40: frascos Gargantuan Life/Mana; busca sufijo de carga (of the Foliage/Verdant).
+COMPRA: Casters: bastón o foco con +3/+4 a nivel de hechizos (ilvl 36+), mejor por trade. {trade:baston_hechizos}
+VIGILA: Jefes del acto 3 usan mucho fuego: sube resistencia al fuego.
+INFO: El Ultimatum lo suelta Xyclucian en Chimeral Wetlands; no lo vendas.
+
+[nivel 41-45]
+HAZ: Mata a Mektul (The Molten Vault): desbloquea la Reforging Bench.
+HAZ: Pon el Sacrificial Heart en el altar de Aggorat: 2 puntos de pasiva.
+COMPRA: Mejoras raras por trade con Instant Buyout: ahora es más barato que craftear. {trade:amuleto}
+COMPRA: Runas de resistencia en armadura, runas de daño en el arma.
+VIGILA: Llega al acto 4 con resistencias para aguantar -30%: unos 105% en equipo.
+INFO: Reforging Bench: 3 objetos del mismo tipo y rareza dan 1 nuevo al azar.
+INFO: Fin del acto 3 (Doryani) a nivel ~43-45.
+
+[nivel 46-50]
+!VIGILA: Acto 4: resistencias -30%. Revisa las tres elementales al entrar en Kingsmarch.
+HAZ: Abre el hideout y usa el Currency Exchange para cambiar orbes sobrantes.
+HAZ: Islas: Omniphobia, Kaom/Rakiata (Whakapanu) y Abandoned Prison dan bonus permanentes.
+HAZ: Halls of the Dead: tatuajes de +5% a una resistencia o +5 a un atributo; ponte la que falte.
+COMPRA: Botas 25% de velocidad: la mejor hasta ~65. Un Regal en unas buenas compensa. {trade:botas25}
+COMPRA: Nivel 50: frascos Transcendent Life/Mana.
+INFO: Desde el acto 4 caen Greater Orb of Transmutation/Augmentation: dan mods de más nivel.
+
+[nivel 51-55]
+HAZ: Yama/Tattoo of Hinekora (Trial of the Ancestors): 2 puntos de pasiva.
+HAZ: Greater Jeweller's Orb: 4º hueco de soporte en tu habilidad principal.
+VIGILA: Interludios desde AL 54: resistencias -40% [0.5].
+VIGILA: Empieza a sobrepasar el 75% de resistencias: te prepara para la penalización de mapas.
+INFO: Fin del acto 4 (Tavakai) a nivel ~52.
+INFO: Tras el acto 4 vienen los actos 5 y 6 desde Kingsmarch [1.0].
+INFO: Penalización de resistencias en actos 5-6: probablemente -40/-50% [1.0] [?].
+
+[nivel 56-60]
+HAZ: Lythara (Kriar Village): +40 espíritu [0.5]. En 1.0 se mueve a otro sitio [?].
+HAZ: Interludios: Oswin, Akthi & Anundr y el Yeti dan puntos de pasiva [0.5].
+COMPRA: Nivel 60: frascos Ultimate Life/Mana; reroll hasta tener carga y recuperación buenas.
+COMPRA: Anillos y cinturón con vida y resistencias: el equipo raro barato rinde mucho ahora. {trade:anillo_res}
+VIGILA: Desde AL 60: resistencias -50% [0.5]. Necesitas 125% en equipo.
+INFO: 3ª ascendencia: Sekhemas con Djinn Barya (AL 60-74) o Trial of Chaos AL 75+.
+
+[nivel 61-65]
+!VIGILA: Mapas (AL 65+): resistencias -60%. Necesitas 135% en equipo para el tope de 75%.
+HAZ: Prepara mapas: 75% elementales, botas 25-30%, arma decente y algún Lesser Jeweller's Orb.
+COMPRA: Resistencia al caos: no tiene penalización pero en mapas se nota; busca algo en anillos. {trade:anillo_caos}
+COMPRA: Compra por trade (Instant Buyout) lo que te falte: es más rápido que farmear. {trade:cinturon}
+VIGILA: Vida: apunta a 1500+ al entrar en mapas [?]; prioriza vida en armadura y cinturón.
+INFO: Waystones: tier = nivel de área - 64. Empieza por T1-T3 y sube según tu banda de XP.
+
+[nivel 66-100]
+HAZ: Sube el tier de Waystone para seguir en tu banda de XP (66-72: T9-15; 72+: T15-16).
+HAZ: 4ª ascendencia en AL 75+ (Trialmaster o Zarokh); prueba a ~78-85.
+COMPRA: Perfect Jeweller's Orb: 5º hueco de soporte en la habilidad principal.
+COMPRA: Usa Exalted/Divine solo en tus mejores piezas; el resto, por trade con Instant Buyout.
+VIGILA: Morir en mapas quita el 10% de la XP del nivel: no fuerces tiers si mueres mucho.
+VIGILA: Sigue subiendo gemas con Uncut Skill Gems (16 a nivel 66, 17 a 72, 18 a 78).
+INFO: Calidad de gemas con Gemcutter's Prism solo en las que vayas a mantener.
+
+# ---- Avisos al subir de nivel: desbloqueo de nivel de gema ----
+[evento subida nivel 3]
+HAZ: Ya puedes subir gemas a nivel 2: usa Uncut Skill Gems.
+
+[evento subida nivel 6]
+HAZ: Ya puedes subir gemas a nivel 3: usa Uncut Skill Gems.
+
+[evento subida nivel 10]
+HAZ: Ya puedes subir gemas a nivel 4: usa Uncut Skill Gems.
+
+[evento subida nivel 14]
+HAZ: Ya puedes subir gemas a nivel 5: usa Uncut Skill Gems.
+
+[evento subida nivel 18]
+HAZ: Ya puedes subir gemas a nivel 6: usa Uncut Skill Gems.
+
+[evento subida nivel 22]
+HAZ: Ya puedes subir gemas a nivel 7: usa Uncut Skill Gems.
+
+[evento subida nivel 26]
+HAZ: Ya puedes subir gemas a nivel 8: usa Uncut Skill Gems.
+
+[evento subida nivel 31]
+HAZ: Ya puedes subir gemas a nivel 9: usa Uncut Skill Gems.
+
+[evento subida nivel 36]
+HAZ: Ya puedes subir gemas a nivel 10: usa Uncut Skill Gems.
+
+[evento subida nivel 41]
+HAZ: Ya puedes subir gemas a nivel 11: usa Uncut Skill Gems.
+
+[evento subida nivel 46]
+HAZ: Ya puedes subir gemas a nivel 12: usa Uncut Skill Gems.
+COMPRA: Ya hay botas con 25% de velocidad de movimiento: busca o craftea unas. {trade:botas25}
+
+[evento subida nivel 52]
+HAZ: Ya puedes subir gemas a nivel 13: usa Uncut Skill Gems.
+
+[evento subida nivel 58]
+HAZ: Ya puedes subir gemas a nivel 14: usa Uncut Skill Gems.
+
+[evento subida nivel 64]
+HAZ: Ya puedes subir gemas a nivel 15: usa Uncut Skill Gems.
+
+# ---- Avisos al subir de nivel: botas ----
+[evento subida nivel 16]
+COMPRA: Ya hay botas con 15% de velocidad de movimiento: busca o craftea unas. {trade:botas15}
+
+[evento subida nivel 33]
+COMPRA: Ya hay botas con 20% de velocidad de movimiento: busca o craftea unas. {trade:botas20}
+
+[evento subida nivel 65]
+COMPRA: Ya hay botas con 30% de velocidad de movimiento [?]: busca por trade con Instant Buyout. {trade:botas30}
+
+# ---- Aviso al morir ----
+[evento muerte]
+VIGILA: Revisa resistencias: con la penalización actual, ¿están al 75%? Tapa huecos con anillos/runas.
+HAZ: Sube vida: +vida máxima en armadura, cinturón y anillos; coge las pasivas de vida cercanas.
+HAZ: Mejora tus frascos de vida a la base del tramo y esquiva rodando los golpes con aviso.
+
+[evento muerte nivel 65-100]
+VIGILA: En mapas cada muerte quita el 10% de la XP del nivel: baja de tier si mueres a menudo.

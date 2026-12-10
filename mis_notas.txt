@@ -1,0 +1,51 @@
+﻿# =============================================================================
+# mis_notas.txt — TUS consejos para PoE2 Consejero
+# Se muestran antes que los de consejos\*.txt y salen en lila con la etiqueta
+# TU NOTA. Edítalo desde la ventana de ajustes (Ctrl+F4 > Mis notas) y pulsa
+# «Guardar y recargar»: no hace falta reiniciar el programa.
+#
+# CÓMO SE ESCRIBE
+#   Las líneas que empiezan por # son comentarios (no hacen nada).
+#   Una cabecera entre corchetes abre un bloque; debajo, un consejo por línea.
+#
+#   Cabeceras:
+#     [nivel 20-40]          personaje entre nivel 20 y 40 (incluidos)
+#     [nivel 33]             solo en el nivel 33
+#     [zona G2_8]            en esa zona (ID de área; mira la pestaña Estado)
+#     [zona G2_4_1, G2_4_2]  en varias zonas
+#     [acto 2]               en todo el acto 2
+#     [clase Monk]           clase o ascendencia, en inglés como sale en el juego
+#     [siempre]              siempre
+#     [evento subida]        aviso emergente al subir de nivel
+#     [evento muerte]        aviso emergente al morir
+#     [evento zona G1_2]     aviso emergente al entrar en esa zona
+#   Se pueden combinar:  [clase Monk nivel 1-20]   [evento subida nivel 31]
+#
+#   Prefijos (al principio de cada consejo):
+#     HAZ:     qué hacer
+#     COMPRA:  qué comprar o craftear
+#     VIGILA:  de qué estar pendiente
+#     INFO:    dato útil
+#     !        delante del prefijo = importante (se resalta y puede salir como aviso)
+#   Máximo ~110 caracteres por consejo. Las líneas mal escritas se ignoran.
+#
+# EJEMPLOS (quita la # del principio de las líneas para activarlos)
+# =============================================================================
+
+# --- 1) Por clase y rango de nivel ---
+# [clase Monk nivel 20-40]
+# HAZ: Probar Tempest Bell + Falling Thunder con soporte de área
+# COMPRA: Quarterstaff con más velocidad de ataque si cuesta limpiar
+
+# --- 2) En una zona concreta, con un consejo importante (!) ---
+# [zona G2_8]
+# !VIGILA: Comprar 2 anillos de topacio antes del jefe
+# HAZ: Entregar la Final Letter a Shambrin (+2 pasivas)
+
+# --- 3) Aviso emergente al llegar a un nivel ---
+# [evento subida nivel 31]
+# INFO: Ya puedes usar Uncut Skill Gem de nivel 9
+
+# --- 4) Este está ACTIVO: sale como aviso cada vez que mueres ---
+[evento muerte]
+INFO: Mira resistencias y frascos antes de volver a entrar

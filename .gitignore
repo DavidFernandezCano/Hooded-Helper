@@ -1,0 +1,16 @@
+# Datos personales de cada usuario (no se suben)
+estado/
+backup/
+errores.txt
+zonas_desconocidas.txt
+frases_desconocidas.txt
+
+# Compilados y paquetes (van en las Releases de GitHub)
+dist/
+*.exe
+*.zip
+
+# Temporales
+*.hhnew
+*.tmp
+__pycache__/

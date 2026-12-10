@@ -1,0 +1,347 @@
+# Hooded Helper - búsquedas del trade de PoE2 (https://www.pathofexile.com/trade2/)
+# Lo lee lib/TradeLinks.ahk. Las búsquedas SIEMPRE usan Instant Buyout (compra inmediata):
+# el programa añade "status: securable" él solo; aquí no hace falta (ni se puede) cambiarlo.
+#
+# Formato:
+#   # o ;  comentario
+#   [ajustes]          liga, hora de inicio de la liga y búsqueda genérica
+#   [stats]            alias legible = ID de stat del trade (explicit.stat_..., pseudo....)
+#                      o  alias = filtro:<grupo>.<clave>  (type_filters, equipment_filters, req_filters)
+#   [preset nombre]    una búsqueda; se usa desde los consejos con la etiqueta {trade:nombre}
+#     titulo=          texto para mostrar (opcional)
+#     categoria=       categoría del trade: armour.boots, accessory.ring, weapon.warstaff (quarterstaff)...
+#     tipo=            base exacta en inglés (opcional): Sapphire Ring, Solar Amulet...
+#     rareza=          opcional: nonunique (sin únicos), unique, rare, magic, normal
+#     requisito=0      no limitar al nivel del personaje (por defecto se buscan solo objetos que
+#                      puedas equipar: requisito de nivel <= tu nivel)
+#     stats=           filtros comunes a todos los tramos
+#     nivel A-B=       filtros si el personaje está entre los niveles A y B (vale el primero que case)
+#     clase X, Y=otro  usa el preset "otro" si la clase o ascendencia es X o Y (clase *=... para el resto)
+#   Filtros, separados por ";":  alias N  (mínimo N)  |  alias N-M  |  alias -M  (máximo M)
+#                                alias1|alias2|alias3 N  = al menos uno de ellos con N o más
+# Los valores de daño (pdps) son orientativos [?]: si una búsqueda sale vacía, bájalos aquí.
+# IDs de stats sacados de los datos del trade de PoE2 (0.5). Si GGG los cambia en la 1.0, se
+# actualizan en este archivo sin tocar el programa.
+
+[ajustes]
+# Liga de la 1.0 (Conquerors of Wraeclast). Hasta liga_desde (hora UTC) se usa liga_antes.
+# Para elegir otra liga a mano: config.ini, sección [comercio], clave liga (p. ej. liga=Standard
+# o liga=HC Conquerors of Wraeclast). Vacío o "auto" = lo que diga este archivo.
+liga=Conquerors of Wraeclast
+liga_desde=2026-12-11 19:00
+liga_antes=Standard
+# Preset para el botón/atajo "buscar en el trade" cuando el consejo no trae etiqueta
+generico=botas
+# 1 = buscar solo objetos que el personaje pueda equipar (requisito de nivel <= su nivel)
+nivel_requisito=1
+
+[stats]
+vel=explicit.stat_2250533757
+vida=pseudo.pseudo_total_life
+mana=explicit.stat_1050105434
+res_ele=pseudo.pseudo_total_elemental_resistance
+res_total=pseudo.pseudo_total_resistance
+res_fuego=pseudo.pseudo_total_fire_resistance
+res_frio=pseudo.pseudo_total_cold_resistance
+res_rayo=pseudo.pseudo_total_lightning_resistance
+res_caos=pseudo.pseudo_total_chaos_resistance
+res_todas=pseudo.pseudo_total_all_elemental_resistances
+fuerza=pseudo.pseudo_total_strength
+destreza=pseudo.pseudo_total_dexterity
+inteligencia=pseudo.pseudo_total_intelligence
+nivel_hechizos=explicit.stat_124131830
+nivel_fuego=explicit.stat_591105508
+nivel_frio=explicit.stat_2254480358
+nivel_rayo=explicit.stat_1545858329
+nivel_caos=explicit.stat_4226189338
+nivel_fisico=explicit.stat_1600707273
+nivel_minion=explicit.stat_2162097452
+nivel_proyectil=explicit.stat_1202301673
+nivel_melee=explicit.stat_9187492
+dano_hechizos=explicit.stat_2974417149
+vel_ataque=explicit.stat_681332047
+# filtros del propio objeto
+ilvl=filtro:type_filters.ilvl
+calidad=filtro:type_filters.quality
+pdps=filtro:equipment_filters.pdps
+dps=filtro:equipment_filters.dps
+edps=filtro:equipment_filters.edps
+aps=filtro:equipment_filters.aps
+crit=filtro:equipment_filters.crit
+armadura=filtro:equipment_filters.ar
+evasion=filtro:equipment_filters.ev
+escudo_energia=filtro:equipment_filters.es
+bloqueo=filtro:equipment_filters.block
+espiritu_base=filtro:equipment_filters.spirit
+huecos_runa=filtro:equipment_filters.rune_sockets
+lvl=filtro:req_filters.lvl
+
+# ---------------------------------------------------------------- botas
+[preset botas]
+titulo=Botas con velocidad de movimiento y resistencias (según tu nivel)
+categoria=armour.boots
+nivel 1-15=vel 10
+nivel 16-32=vel 15; res_ele 20
+nivel 33-45=vel 20; res_ele 35; vida 20
+nivel 46-64=vel 25; res_ele 50; vida 40
+nivel 65-100=vel 30; res_ele 60; vida 60
+
+[preset botas10]
+titulo=Botas con 10% de velocidad
+categoria=armour.boots
+stats=vel 10
+
+[preset botas15]
+titulo=Botas con 15% de velocidad y resistencias
+categoria=armour.boots
+stats=vel 15
+nivel 25-100=res_ele 20
+
+[preset botas20]
+titulo=Botas con 20% de velocidad y resistencias
+categoria=armour.boots
+stats=vel 20; res_ele 30
+
+[preset botas25]
+titulo=Botas con 25% de velocidad, resistencias y vida
+categoria=armour.boots
+stats=vel 25; res_ele 45; vida 30
+
+[preset botas30]
+titulo=Botas con 30% de velocidad, resistencias y vida
+categoria=armour.boots
+stats=vel 30; res_ele 60; vida 50
+
+# ---------------------------------------------------------------- anillos
+[preset anillo_frio]
+titulo=Anillo Sapphire Ring con resistencia al frío
+categoria=accessory.ring
+tipo=Sapphire Ring
+nivel 1-15=res_frio 20
+nivel 16-32=res_frio 30
+nivel 33-49=res_frio 40
+nivel 50-100=res_frio 45; vida 30
+
+[preset anillo_rayo]
+titulo=Anillo Topaz Ring con resistencia al rayo
+categoria=accessory.ring
+tipo=Topaz Ring
+nivel 1-15=res_rayo 20
+nivel 16-32=res_rayo 30
+nivel 33-49=res_rayo 40
+nivel 50-100=res_rayo 45; vida 30
+
+[preset anillo_fuego]
+titulo=Anillo Ruby Ring con resistencia al fuego
+categoria=accessory.ring
+tipo=Ruby Ring
+nivel 1-15=res_fuego 20
+nivel 16-32=res_fuego 30
+nivel 33-49=res_fuego 40
+nivel 50-100=res_fuego 45; vida 30
+
+[preset anillo_prismatico]
+titulo=Anillo Prismatic Ring (todas las resistencias)
+categoria=accessory.ring
+tipo=Prismatic Ring
+nivel 1-32=res_ele 30
+nivel 33-49=res_ele 50
+nivel 50-100=res_ele 70; vida 30
+
+[preset anillo_res]
+titulo=Anillo con resistencias (y vida a partir de nivel 40)
+categoria=accessory.ring
+nivel 1-20=res_ele 20
+nivel 21-39=res_ele 40
+nivel 40-59=res_ele 60; vida 20
+nivel 60-100=res_ele 80; vida 40
+
+[preset anillo_caos]
+titulo=Anillo con resistencia al caos
+categoria=accessory.ring
+nivel 1-49=res_caos 10
+nivel 50-64=res_caos 15; res_ele 30
+nivel 65-100=res_caos 20; res_ele 50
+
+# ---------------------------------------------------------------- amuletos, cinturón, escudos
+[preset amuleto]
+titulo=Amuleto con vida y resistencias
+categoria=accessory.amulet
+nivel 1-20=res_ele 20
+nivel 21-39=vida 20; res_ele 30
+nivel 40-59=vida 40; res_ele 50
+nivel 60-100=vida 60; res_ele 70
+
+[preset amuleto_solar]
+titulo=Solar Amulet (espíritu) con vida o resistencias
+categoria=accessory.amulet
+tipo=Solar Amulet
+nivel 30-59=res_ele 20
+nivel 60-100=vida 40; res_ele 40
+
+[preset cinturon]
+titulo=Cinturón con vida y resistencias
+categoria=accessory.belt
+nivel 1-20=vida 15
+nivel 21-39=vida 30; res_ele 20
+nivel 40-59=vida 50; res_ele 40
+nivel 60-100=vida 70; res_ele 60
+
+[preset escudo]
+titulo=Escudo con vida y resistencias
+categoria=armour.shield
+nivel 1-20=res_ele 15
+nivel 21-39=vida 20; res_ele 30
+nivel 40-59=vida 40; res_ele 50
+nivel 60-100=vida 60; res_ele 70
+
+[preset buckler]
+titulo=Buckler con vida y resistencias
+categoria=armour.buckler
+nivel 1-20=res_ele 15
+nivel 21-39=vida 20; res_ele 30
+nivel 40-59=vida 40; res_ele 50
+nivel 60-100=vida 60; res_ele 70
+
+[preset foco]
+titulo=Foco con daño de hechizos
+categoria=armour.focus
+nivel 15-35=dano_hechizos 20
+nivel 36-59=dano_hechizos 40
+nivel 60-100=dano_hechizos 60; escudo_energia 50
+
+# ---------------------------------------------------------------- armas de ataque (pdps orientativo [?])
+[preset baston]
+titulo=Quarterstaff con daño físico (Monk)
+categoria=weapon.warstaff
+nivel 10-19=pdps 20
+nivel 20-29=pdps 40
+nivel 30-39=pdps 65
+nivel 40-49=pdps 95
+nivel 50-59=pdps 130
+nivel 60-69=pdps 170
+nivel 70-100=pdps 230
+
+[preset maza2]
+titulo=Maza a dos manos con daño físico (Warrior)
+categoria=weapon.twomace
+nivel 10-19=pdps 20
+nivel 20-29=pdps 40
+nivel 30-39=pdps 65
+nivel 40-49=pdps 95
+nivel 50-59=pdps 130
+nivel 60-69=pdps 170
+nivel 70-100=pdps 230
+
+[preset maza]
+titulo=Maza a una mano con daño físico
+categoria=weapon.onemace
+nivel 10-19=pdps 12
+nivel 20-29=pdps 25
+nivel 30-39=pdps 40
+nivel 40-49=pdps 60
+nivel 50-59=pdps 80
+nivel 60-69=pdps 105
+nivel 70-100=pdps 140
+
+[preset ballesta]
+titulo=Ballesta con daño físico (Mercenary)
+categoria=weapon.crossbow
+nivel 10-19=pdps 18
+nivel 20-29=pdps 35
+nivel 30-39=pdps 55
+nivel 40-49=pdps 85
+nivel 50-59=pdps 115
+nivel 60-69=pdps 150
+nivel 70-100=pdps 200
+
+[preset arco]
+titulo=Arco con daño físico (Ranger)
+categoria=weapon.bow
+nivel 10-19=pdps 18
+nivel 20-29=pdps 35
+nivel 30-39=pdps 55
+nivel 40-49=pdps 85
+nivel 50-59=pdps 115
+nivel 60-69=pdps 150
+nivel 70-100=pdps 200
+
+[preset lanza]
+titulo=Lanza con daño físico (Huntress)
+categoria=weapon.spear
+nivel 10-19=pdps 12
+nivel 20-29=pdps 25
+nivel 30-39=pdps 40
+nivel 40-49=pdps 60
+nivel 50-59=pdps 80
+nivel 60-69=pdps 105
+nivel 70-100=pdps 140
+
+[preset espada]
+titulo=Espada a una mano con daño físico (Duelist) [1.0]
+categoria=weapon.onesword
+nivel 10-19=pdps 12
+nivel 20-29=pdps 25
+nivel 30-39=pdps 40
+nivel 40-49=pdps 60
+nivel 50-59=pdps 80
+nivel 60-69=pdps 105
+nivel 70-100=pdps 140
+
+[preset daga]
+titulo=Daga (Shadow) [1.0] [?]
+categoria=weapon.dagger
+nivel 10-19=pdps 10
+nivel 20-29=pdps 20
+nivel 30-39=pdps 35
+nivel 40-49=pdps 50
+nivel 50-59=pdps 70
+nivel 60-69=pdps 90
+nivel 70-100=pdps 120
+
+# ---------------------------------------------------------------- armas de hechizos
+[preset baston_hechizos]
+titulo=Bastón (staff) con +nivel a hechizos
+categoria=weapon.staff
+nivel 18-35=nivel_hechizos|nivel_fuego|nivel_frio|nivel_rayo|nivel_caos|nivel_fisico 2
+nivel 36-54=nivel_hechizos|nivel_fuego|nivel_frio|nivel_rayo|nivel_caos|nivel_fisico 3; ilvl 36
+nivel 55-100=nivel_hechizos|nivel_fuego|nivel_frio|nivel_rayo|nivel_caos|nivel_fisico 4; ilvl 55
+
+[preset varita]
+titulo=Varita (wand) con +nivel a hechizos
+categoria=weapon.wand
+nivel 18-35=nivel_hechizos|nivel_fuego|nivel_frio|nivel_rayo|nivel_caos|nivel_fisico 1
+nivel 36-54=nivel_hechizos|nivel_fuego|nivel_frio|nivel_rayo|nivel_caos|nivel_fisico 2
+nivel 55-100=nivel_hechizos|nivel_fuego|nivel_frio|nivel_rayo|nivel_caos|nivel_fisico 3
+
+[preset cetro]
+titulo=Cetro (sceptre) para espíritu y minions
+categoria=weapon.sceptre
+nivel 30-100=nivel_minion 1
+
+[preset talisman]
+titulo=Talismán (Druid) con daño físico
+categoria=weapon.talisman
+nivel 20-39=pdps 30
+nivel 40-59=pdps 70
+nivel 60-100=pdps 120
+
+# ---------------------------------------------------------------- gemas
+[preset soporte]
+titulo=Gemas de soporte (escribe el nombre en la web)
+categoria=gem.supportgem
+requisito=0
+
+# ---------------------------------------------------------------- arma según la clase
+[preset arma]
+titulo=Arma para tu clase y nivel
+clase Monk, Invoker, Acolyte of Chayula, Martial Artist=baston
+clase Mercenary, Witchhunter, Gemling Legionnaire, Tactician=ballesta
+clase Ranger, Deadeye, Pathfinder=arco
+clase Huntress, Amazon, Ritualist, Spirit Walker=lanza
+clase Warrior, Titan, Warbringer, Smith of Kitava=maza2
+clase Witch, Infernalist, Blood Mage, Lich=baston_hechizos
+clase Sorceress, Stormweaver, Chronomancer, Disciple of Varashta=baston_hechizos
+clase Druid, Oracle, Shaman=baston_hechizos
+clase Duelist, Knight, Master-at-Arms=espada
+clase Shadow, Assassin, Infiltrator=daga

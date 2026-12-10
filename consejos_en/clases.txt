@@ -1,0 +1,226 @@
+# Class and ascendancy tips — PoE2 Consejero
+# Base: live 0.5.5 and 1.0 previews (11-Dec-2026). Uncertain data is marked [?].
+# Ascendancy blocks: after ascending the log shows the ascendancy, so they repeat the class essentials.
+# Sources: RESEARCH.md, mobalytics (Shadow/Duelist 1.0 guides, WIP), boostmatch 0.5, 1.0 previews (Dec-2026).
+
+# ============================== WARRIOR ==============================
+[clase Warrior nivel 1-12]
+HAZ: Rolling Slam and Boneshatter to clear; Leap Slam for mobility.
+HAZ: Take the first melee damage passives: the Warrior's start is slow.
+COMPRA: 2H mace with more physical damage on every vendor visit; it is the biggest upgrade.
+VIGILA: Slow attacks: don't get surrounded; dodge roll and hit the boss after its combo.
+[clase Warrior nivel 13-30]
+HAZ: Add Earthquake for bosses and packs; Herald of Ash once you free spirit in Freythorn.
+COMPRA: 2H mace: % physical damage + flat physical damage; rings with flat physical to attacks.
+VIGILA: Armour doesn't stop elemental hits: raise resistances when changing acts.
+[clase Warrior nivel 31-60]
+COMPRA: Swap maces every 8-10 levels (trade, Instant Buyout); look for +level to melee skills.
+COMPRA: Life + resistances on every piece; armour on body and helmet.
+!VIGILA: High Strength for new 2H maces: check requirements before buying.
+[clase Titan]
+INFO: Warrior base: Boneshatter/Earthquake with a high-physical 2H mace; life and resists elsewhere.
+HAZ: Titan scales with armour, life and slow hits that stun: use the stun on bosses.
+[clase Warbringer]
+INFO: Warrior base: 2H mace with lots of physical; Boneshatter, Earthquake, Leap Slam.
+HAZ: Warbringer boosts warcries and totems [?]: use a Cry before your heavy hits.
+[clase Smith of Kitava]
+INFO: Warrior base: 2H mace with lots of physical; Boneshatter, Earthquake, Leap Slam.
+HAZ: Smith of Kitava gains power from body armour: prioritise a good chest piece [?].
+
+# ============================== MERCENARY ==============================
+[clase Mercenary nivel 1-12]
+INFO: [1.0] 1.0 reworks crossbow reloading (self-reloading ammo); these tips may change.
+HAZ: Galvanic Shards to clear; Explosive Grenade for packs and bosses.
+COMPRA: Crossbow with flat physical or lightning damage from the vendor every 1-2 levels.
+VIGILA: Position before shooting: at range, not in the middle of the pack.
+[clase Mercenary nivel 13-30]
+HAZ: Herald of Ash with your first spirit; add Gas Grenade or Frost Bomb for bosses.
+COMPRA: Crossbow: % physical + flat, +level to projectile skills; gloves with flat damage.
+VIGILA: Grenades bounce and take time to explode: throw them in front of the boss, not on it.
+[clase Mercenary nivel 31-60]
+COMPRA: Upgrade the crossbow every 8-10 levels (Instant Buyout); also Str/Dex attributes.
+COMPRA: Armour/evasion + life + resistances; boots with movement speed always.
+!VIGILA: [1.0] Mercenary rework: check skills and reloading in 1.0 before spending a lot.
+[clase Witchhunter]
+INFO: [1.0] Mercenary base (may change): physical/lightning crossbow, Galvanic Shards, grenades.
+HAZ: Witchhunter breaks defences and executes enemies: great for energy shield packs [?].
+[clase Gemling Legionnaire]
+INFO: [1.0] Mercenary base (may change): physical/lightning crossbow, Galvanic Shards, grenades.
+HAZ: Gemling scales with attributes and gem quality: raise Str/Dex/Int and add quality to gems.
+[clase Tactician]
+INFO: [1.0] Mercenary base (may change): physical/lightning crossbow, Galvanic Shards, grenades.
+HAZ: Tactician relies on Pin, banners and ballistas [?]: pin the boss before unloading.
+
+# ============================== RANGER ==============================
+[clase Ranger nivel 1-12]
+HAZ: Lightning Arrow to clear; Lightning Rod or Ice Shot as a second skill.
+COMPRA: Bow with flat physical damage from vendors; gamble at Finn if you have spare gold.
+VIGILA: Keep your distance and use Escape Shot/roll: the Ranger dies fast in melee.
+[clase Ranger nivel 13-30]
+HAZ: Herald of Thunder once you free spirit; Snipe for bosses.
+COMPRA: Bow: % physical + flat, +level to projectile skills; attack speed.
+VIGILA: Low accuracy = misses: look for accuracy on gloves/rings if you miss a lot.
+[clase Ranger nivel 31-60]
+COMPRA: Swap bows every 8-10 levels (Instant Buyout); quiver with flat damage and speed.
+COMPRA: Evasion + life + resistances; amulet with +level to projectiles if it shows up cheap.
+!VIGILA: Evasion doesn't stop everything: take life nodes and life on gear before act 4.
+[clase Deadeye]
+INFO: Ranger base: Lightning Arrow + Lightning Rod + Herald of Thunder; bow % phys and +proj levels.
+HAZ: Deadeye boosts projectiles and speed (Tailwind): keep moving while shooting.
+[clase Pathfinder]
+INFO: Ranger base: Lightning Arrow or Ice Shot + Snipe; bow % physical and +projectile levels.
+HAZ: Pathfinder lives on flasks and poison: buy good flasks and use their charges freely.
+
+# ============================== HUNTRESS ==============================
+[clase Huntress nivel 1-12]
+HAZ: Whirling Slash + Twister to clear; Lightning Spear at range.
+HAZ: Use Disengage after parrying with the buckler to create distance.
+VIGILA: She is fragile: take life nodes early and don't tank big hits.
+[clase Huntress nivel 13-30]
+HAZ: Add Explosive Spear for bosses; Rake or a Herald once you free spirit.
+COMPRA: Spear: % physical + flat damage; buckler with evasion and life.
+VIGILA: Throwing spears uses Frenzy Charges: build them first with melee attacks.
+[clase Huntress nivel 31-60]
+COMPRA: Upgrade the spear every 8-10 levels (Instant Buyout), with +level to melee or projectiles.
+COMPRA: Evasion + life + resistances; speed boots whenever a better tier appears.
+!VIGILA: Without enough life she dies in one hit: prioritise life over more damage.
+[clase Amazon]
+INFO: Huntress base: spear+buckler; Whirling Slash, Twister, Lightning/Explosive Spear.
+HAZ: Amazon turns accuracy into damage and crit: raise accuracy on gloves and rings.
+[clase Ritualist]
+INFO: Huntress base: spear+buckler; Whirling Slash, Twister, Lightning/Explosive Spear.
+HAZ: Ritualist grants an extra ring: use it to cover resistances.
+[clase Spirit Walker]
+INFO: Huntress base: spear+buckler; Whirling Slash, Twister, Lightning/Explosive Spear [?].
+VIGILA: New 0.5 ascendancy with little info: review its nodes before allocating [?].
+
+# ============================== MONK ==============================
+[clase Monk nivel 1-12]
+HAZ: Ice Strike and Tempest Bell for bosses; Falling Thunder as soon as you have it.
+VIGILA: Weak passive start: it begins to feel smooth around level 20.
+COMPRA: Upgrade the quarterstaff at the vendor as soon as you see more physical or elemental damage.
+[clase Monk nivel 13-30]
+HAZ: Tempest Bell + Falling Thunder or Killing Palm for packs; a Herald with your first spirit.
+COMPRA: Quarterstaff: % physical + flat physical/elemental damage, attack speed.
+VIGILA: Evasion and energy shield don't block big hits: dodge the telegraphed attacks.
+[clase Monk nivel 31-60]
+COMPRA: Swap quarterstaff every act (Instant Buyout); +level to melee skills if possible.
+COMPRA: Evasion/ES + life + resistances; gloves with flat damage to attacks.
+!VIGILA: Lots of close-range melee: overcap resistances before maps.
+[clase Invoker]
+INFO: Monk base: quarterstaff; Tempest Bell, Ice Strike, Falling Thunder; upgrade staff every act.
+HAZ: Invoker turns evasion/ES into elemental damage and applies ailments: raise evasion and ES.
+[clase Acolyte of Chayula]
+INFO: Monk base: quarterstaff; Tempest Bell, Ice Strike, Falling Thunder; upgrade staff every act.
+!VIGILA: [1.0] Rework: Keeper of the Flame companion and Darkness moves to the tree; may change.
+[clase Martial Artist]
+INFO: Monk base: quarterstaff; Tempest Bell, Ice Strike, Falling Thunder; upgrade staff every act.
+VIGILA: Recent ascendancy with little info: read its nodes before choosing [?].
+
+# ============================== WITCH ==============================
+[clase Witch nivel 1-12]
+HAZ: Chaos Bolt at the start; then Essence Drain + Contagion for packs.
+HAZ: Bone Cage to immobilise; minions (Raise Zombie/skeletons) also work for levelling [?].
+COMPRA: Wand or sceptre with +level to spells or spell damage from the vendor.
+[clase Witch nivel 13-30]
+HAZ: Add Bonestorm for bosses; activate a spirit buff when you free the 30 from Freythorn.
+COMPRA: Weapon with +level to spells (chaos/physical or all); focus with ES and mana.
+VIGILA: Mana: buy a better mana flask each tier and regeneration if you run dry.
+[clase Witch nivel 31-60]
+COMPRA: Staff or wand with +3/+4 to spells from ilvl 36 (Instant Buyout).
+COMPRA: ES/life + resistances; Int for gem requirements.
+!VIGILA: Fragile caster: don't stand still channelling with packs around you.
+[clase Infernalist]
+INFO: [1.0] Witch base: Essence Drain + Contagion, Bonestorm; weapon with +level to spells.
+!VIGILA: [1.0] Rework: Demon Magus, Infernal Hounds and Covenants that cost life; may change.
+[clase Blood Mage]
+INFO: [1.0] Witch base: Essence Drain + Contagion, Bonestorm; weapon with +level to spells.
+!VIGILA: [1.0] Rework: Corrupted Blood, Blood Reservoir, Dominate; skills cost life: raise life.
+[clase Lich]
+INFO: Witch base: Essence Drain + Contagion, Bonestorm; weapon with +level to spells.
+HAZ: Lich is the easiest: scales energy shield and chaos damage; raise ES on all gear.
+
+# ============================== SORCERESS ==============================
+[clase Sorceress nivel 1-12]
+HAZ: Spark to clear; Frost Bomb for bosses.
+HAZ: Add Orb of Storms for bosses and packs; stay at range.
+COMPRA: Wand with +level to lightning spells or lightning damage from the vendor.
+[clase Sorceress nivel 13-30]
+HAZ: Arc as an alternative to Spark in open areas; spirit buff after Freythorn.
+COMPRA: Weapon with +level to lightning spells or to all; focus with ES and mana.
+VIGILA: Mana: upgrade your mana flask and don't cast at minimum mana before the boss.
+[clase Sorceress nivel 31-60]
+COMPRA: Voltaic Staff (ilvl 36+) with +3/+4 to lightning spells (Instant Buyout).
+COMPRA: ES/life + resistances; amulet with +level to spells if it shows up cheap.
+!VIGILA: Very fragile: overcap resistances and look for life/ES before maps.
+[clase Stormweaver]
+INFO: Sorceress base: Spark + Frost Bomb + Orb of Storms; weapon +lightning levels; Voltaic Staff ilvl 36.
+HAZ: Stormweaver boosts elemental ailments: exploit Shock and Chill on bosses.
+[clase Chronomancer]
+INFO: Sorceress base: Spark + Frost Bomb + Orb of Storms; weapon +lightning levels; Voltaic Staff ilvl 36.
+HAZ: Chronomancer uses time skills (Temporal Rift) to save you: bind them to a comfy key.
+[clase Disciple of Varashta]
+INFO: Sorceress base: Spark + Frost Bomb + Orb of Storms; weapon +lightning levels; Voltaic Staff ilvl 36.
+VIGILA: Recent ascendancy with little info: read its nodes before choosing [?].
+
+# ============================== DRUID ==============================
+[clase Druid nivel 1-12]
+HAZ: Volcano or Essence Drain to clear; Ice Nova for nearby packs.
+VIGILA: Clears slower than other casters: don't fight big packs without your area skill.
+COMPRA: Staff with +level to spells or spell damage from the vendor.
+[clase Druid nivel 13-30]
+HAZ: Bonestorm for bosses; spirit buff after Freythorn.
+COMPRA: Staff with +level to spells; talisman for animal forms if you use them [?].
+VIGILA: Str/Int: check gem and weapon requirements when levelling.
+[clase Druid nivel 31-60]
+HAZ: Oil Barrage from level ~40 to combine with fire.
+COMPRA: Gelid Staff with +3/+4 to spells (Instant Buyout); life + resistances.
+!VIGILA: Overcap resistances before maps; armour is not enough against elements.
+[clase Oracle]
+INFO: Druid base: Volcano/Essence Drain, Ice Nova, Bonestorm, Oil Barrage from 40; Gelid Staff.
+HAZ: Oracle predicts and alters hits [?]: read its nodes and play around boss telegraphs.
+[clase Shaman]
+INFO: Druid base: Volcano/Essence Drain, Ice Nova, Bonestorm, Oil Barrage from 40; Gelid Staff.
+HAZ: Shaman boosts elements and rage [?]: combine fire (Volcano) with cold for ailments.
+
+# ============================== DUELIST [1.0] ==============================
+[clase Duelist nivel 1-12]
+INFO: [1.0] New class: guides still WIP; tips may change.
+HAZ: [1.0] Bloodied Blade to enter Ready Stance; then Perforate or Earthrend + Blade Plunge [?].
+HAZ: [1.0] Carry a dagger in weapon set 2 to move fast [?].
+COMPRA: [1.0] Sword with more physical damage from the vendor; it is the first upgrade.
+[clase Duelist nivel 13-30]
+HAZ: [1.0] Chain combos: Ready Stance before Perforate's heavy hit.
+COMPRA: [1.0] Sword: % physical + flat damage; rings with flat physical damage.
+VIGILA: [1.0] Many weapon set passives from quests: don't skip those quests.
+[clase Duelist nivel 31-60]
+HAZ: [1.0] Cyclone once you have it: Blood Stance for bosses, Sand Stance to clear [?].
+COMPRA: [1.0] Life + armour/evasion + resistances; upgrade the sword every 8-10 levels.
+!VIGILA: [1.0] Close-range melee: overcap resistances before maps.
+[clase Knight]
+INFO: [1.0] Duelist base: swords, Bloodied Blade -> Ready Stance, Perforate; physical weapon first.
+HAZ: [1.0] Knight has a Squire (equippable companion) and banners: gear it and give it melee skills.
+[clase Master-at-Arms]
+INFO: [1.0] Duelist base: swords, Bloodied Blade -> Ready Stance, Perforate; physical weapon first.
+VIGILA: [1.0] Ascendancy barely revealed before 1.0: read its nodes before choosing [?].
+
+# ============================== SHADOW [1.0] ==============================
+[clase Shadow nivel 1-12]
+INFO: [1.0] New class: guides still WIP; tips may change.
+HAZ: [1.0] Daggers: Viper Strike or Ethereal Knives; traps: Gas Trap, then Fire Trap [?].
+HAZ: [1.0] Keep Shroud handy: stealth primes traps and they explode when you break it.
+COMPRA: [1.0] Trap (weapon) with more physical damage from the vendor; speed boots always.
+[clase Shadow nivel 13-30]
+HAZ: [1.0] Add Blade Vortex or a 2nd trap for bosses [?].
+COMPRA: [1.0] Dagger/trap: % physical > flat physical > flat elemental > +level to skills.
+VIGILA: [1.0] Gloves and rings with flat damage to attacks; don't sacrifice all for resist cap.
+[clase Shadow nivel 31-60]
+COMPRA: [1.0] Big weapon upgrades around levels 33 and 46 (Instant Buyout).
+COMPRA: [1.0] Evasion/ES + life + resistances; look for crit on weapon and amulet.
+!VIGILA: [1.0] Fragile: save runes for the weapon and overcap resistances before maps.
+[clase Assassin]
+INFO: [1.0] Shadow base: daggers or traps, stealth (Shroud); % physical weapon; evasion/ES and crit.
+HAZ: [1.0] Assassin scales crit [?]: look for crit chance and crit multiplier.
+[clase Infiltrator]
+INFO: [1.0] Shadow base: daggers or traps, stealth (Shroud); % physical weapon; evasion/ES and crit.
+HAZ: [1.0] Infiltrator lives on stealth and ambushes [?]: open every pack from Shroud.

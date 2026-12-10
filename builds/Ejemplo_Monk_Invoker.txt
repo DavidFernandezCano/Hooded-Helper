@@ -1,0 +1,79 @@
+# build: Ice Strike Invoker (ejemplo)
+# clase: Monk
+# ascendencia: Invoker
+# version: 0.5
+# autor: Hooded Helper (ejemplo)
+# fuente: ejemplo de formato basado en guías públicas 0.5.5 (poe-vault, mmoso); no sale de un PoB real
+#
+# Solo consejos de ESTA build. Resistencias por acto, botas, frascos, espíritu de misiones y
+# recompensas ya los da el programa. [?] = dato sin confirmar en la fuente.
+
+# ---------------------------------------------------------------- 1-13
+[clase Monk nivel 1-13]
+HAZ: Quarterstaff Strike + Tempest Bell en jefes; Falling Thunder para limpiar packs.
+HAZ: Ice Strike es la habilidad de toda la build: tállala en cuanto tengas una Uncut Skill Gem que valga [?].
+HAZ: Primer espíritu (Freythorn): Herald of Ice, para que los enemigos congelados exploten en cadena.
+COMPRA: Quarterstaff con velocidad de ataque y daño plano de frío o físico: mira vendedores en cada visita.
+COMPRA: Guantes y anillos con daño plano a ataques: suben mucho Ice Strike al principio.
+VIGILA: Ice Strike pide Dex: si no puedes subir la gema, coge Dex en pasivos o anillos.
+
+# ---------------------------------------------------------------- 14-25
+[clase Monk nivel 14-25]
+!HAZ: Ice Strike pasa a ser tu habilidad principal; Tempest Bell queda solo para jefes y raros.
+HAZ: Cada Uncut Skill Gem va a Ice Strike: nivel 5 de gema a nivel 14, 6 a 18 y 7 a 22.
+HAZ: Soportes de Ice Strike: Concentrated Effect y Rapid Attacks; en Tempest Bell: Rage [?].
+HAZ: Acto 2: talla Elemental Weakness o Freezing Mark y úsalos en jefes.
+COMPRA: Quarterstaff: velocidad de ataque > daño plano > % daño elemental con ataques.
+COMPRA: Runas de daño plano en el bastón (Artificer's Orb); más adelante, runas de % daño físico.
+COMPRA: Soportes que te falten en trade con Instant Buyout: son baratos y Ice Strike los necesita ya.
+VIGILA: Dex e Int: cada nivel de gema pide más atributo; revísalo antes de gastar la Uncut.
+
+[clase Monk acto 2]
+!HAZ: Sekhemas (1ª ascendencia): coge "I am the Blizzard…".
+INFO: Orden de ascendencia: Blizzard > …and I Shall Rage > Lead me through Grace… > Sunder my Enemies….
+
+[evento zona G2_13 clase Monk]
+!HAZ: Ascendencia: elige "I am the Blizzard…" (2 puntos).
+
+# ---------------------------------------------------------------- 26-40
+[clase Monk nivel 26-40]
+HAZ: Talla Shattering Palm y úsala antes de Ice Strike en packs grandes: limpia mucho más rápido [?].
+HAZ: Charged Staff pide Uncut Skill Gem de nivel 9 (personaje 31): úsala antes de jefes [?].
+HAZ: Lesser Jeweller's Orb: el 3er soporte va a Ice Strike antes que a ninguna otra gema.
+HAZ: Combat Frenzy con Uncut Spirit Gem de nivel 8 (personaje 26): genera cargas al congelar.
+COMPRA: Quarterstaff nuevo hacia nivel 30-35 (trade, Instant Buyout): velocidad de ataque y frío plano.
+VIGILA: Herald of Ice + Combat Frenzy quizá no caben en 30 de espíritu: activa ambos tras Azak Bog.
+VIGILA: Si caes de un golpe en el acto 3, vida y evasión antes que más daño.
+
+[clase Monk acto 3]
+!HAZ: Trial of Chaos (2ª ascendencia): coge "…and I Shall Rage" (desbloquea Unbound Avatar).
+
+[evento zona G3_10_Airlock, G3_10 clase Monk]
+!HAZ: Ascendencia: elige "…and I Shall Rage" (Unbound Avatar).
+
+[evento subida clase Monk nivel 31]
+!HAZ: Nivel 31: Ice Strike ya puede subir a nivel 9 de gema; Charged Staff disponible [?].
+
+# ---------------------------------------------------------------- 41-55
+[clase Invoker nivel 41-55]
+HAZ: Ice Strike a nivel 11 de gema (pj 41) y 12 (pj 46): sigue siendo la primera en recibir Uncut.
+HAZ: 4º soporte (Greater Jeweller's Orb) en Ice Strike: velocidad de ataque o crítico [?].
+HAZ: Unbound Avatar: actívalo en jefes y packs raros, no en enemigos sueltos [?].
+COMPRA: Body armour con mucha evasión + escudo de energía: prepara Lead me through Grace….
+COMPRA: Casco, guantes, botas: resistencias, evasión/ES y vida; luego daño de ataque y crítico.
+VIGILA: Atributos: Ice Strike 11-12 y soportes piden más Dex; tapa el hueco con anillos o amuleto.
+
+# ---------------------------------------------------------------- 56-65
+[clase Invoker nivel 56-65]
+!HAZ: 3ª ascendencia: "Lead me through Grace…" (espíritu según evasión y ES del body armour).
+VIGILA: Con Lead me through Grace… el equipo no te da espíritu [?]: no pagues por espíritu en el amuleto.
+COMPRA: Mejor body armour de evasión/ES que puedas pagar: es a la vez defensa y espíritu.
+COMPRA: Quarterstaff de mapas: velocidad de ataque, daño plano de frío/físico y crítico (Instant Buyout).
+INFO: Ice Strike + Tempest Bell llevan la build hasta ~nivel 70 casi sin cambios de gemas.
+
+# ---------------------------------------------------------------- 66+
+[clase Invoker nivel 66+]
+HAZ: 4ª ascendencia: "Sunder my Enemies…" cuando ya tengas crítico en arma y pasivos.
+COMPRA: Quarterstaff endgame: velocidad de ataque, frío/físico plano, crítico y +nivel a skills melee.
+COMPRA: Anillos/amuleto con daño plano a ataques, crítico y la Dex que te falte.
+VIGILA: Sin armadura ni bloqueo: rueda ante los golpes marcados de los jefes de mapas.

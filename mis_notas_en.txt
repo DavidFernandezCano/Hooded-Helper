@@ -1,0 +1,56 @@
+# =============================================================================
+# mis_notas_en.txt — template for YOUR Hooded Helper tips (English explanations)
+# The program only reads mis_notas.txt: copy this content there to use it.
+# Your notes are shown before the ones in consejos\*.txt, in purple, with the
+# label TU NOTA. Edit them from the settings window (Ctrl+F4 > My notes) and
+# press "Save and reload": no need to restart the program.
+#
+# IMPORTANT: headers and prefixes are keywords the program parses, so they stay
+# in Spanish (nivel, zona, acto, clase, siempre, evento, subida, muerte /
+# HAZ, COMPRA, VIGILA, INFO). The tip text itself can be in English.
+#
+# HOW TO WRITE IT
+#   Lines starting with # are comments (they do nothing).
+#   A header in square brackets opens a block; below it, one tip per line.
+#
+#   Headers:
+#     [nivel 20-40]          character level 20 to 40 (inclusive)
+#     [nivel 33]             only at level 33
+#     [zona G2_8]            in that zone (area ID; see the Status tab)
+#     [zona G2_4_1, G2_4_2]  in several zones
+#     [acto 2]               during the whole of act 2
+#     [clase Monk]           class or ascendancy, in English as shown in the game
+#     [siempre]              always
+#     [evento subida]        pop-up notification on level up
+#     [evento muerte]        pop-up notification on death
+#     [evento zona G1_2]     pop-up notification when entering that zone
+#   They can be combined:  [clase Monk nivel 1-20]   [evento subida nivel 31]
+#
+#   Prefixes (at the start of each tip):
+#     HAZ:     what to do
+#     COMPRA:  what to buy or craft
+#     VIGILA:  what to watch out for
+#     INFO:    useful fact
+#     !        in front of the prefix = important (highlighted, may show as a notification)
+#   Max. ~110 characters per tip. Badly written lines are ignored.
+#
+# EXAMPLES (remove the # at the start of the lines to enable them)
+# =============================================================================
+
+# --- 1) By class and level range ---
+# [clase Monk nivel 20-40]
+# HAZ: Try Tempest Bell + Falling Thunder with an area support
+# COMPRA: Quarterstaff with more attack speed if clearing feels slow
+
+# --- 2) In a specific zone, with an important tip (!) ---
+# [zona G2_8]
+# !VIGILA: Buy 2 topaz rings before the boss
+# HAZ: Hand the Final Letter to Shambrin (+2 passives)
+
+# --- 3) Pop-up notification when reaching a level ---
+# [evento subida nivel 31]
+# INFO: You can now use level 9 Uncut Skill Gems
+
+# --- 4) This one is ACTIVE: it shows as a notification every time you die ---
+[evento muerte]
+INFO: Check resistances and flasks before going back in
