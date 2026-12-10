@@ -1,0 +1,203 @@
+{
+  "formato": "hooded-helper-build",
+  "version": 1,
+  "build": {
+    "nombre": "Ice Strike Invoker (example)",
+    "clase": "Monk",
+    "ascendencia": "Invoker",
+    "version_juego": "0.5",
+    "autor": "Hooded Helper (example)",
+    "fuente": "Format example with PoB-PoE2 gems, bases and tree; not from a real PoB",
+    "idioma": "en",
+    "resumen": "Cold quarterstaff Monk: Ice Strike freezes and Herald of Ice shatters the packs."
+  },
+  "tramos": [
+    {
+      "desde": 1, "hasta": 12,
+      "titulo": "Start: Falling Thunder + Tempest Bell",
+      "gemas": [
+        { "habilidad": "Falling Thunder", "principal": true, "desde_nivel": 1,
+          "soportes": ["Rapid Attacks I", "Concentrated Area"], "nota": "Leveling attack until you get Ice Strike" },
+        { "habilidad": "Tempest Bell", "desde_nivel": 6, "soportes": ["Combo Finisher I"], "nota": "Bosses and rares" },
+        { "habilidad": "Herald of Ice", "desde_nivel": 11, "soportes": [], "nota": "As soon as you have 30 spirit" }
+      ],
+      "bases": [
+        { "hueco": "casco", "base": "Face Mask", "nivel_objeto": 10, "nivel_personaje": 10,
+          "stats": ["vida", "res_elem"], "nota": "" },
+        { "hueco": "arma", "base": "Gothic Quarterstaff", "nivel_objeto": 11, "nivel_personaje": 11,
+          "stats": ["dano_fisico", "velocidad_ataque"], "nota": "Before that, the best staff that drops" },
+        { "hueco": "pechera", "base": "Waxed Jacket", "nivel_objeto": 11, "nivel_personaje": 11,
+          "stats": ["vida", "evasion", "es"], "nota": "" }
+      ],
+      "pasivas": [ { "nombre": "Whirling Assault", "nota": "Attack speed with quarterstaves" } ],
+      "consejos": [
+        { "tipo": "HAZ", "texto": "Every Uncut Skill Gem goes to your main attack first.", "importante": false },
+        { "tipo": "COMPRA", "texto": "Gloves and rings with flat attack damage: a big boost early on.", "importante": false },
+        { "tipo": "VIGILA", "texto": "Ice Strike needs Dex and Int: do not neglect them in the tree.", "importante": false }
+      ]
+    },
+    {
+      "desde": 13, "hasta": 25,
+      "titulo": "Ice Strike becomes the main skill",
+      "gemas": [
+        { "habilidad": "Ice Strike", "principal": true, "desde_nivel": 14,
+          "soportes": ["Rapid Attacks I", "Ice Bite I"], "nota": "Gem 5 at lvl 14, 6 at lvl 18, 7 at lvl 22" },
+        { "habilidad": "Falling Thunder", "desde_nivel": 1, "soportes": ["Concentrated Area"], "nota": "Only until level 14" },
+        { "habilidad": "Tempest Bell", "desde_nivel": 6, "soportes": ["Combo Finisher I"], "nota": "" },
+        { "habilidad": "Herald of Ice", "desde_nivel": 11, "soportes": [], "nota": "" },
+        { "habilidad": "Freezing Mark", "desde_nivel": 22, "soportes": [], "nota": "Mark bosses with it" }
+      ],
+      "bases": [
+        { "hueco": "arma", "base": "Crackling Quarterstaff", "nivel_objeto": 16, "nivel_personaje": 16,
+          "stats": ["dano_fisico", "velocidad_ataque"], "nota": "" },
+        { "hueco": "pechera", "base": "Marabout Garb", "nivel_objeto": 16, "nivel_personaje": 17,
+          "stats": ["vida", "evasion", "es", "res_elem"], "nota": "" },
+        { "hueco": "arma", "base": "Crescent Quarterstaff", "nivel_objeto": 20, "nivel_personaje": 20,
+          "stats": ["dano_fisico", "velocidad_ataque"], "nota": "Attack speed > flat damage" }
+      ],
+      "pasivas": [
+        { "nombre": "Thin Ice", "nota": "More damage against frozen enemies" },
+        { "nombre": "Heavy Frost", "nota": "" }
+      ],
+      "consejos": [
+        { "tipo": "HAZ", "texto": "Ice Strike becomes main at level 14; Tempest Bell stays for bosses and rares.", "importante": true },
+        { "tipo": "HAZ", "texto": "1st ascendancy: I am the Blizzard...", "importante": true },
+        { "tipo": "INFO", "texto": "Ascendancy: I am the Blizzard... > ...and I Shall Rage > Lead me through Grace... > Sunder my Enemies...", "importante": false },
+        { "tipo": "COMPRA", "texto": "Missing supports: on trade with Instant Buyout, they are cheap.", "importante": false }
+      ]
+    },
+    {
+      "desde": 26, "hasta": 40,
+      "titulo": "Charged Staff, Combat Frenzy and 3rd support",
+      "gemas": [
+        { "habilidad": "Ice Strike", "principal": true, "desde_nivel": 14,
+          "soportes": ["Rapid Attacks I", "Ice Bite I", "Elemental Armament I"], "nota": "3rd support with a Lesser Jeweller's Orb" },
+        { "habilidad": "Charged Staff", "desde_nivel": 31, "soportes": [], "nota": "Before bosses" },
+        { "habilidad": "Herald of Ice", "desde_nivel": 11, "soportes": [], "nota": "" },
+        { "habilidad": "Combat Frenzy", "desde_nivel": 36, "soportes": [], "nota": "When you have 60 spirit" },
+        { "habilidad": "Tempest Bell", "desde_nivel": 6, "soportes": ["Combo Finisher I"], "nota": "" }
+      ],
+      "bases": [
+        { "hueco": "arma", "base": "Steelpoint Quarterstaff", "nivel_objeto": 28, "nivel_personaje": 28,
+          "stats": ["dano_fisico", "velocidad_ataque"], "nota": "" },
+        { "hueco": "casco", "base": "Veiled Mask", "nivel_objeto": 28, "nivel_personaje": 30,
+          "stats": ["vida", "es", "res_elem"], "nota": "" },
+        { "hueco": "arma", "base": "Slicing Quarterstaff", "nivel_objeto": 33, "nivel_personaje": 34,
+          "stats": ["dano_fisico", "velocidad_ataque"], "nota": "Trade with Instant Buyout" },
+        { "hueco": "pechera", "base": "Scalper's Jacket", "nivel_objeto": 39, "nivel_personaje": 39,
+          "stats": ["vida", "evasion", "es", "res_elem"], "nota": "" }
+      ],
+      "pasivas": [
+        { "nombre": "Glaciation", "nota": "Cold penetration" },
+        { "nombre": "Hail", "nota": "" }
+      ],
+      "consejos": [
+        { "tipo": "HAZ", "texto": "2nd ascendancy: ...and I Shall Rage.", "importante": true },
+        { "tipo": "VIGILA", "texto": "Herald of Ice + Combat Frenzy do not fit in 30 spirit: the 2nd waits for 60.", "importante": false },
+        { "tipo": "VIGILA", "texto": "If you get one-shot, life and evasion before more damage.", "importante": false }
+      ]
+    },
+    {
+      "desde": 41, "hasta": 55,
+      "titulo": "Shattering Palm and 4th support",
+      "gemas": [
+        { "habilidad": "Ice Strike", "principal": true, "desde_nivel": 14,
+          "soportes": ["Rapid Attacks II", "Ice Bite I", "Elemental Armament I", "Supercritical"],
+          "nota": "4th support with a Greater Jeweller's Orb; gem 11 at lvl 41, 12 at lvl 46" },
+        { "habilidad": "Shattering Palm", "desde_nivel": 41, "soportes": ["Concentrated Area"], "nota": "Before Ice Strike on big packs" },
+        { "habilidad": "Charged Staff", "desde_nivel": 31, "soportes": [], "nota": "" },
+        { "habilidad": "Herald of Ice", "desde_nivel": 11, "soportes": [], "nota": "" },
+        { "habilidad": "Combat Frenzy", "desde_nivel": 36, "soportes": [], "nota": "" }
+      ],
+      "bases": [
+        { "hueco": "arma", "base": "Hefty Quarterstaff", "nivel_objeto": 45, "nivel_personaje": 45,
+          "stats": ["dano_fisico", "velocidad_ataque", "crit"], "nota": "" },
+        { "hueco": "guantes", "base": "Bandage Wraps", "nivel_objeto": 45, "nivel_personaje": 46,
+          "stats": ["vida", "res_elem", "velocidad_ataque"], "nota": "" },
+        { "hueco": "pechera", "base": "Oiled Jacket", "nivel_objeto": 48, "nivel_personaje": 48,
+          "stats": ["vida", "evasion", "es", "res_elem"], "nota": "High evasion + ES: sets up the 3rd ascendancy" },
+        { "hueco": "botas", "base": "Silverbuckled Shoes", "nivel_objeto": 51, "nivel_personaje": 52,
+          "stats": ["ms", "vida", "res_elem"], "nota": "" }
+      ],
+      "pasivas": [
+        { "nombre": "The Power Within", "nota": "+1 power charge" },
+        { "nombre": "One with the Storm", "nota": "" }
+      ],
+      "consejos": [
+        { "tipo": "COMPRA", "texto": "Weapon first, body armour next: the two pieces that boost the build most.", "importante": false },
+        { "tipo": "VIGILA", "texto": "Ice Strike 11-12 and its supports need more Dex: cover it with rings or amulet.", "importante": false }
+      ]
+    },
+    {
+      "desde": 56, "hasta": 65,
+      "titulo": "3rd ascendancy: Lead me through Grace...",
+      "gemas": [
+        { "habilidad": "Ice Strike", "principal": true, "desde_nivel": 14,
+          "soportes": ["Rapid Attacks II", "Ice Bite I", "Elemental Armament I", "Supercritical"],
+          "nota": "5th support as soon as you have a Perfect Jeweller's Orb" },
+        { "habilidad": "Shattering Palm", "desde_nivel": 41, "soportes": ["Concentrated Area"], "nota": "" },
+        { "habilidad": "Charged Staff", "desde_nivel": 31, "soportes": [], "nota": "" },
+        { "habilidad": "Herald of Ice", "desde_nivel": 11, "soportes": [], "nota": "" },
+        { "habilidad": "Combat Frenzy", "desde_nivel": 36, "soportes": [], "nota": "" }
+      ],
+      "bases": [
+        { "hueco": "arma", "base": "Graceful Quarterstaff", "nivel_objeto": 56, "nivel_personaje": 56,
+          "stats": ["dano_fisico", "velocidad_ataque", "crit"], "nota": "" },
+        { "hueco": "pechera", "base": "Monastic Garb", "nivel_objeto": 56, "nivel_personaje": 57,
+          "stats": ["vida", "evasion", "es", "res_elem"], "nota": "" },
+        { "hueco": "casco", "base": "Avian Mask", "nivel_objeto": 59, "nivel_personaje": 60,
+          "stats": ["vida", "es", "res_elem"], "nota": "" },
+        { "hueco": "arma", "base": "Guardian Quarterstaff", "nivel_objeto": 62, "nivel_personaje": 62,
+          "stats": ["dano_fisico", "velocidad_ataque", "crit"], "nota": "Staff to start maps with" }
+      ],
+      "pasivas": [ { "nombre": "Overflowing Power", "nota": "+2 maximum power charges" } ],
+      "consejos": [
+        { "tipo": "HAZ", "texto": "3rd ascendancy: Lead me through Grace... (spirit from body armour evasion and ES).", "importante": true },
+        { "tipo": "COMPRA", "texto": "The best evasion/ES body armour you can afford: it is defence and spirit at once.", "importante": false },
+        { "tipo": "VIGILA", "texto": "Life/ES and capped resistances before more damage.", "importante": false }
+      ]
+    },
+    {
+      "desde": 66, "hasta": 100,
+      "titulo": "Maps: Sunder my Enemies... and crit",
+      "gemas": [
+        { "habilidad": "Ice Strike", "principal": true, "desde_nivel": 14,
+          "soportes": ["Rapid Attacks III", "Ice Bite II", "Elemental Armament III", "Supercritical", "Inexorable Critical I"],
+          "nota": "Gem 16 at lvl 66 ... 20 at lvl 90" },
+        { "habilidad": "Shattering Palm", "desde_nivel": 41, "soportes": ["Concentrated Area"], "nota": "" },
+        { "habilidad": "Herald of Ice", "desde_nivel": 11, "soportes": [], "nota": "" },
+        { "habilidad": "Combat Frenzy", "desde_nivel": 36, "soportes": [], "nota": "" }
+      ],
+      "bases": [
+        { "hueco": "arma", "base": "Sinister Quarterstaff", "nivel_objeto": 67, "nivel_personaje": 67,
+          "stats": ["dano_fisico", "velocidad_ataque", "crit", "nivel_cuerpo_a_cuerpo"], "nota": "" },
+        { "hueco": "pechera", "base": "Devout Garb", "nivel_objeto": 68, "nivel_personaje": 68,
+          "stats": ["vida", "evasion", "es", "res_elem"], "nota": "" },
+        { "hueco": "botas", "base": "Quickslip Shoes", "nivel_objeto": 75, "nivel_personaje": 75,
+          "stats": ["ms", "vida", "res_elem"], "nota": "" },
+        { "hueco": "arma", "base": "Razor Quarterstaff", "nivel_objeto": 82, "nivel_personaje": 77,
+          "stats": ["dano_fisico", "velocidad_ataque", "crit", "nivel_cuerpo_a_cuerpo"], "nota": "The PoB's base" },
+        { "hueco": "pechera", "base": "Austere Garb", "nivel_objeto": 82, "nivel_personaje": 80,
+          "stats": ["vida", "evasion", "es", "res_elem"], "nota": "The PoB's base" }
+      ],
+      "pasivas": [],
+      "consejos": [
+        { "tipo": "HAZ", "texto": "4th ascendancy: Sunder my Enemies... once you have crit on weapon and passives.", "importante": true },
+        { "tipo": "COMPRA", "texto": "Final quarterstaff: attack speed, flat damage, crit and +level of melee skills.", "importante": false },
+        { "tipo": "VIGILA", "texto": "No armour or block: dodge-roll the telegraphed boss hits.", "importante": false }
+      ]
+    }
+  ],
+  "equipo_final": [
+    { "hueco": "arma", "base": "Razor Quarterstaff", "nivel_objeto": 82,
+      "stats": ["dano_fisico", "velocidad_ataque", "crit", "nivel_cuerpo_a_cuerpo"], "nota": "" },
+    { "hueco": "casco", "base": "Grinning Mask", "stats": ["vida", "es", "res_elem"], "nota": "" },
+    { "hueco": "pechera", "base": "Austere Garb", "stats": ["vida", "evasion", "es", "res_elem"], "nota": "" },
+    { "hueco": "guantes", "base": "Secured Wraps", "stats": ["vida", "res_elem", "velocidad_ataque"], "nota": "" },
+    { "hueco": "botas", "base": "Daggerfoot Shoes", "stats": ["ms", "vida", "res_elem"], "nota": "" },
+    { "hueco": "cinturon", "base": "Heavy Belt", "stats": ["vida", "res_elem"], "nota": "" },
+    { "hueco": "amuleto", "base": "Solar Amulet", "stats": ["destreza", "crit", "vida"], "nota": "" },
+    { "hueco": "anillo", "base": "Sapphire Ring", "stats": ["vida", "res_frio", "destreza"], "nota": "" },
+    { "hueco": "anillo2", "base": "Prismatic Ring", "stats": ["vida", "res_elem"], "nota": "" }
+  ]
+}

@@ -544,12 +544,14 @@ class BuildPreview {
     }
 
     ; desplaza el detalle para que el carácter pos quede arriba del todo (en píxeles: las líneas
-    ; tienen alturas distintas y EM_LINESCROLL no cuadra)
+    ; tienen alturas distintas y EM_LINESCROLL no cuadra). La línea queda pegada al borde de arriba
+    ; del área de texto (EM_GETRECT): con un margen fijo asomaba la línea anterior en Windows.
     _IrAPos(pos) {
-        act := Buffer(8, 0), pc := Buffer(8, 0)
+        act := Buffer(8, 0), pc := Buffer(8, 0), rc := Buffer(16, 0)
         SendMessage(0x4DD, 0, act.Ptr, this.re)                 ; EM_GETSCROLLPOS
         SendMessage(0xD6, pc.Ptr, pos, this.re)                 ; EM_POSFROMCHAR (POINTL*, índice)
-        y := NumGet(act, 4, "int") + NumGet(pc, 4, "int") - 2
+        SendMessage(0xB2, 0, rc.Ptr, this.re)                   ; EM_GETRECT (área de texto)
+        y := NumGet(act, 4, "int") + NumGet(pc, 4, "int") - NumGet(rc, 4, "int")
         nuevo := Buffer(8, 0)
         NumPut("int", 0, nuevo, 0), NumPut("int", Max(0, y), nuevo, 4)
         SendMessage(0x4DE, 0, nuevo.Ptr, this.re)               ; EM_SETSCROLLPOS

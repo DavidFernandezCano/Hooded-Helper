@@ -1,0 +1,652 @@
+# gemas_soporte.txt — Hooded Helper. UTF-8. Color de cada gema de soporte de PoE2 (atributo).
+# Fuente: repoe-fork/poe2 data/skill_gems.json, campo "color" (export 0.5.5.10, commit 29-nov-2026)
+#   https://raw.githubusercontent.com/repoe-fork/poe2/master/data/skill_gems.json
+#   + poe2db.tw (Support_Gems, Lineage_Supports y fichas de soportes nuevos de la 1.0.0, consultado 10-dic-2026)
+#   https://poe2db.tw/us/Support_Gems · https://poe2db.tw/us/Version_1.0.0
+# Versión del juego: 0.5.5 (datamine completo) + soportes NUEVOS de la 1.0.0 que poe2db ya tiene con requisito de atributo.
+#   Se mantienen nombres 0.5 que la 1.0 renombra o retira (p. ej. Rapid Attacks III, Elemental Armament III, Inexorable Critical I).
+#   Faltan soportes nuevos/renombrados de la 1.0 aún sin ficha en poe2db. Revisar tras la 1.0.
+# Formato: nombre_en|color      color: fue (rojo, fuerza) · des (verde, destreza) · int (azul, inteligencia) · nada
+Abiding Hex|int
+Abundant Remnants I|int
+Accelerated Growth|int
+Accelerated Growth II|int
+Acrimony|int
+Adhesive Grenades I|des
+Adhesive Grenades II|des
+Adhesive Grenades III|des
+Admixture|des
+Advancing Storm|int
+Aftershock I|fue
+Aftershock II|fue
+Aftershock III|fue
+Ahn's Citadel|int
+Ailith's Chimes|des
+Alignment I|des
+Alignment II|des
+Alignment III|des
+Amanamu's Tithe|fue
+Ambrosia|int
+Ambrosia II|int
+Ambush|int
+Ammo Conservation I|des
+Ammo Conservation II|des
+Ammo Conservation III|des
+Amplification|des
+Ancestral Advantage|fue
+Ancestral Aid|fue
+Ancestral Call I|fue
+Ancestral Call II|fue
+Ancestral Call III|fue
+Ancestral Crescendo|int
+Arakaali's Lust|des
+Arbiter's Ignition|int
+Arbiter's Reach|nada
+Arcane Surge|int
+Arjun's Medal|des
+Armour Break I|fue
+Armour Break II|fue
+Armour Break III|fue
+Armour Demolisher I|fue
+Armour Demolisher II|fue
+Armour Explosion|fue
+Arms Length|fue
+Astral Projection|int
+Atalui's Bloodletting|fue
+Atziri's Allure|int
+Atziri's Call|int
+Atziri's Communion|int
+Atziri's Impatience|des
+Auto Reload|fue
+Barbs I|fue
+Barbs II|fue
+Barbs III|fue
+Battershout|fue
+Behead I|fue
+Behead II|fue
+Bhatair's Vengeance|int
+Bidding I|int
+Bidding II|int
+Bidding III|int
+Biting Frost I|int
+Biting Frost II|int
+Blazing Critical|int
+Bleed I|fue
+Bleed II|fue
+Bleed III|fue
+Bleed IV|fue
+Blind I|des
+Blind II|des
+Blindside|des
+Bloodlust|fue
+Bone Shrapnel|int
+Boundless Energy I|int
+Boundless Energy II|int
+Bounty I|des
+Bounty II|des
+Brambleslam|fue
+Branching Fissures I|fue
+Branching Fissures II|fue
+Breachlord's Amalgam|nada
+Breachlord's Rift|nada
+Break Endurance|fue
+Break Posture|des
+Brink I|fue
+Brink II|fue
+Brittle Armour|int
+Brutality I|fue
+Brutality II|fue
+Brutality III|fue
+Brutus' Brain|fue
+Burgeon I|int
+Burgeon II|int
+Burning Inscription|int
+Bursting Plague|des
+Cadence|des
+Caltrops|des
+Cannibalism I|fue
+Cannibalism II|fue
+Catalysing Elements|int
+Catha's Brilliance|nada
+Catharsis|int
+Chain I|des
+Chain II|des
+Chain III|des
+Chance to Freeze|des
+Chaos Attunement|int
+Chaos Mastery|int
+Chaotic Freeze|int
+Charge Profusion I|des
+Charge Profusion II|des
+Charged Mark|des
+Charged Shots I|des
+Charged Shots II|des
+Charm Bounty|des
+Cirel's Cultivation|fue
+Clarity I|int
+Clarity II|int
+Clash|fue
+Close Combat I|des
+Close Combat II|des
+Cold Attunement|int
+Cold Exposure|int
+Cold Mastery|int
+Cold Penetration|int
+Combo Finisher I|des
+Combo Finisher II|des
+Commandment|int
+Commiserate|des
+Compressed Duration I|fue
+Compressed Duration II|fue
+Conceal|des
+Concentrated Area|int
+Concoct I|fue
+Concoct II|fue
+Concussive Runes|nada
+Concussive Spells|int
+Considered Casting|int
+Controlled Destruction|int
+Controlled Hazard|des
+Cool Headed|fue
+Cooldown Recovery I|des
+Cooldown Recovery II|des
+Corpse Conservation|int
+Corrosion|des
+Corrupting Cry I|fue
+Corrupting Cry II|fue
+Coursing Current|int
+Crackling Barrier|int
+Crater|fue
+Crazed Minions|int
+Creeping Chill|int
+Crescendo I|int
+Crescendo II|int
+Crescendo III|int
+Crystalline Shards|int
+Culling Strike I|des
+Culling Strike II|des
+Culmination I|des
+Culmination II|des
+Cursed Ground|int
+Danse Macabre|int
+Daresso's Passion|fue
+Dauntless|fue
+Daze|des
+Dazing Cry|fue
+Dazzle|des
+Deadly Herald|des
+Deadly Poison I|des
+Deadly Poison II|des
+Deadly Resolve|fue
+Deathmarch|int
+Decaying Hex|int
+Deep Cuts I|fue
+Deep Cuts II|fue
+Deep Freeze|int
+Defy I|fue
+Defy II|fue
+Delayed Gratification|des
+Delayed Reaction|des
+Deliberation|des
+Derange|int
+Desperation|fue
+Devastate|fue
+Dialla's Desire|int
+Direstrike I|fue
+Direstrike II|fue
+Doedre's Undoing|int
+Dominus' Grasp|des
+Double Barrel I|fue
+Double Barrel II|fue
+Double Barrel III|fue
+Drain Ailments|int
+Dreamer's Knell|des
+Durability|des
+Durability II|des
+Echoing Cry|fue
+Efficiency I|fue
+Efficiency II|fue
+Einhar's Beastrite|fue
+Electrocute|des
+Electromagnetism|int
+Elemental Armament I|fue
+Elemental Armament II|fue
+Elemental Armament III|fue
+Elemental Army|int
+Elemental Discharge|int
+Elemental Focus|int
+Elemental Penetration|int
+Embitter|int
+Empowered Sparks I|int
+Empowered Sparks II|int
+Encroaching Ground|int
+Enduring Impact I|fue
+Enduring Impact II|fue
+Energy Barrier|int
+Energy Capacitor|int
+Energy Retention|int
+Enervation|int
+Enraged Warcry I|fue
+Enraged Warcry II|fue
+Eonyr's Thunder|des
+Eroding Sands|fue
+Escalating Poison|des
+Esh's Prowess|nada
+Esh's Radiance|int
+Essence Harvest|int
+Eternal Flame I|fue
+Eternal Flame II|fue
+Eternal Flame III|fue
+Eternal Mark|int
+Excise|int
+Excoriate|des
+Execrate|int
+Execute I|fue
+Execute II|fue
+Execute III|fue
+Expand|int
+Expanse|int
+Exploit Weakness|fue
+Exposing Cry|fue
+Extraction|int
+Fan The Flames|fue
+Fan The Flames II|fue
+Feeding Frenzy I|int
+Feeding Frenzy II|int
+Ferocity|des
+Fiery Death|int
+Find Weakness|int
+Fire Attunement|fue
+Fire Exposure|fue
+Fire Mastery|int
+Fire Penetration I|fue
+Fire Penetration II|fue
+First Blood|fue
+Fist Of Kalguur|nada
+Fist of War I|fue
+Fist of War II|fue
+Fist of War III|fue
+Flame Pillar|fue
+Flamepierce|fue
+Flow|des
+Fluke|int
+Focused Curse|int
+Font of Blood|fue
+Font of Mana|int
+Font of Rage|fue
+Fork|des
+Fortress I|int
+Fortress II|int
+Freeze|int
+Freezefork|int
+Frenzied Riposte|des
+Fresh Clip I|fue
+Fresh Clip II|fue
+From the Icy Brink|int
+Frost Nexus|int
+Frostfire|int
+Frozen Spite|des
+Frozen Vortex|int
+Fusillade|des
+Gambleshot|int
+Garukhan's Resolve|des
+Glacier|int
+Glorious Carnage|fue
+Gorge|int
+Gouge|fue
+Greatwood II|fue
+Guatelitzi's Ablation|int
+Haemocrystals|fue
+Hardy Totems I|fue
+Hardy Totems II|fue
+Harmonic Remnants I|int
+Harmonic Remnants II|int
+Hayoxi's Fulmination|int
+Healing Runes|nada
+Heavy Swing|fue
+Heft|fue
+Heightened Accuracy I|des
+Heightened Accuracy II|des
+Heightened Charges|des
+Heightened Curse|int
+Helbrym's Hide|fue
+Her Declaration|nada
+Herbalism I|fue
+Herbalism II|fue
+Hex Bloom|int
+Hinder|int
+Hit and Run|des
+Hoarfrost|int
+Hobble|des
+Holy Descent|fue
+Hourglass|int
+Hulking Minions|int
+Ice Bite I|int
+Ice Bite II|int
+Icicle|int
+Ignite I|fue
+Ignite II|fue
+Ignite III|fue
+Immolate|fue
+Impact Shockwave|fue
+Impale|des
+Impaling Blade II|des
+Impaling Blade III|des
+Impending Doom|int
+Incision|fue
+Inexorable Critical I|int
+Inexorable Critical II|int
+Infernal Empowerment|fue
+Infernal Legion I|fue
+Infernal Legion II|fue
+Infernal Legion III|fue
+Infusion|des
+Inhibitor|des
+Innervate|des
+Intense Agony|int
+Invocation|int
+Ixchel's Torment|int
+Jagged Ground I|fue
+Jagged Ground II|fue
+Kalisa's Crescendo|int
+Kaom's Madness|fue
+Khatal's Rejuvenation|int
+Knockback|fue
+Kulemak's Dominion|int
+Kurgal's Leash|int
+Last Gasp|int
+Lasting Ground|fue
+Lasting Shock|des
+Leverage|des
+Life Bounty|des
+Life Drain|des
+Life Leech I|fue
+Life Leech II|fue
+Life Leech III|fue
+Lifetap|fue
+Lightning Attunement|des
+Lightning Exposure|des
+Lightning Mastery|int
+Lightning Penetration|des
+Living Lightning|int
+Living Lightning II|int
+Lockdown|des
+Long Fuse I|fue
+Long Fuse II|fue
+Longshot I|des
+Longshot II|des
+Loyalty|int
+Magnetic Remnants|int
+Magnified Area I|int
+Magnified Area II|int
+Maim|des
+Malady|des
+Malignant Growth|int
+Mana Bounty|des
+Mana Flare|int
+Mana Leech|int
+Mark for Death|fue
+Mark for Death II|fue
+Mark of Siphoning|int
+Mark of Siphoning II|int
+Meat Shield I|fue
+Meat Shield II|fue
+Medved's Felling|nada
+Minion Instability|int
+Minion Mastery|int
+Minion Pact I|int
+Minion Pact II|int
+Minion Splash I|fue
+Minion Splash II|fue
+Mobility|des
+Momentum|des
+Morgana's Tempest|int
+Multishot I|des
+Multishot II|des
+Murderous Intent|des
+Muster|int
+Mysticism I|int
+Mysticism II|int
+Mórrigan's Insight|nada
+Nadir|int
+Neural Overload|des
+Nimble Reload|des
+Nova Projectiles I|des
+Nova Projectiles II|des
+Oisín's Oath|int
+Olroth's Conviction|nada
+Olroth's Hubris|nada
+Open Wound|fue
+Open Wound II|fue
+Opening Move|fue
+Outmaneuver|des
+Overabundance I|des
+Overabundance II|des
+Overabundance III|des
+Overchannel|des
+Overcharge|des
+Overextend|des
+Overreach|des
+Paquate's Pact|fue
+Payload|des
+Perfected Endurance|des
+Perfection|des
+Perpetual Charge|int
+Persistent Ground I|fue
+Persistent Ground II|fue
+Persistent Ground III|fue
+Physical Mastery|int
+Pierce I|des
+Pierce II|des
+Pierce III|des
+Pin I|des
+Pin II|des
+Pin III|des
+Pinpoint Critical|int
+Poison I|des
+Poison II|des
+Poison III|des
+Poison Spores|des
+Potent Exposure|int
+Potential|int
+Practical Magic I|int
+Practical Magic II|int
+Practiced Combo|des
+Precision I|des
+Precision II|des
+Premeditation|fue
+Profanity I|int
+Profanity II|int
+Projectile Acceleration I|des
+Projectile Acceleration II|des
+Projectile Acceleration III|des
+Projectile Deceleration I|des
+Projectile Deceleration II|des
+Prolonged Duration I|fue
+Prolonged Duration II|fue
+Prolonged Duration III|fue
+Prototype Seventeen|nada
+Punch Through|des
+Pursuit I|des
+Pursuit II|des
+Pursuit III|des
+Quench|des
+Quill Burst|fue
+Rage I|fue
+Rage II|fue
+Rage III|fue
+Rageforged I|fue
+Rageforged II|fue
+Raging Cry|fue
+Rakiata's Flow|des
+Rally|fue
+Rapid Attacks I|des
+Rapid Attacks II|des
+Rapid Attacks III|des
+Rapid Casting I|int
+Rapid Casting II|int
+Rapid Casting III|int
+Ratha's Assault|des
+Rearm I|des
+Rearm II|des
+Refraction I|fue
+Refraction II|fue
+Refraction III|fue
+Reinforced Totems I|fue
+Reinforced Totems II|fue
+Relentless Rage|fue
+Remnant Potency I|fue
+Remnant Potency II|fue
+Remnant Potency III|fue
+Rending Apex|fue
+Rending Blade|des
+Retaliate I|fue
+Retaliate II|fue
+Retreat I|des
+Retreat II|des
+Retreat III|des
+Reverberate|fue
+Ricochet I|des
+Ricochet II|des
+Ricochet III|des
+Rigwald's Ferocity|des
+Rime|int
+Rip|fue
+Rising Tempest|int
+Ritualistic Curse|int
+Romira's Requital|int
+Runeforged Blades|nada
+Runic Extraction|nada
+Runic Infusion|nada
+Rupture|fue
+Rusted Spikes|fue
+Ruthless|fue
+Sacrificial Lamb I|int
+Sacrificial Lamb II|int
+Sacrificial Offering|int
+Salvo|des
+Sandstorm|des
+Scouring Flame|nada
+Searing Flame I|fue
+Searing Flame II|fue
+Second Wind I|des
+Second Wind II|des
+Second Wind III|des
+See Red|fue
+Selfless Remnants|fue
+Seraph's Heart|nada
+Shattering Parry|des
+Shock|des
+Shock Conduction|int
+Shock Conduction II|int
+Shock Siphon|int
+Shocking Leap|des
+Short Fuse I|fue
+Short Fuse II|fue
+Sione's Temper|int
+Skittering Stone I|fue
+Skittering Stone II|fue
+Slow Potency|des
+Soul Drain|des
+Soulbreaker|int
+Spar|fue
+Spectral Volley|des
+Spell Cascade|int
+Spell Echo|int
+Splinter Totem I|fue
+Splinter Totem II|fue
+Spreading Frost|int
+Static Shocks|int
+Steadfast I|fue
+Steadfast II|fue
+Stoicism I|fue
+Stoicism II|fue
+Stomping Ground|fue
+Stormchain|des
+Stormfire|int
+Streamlined Rounds|des
+Strong Hearted|int
+Stun I|fue
+Stun II|fue
+Stun III|fue
+Styrn's Anthem|nada
+Styrn's Ferocity|nada
+Styrn's Mountain|nada
+Supercritical|int
+Surprise Attack|des
+Swift Affliction I|des
+Swift Affliction II|des
+Swift Affliction III|des
+Syzygy|fue
+Tacati's Ire|des
+Tangmazu's Thurible|nada
+Tasalio's Rhythm|des
+Tawhoa's Tending|fue
+Tear|fue
+Tecrod's Revenge|int
+Tectonic Slams|fue
+Thornskin I|fue
+Thornskin II|fue
+Thrill of the Kill|int
+Thrill of the Kill II|int
+Tireless|fue
+Tremors|fue
+Trickster's Shard|nada
+Tul's Avalanche|nada
+Tul's Stillness|des
+Tumult|des
+Uhtred's Augury|fue
+Uhtred's Constellation|nada
+Uhtred's Exodus|fue
+Uhtred's Omen|fue
+Uhtred's Rite|nada
+Unabating|fue
+Unbending|int
+Unbreakable|fue
+Undermine|fue
+Unerring Power|des
+Unleash|int
+Unsteady Tempo|fue
+Untouchable|des
+Unyielding|fue
+Upheaval I|fue
+Upheaval II|fue
+Upwelling I|int
+Upwelling II|int
+Urgent Totems I|fue
+Urgent Totems II|fue
+Urgent Totems III|fue
+Uruk's Smelting|fue
+Uul-Netol's Embrace|fue
+Vampirism|des
+Vanguard I|fue
+Vanguard II|fue
+Varashta's Blessing|int
+Verglas|int
+Vilenta's Propulsion|int
+Vitality I|fue
+Vitality II|fue
+Volatile Power|int
+Volatile Shades|int
+Volatility|int
+Volcanic Eruption|fue
+Volt|des
+Vorana's Siege|nada
+Vruun's Aftermath|nada
+Vruun's Inevitability|fue
+Warm Blooded|des
+Wildfire|int
+Wildshards I|int
+Wildshards II|int
+Wind Blades|des
+Wind Wave|des
+Window of Opportunity I|des
+Window of Opportunity II|des
+Withering Touch|int
+Xibaqua's Rending|int
+Xoph's Pyre|fue
+Zarokh's Refrain|int
+Zarokh's Revolt|int
+Zenith I|int
+Zenith II|int
+Zerphi's Infamy|fue

@@ -8,6 +8,8 @@
 ;   p.OnMoved      := (x, y) => ...          ; panel arrastrado (modo interactivo)
 ;   p.OnHideClick  := () => ...              ; botón "ocultar" de la cabecera
 ;   p.OnTradeClick := (indiceBase) => ...    ; botón "Comercio" de la base n.º indiceBase (1 o 2) de vm["bases"]
+;   p.OnPassiveClick := (nombre, x, y) => ... ; clic en una pasiva clave (modo interactivo, vm["arbol"] = true):
+;                                            ; x, y = punto de pantalla junto al panel para abrir el minimapa del árbol
 ;   p.Update(vm)                             ; vm = Map descrito en SPEC_V3.md (abajo)
 ;   p.Show(), p.Hide(), p.Toggle(), p.IsVisible()
 ;   p.SetInteractive(true)                   ; sin click-through, borde dorado, arrastrable, botones "Comercio"
@@ -67,6 +69,10 @@ class BuildPanel {
     static MEC := Map(3, ["e0b56a", "2a2214", "c9b48a", "f2d9a8"],
                       2, ["8a7448", "1e1a14", "a89a7e", "e6cf9f"],
                       1, ["3a3a40", "17171a", "8f8a83", "e8e6e3"])
+    ; color de los soportes (gemas[i]["colores"][j]) -> [fondo, borde, texto]: fondo teñido por atributo
+    static SOP := Map("fue", ["3a1c1a", "6a312c", "f6dad7"],
+                      "des", ["1b3320", "2f5a36", "d6f0d7"],
+                      "int", ["18263d", "2c4670", "d9e6fa"])
     static MAX_GEMAS := 4, MAX_BASES := 2, MAX_PASIVAS := 3, MAX_NOTAS := 3
 
     __New(cfg := Map()) {
@@ -80,6 +86,7 @@ class BuildPanel {
         this.OnMoved := ""
         this.OnHideClick := ""
         this.OnTradeClick := ""
+        this.OnPassiveClick := ""
         this.visible := false
         this.interactive := false
         this.vm := Map()
@@ -237,7 +244,7 @@ class BuildPanel {
         if this.dc
             DllCall("DeleteDC", "ptr", this.dc), this.dc := 0
         this.st := Map(), this.gemRows := [], this.baseRows := [], this.pasRows := [], this.tips := []
-        this.OnMoved := "", this.OnHideClick := "", this.OnTradeClick := ""
+        this.OnMoved := "", this.OnHideClick := "", this.OnTradeClick := "", this.OnPassiveClick := ""
     }
 
     ; ======================================================= construcción
@@ -314,8 +321,9 @@ class BuildPanel {
         K := BuildPanel.COL
         r := {}
         r.mark := this._T("mark", K["verde"], K["bg"], "Center +0x200", Chr(0x25C6))   ; ◆
-        r.name := this._T("smB", K["texto"], K["bg"], "+0x200 +0x4000")
+        r.name := this._T("smB", K["texto"], K["bg"], "+0x200 +0x4000 +0x100")   ; SS_NOTIFY: clic -> árbol
         r.nota := this._T("sm", K["sub"], K["bg"], "+0x200 +0x4000")
+        r.name.OnEvent("Click", ObjBindMethod(this, "_OnPassive", this.pasRows.Length + 1))
         this.pasRows.Push(r)
         return r
     }
@@ -563,8 +571,10 @@ class BuildPanel {
         wT := this._W(txt, "mec") + 2
         avail := xEnd - x
         ; la recompensa manda: la etiqueta se acorta (o desaparece) antes que ella
-        wL := Min(this._W(lbl, "sm") + 1, avail - wA - Min(wT, avail * 3 // 5))
-        if (wL < this._S(40))
+        wLbl := this._W(lbl, "sm") + 1
+        wL := Min(wLbl, avail - wA - Min(wT, avail * 3 // 5))
+        ; solo se quita si hay que recortarla y queda ilegible (una etiqueta corta como "Liga" mide < 40 px)
+        if (wL < Min(wLbl, this._S(40)))
             wL := 0
         if wL {
             this._Put(this.mecLbl, x, iy, wL, ih, lbl, c[3], c[2])
@@ -607,6 +617,7 @@ class BuildPanel {
             y += rh
             ; soportes como chips en una línea (el último que no cabe se corta con …)
             sop := gm.Get("soportes", [])
+            cols := gm.Get("colores", [])
             if (IsObject(sop) && sop.Length) {
                 ch := this._S(14), cx := bx + mkW + this._S(2), xMax := bx + cw
                 y += this._S(1)
@@ -614,6 +625,11 @@ class BuildPanel {
                     if (j > r.chips.Length)
                         r.chips.Push(this._Box(K["chipBorde"], K["chipBg"], "chip", K["chipTxt"]))
                     c := r.chips[j]
+                    ; fondo teñido según el atributo de la gema (gris si no se conoce)
+                    col := (IsObject(cols) && j <= cols.Length && BuildPanel.SOP.Has(cols[j])) ? BuildPanel.SOP[cols[j]]
+                        : [K["chipBg"], K["chipBorde"], K["chipTxt"]]
+                    this._Colores(c.o, col[2], col[2])
+                    this._Colores(c.i, col[3], col[1])
                     need := this._W(s, "chip") + this._S(12) + 2 * b1
                     if (cx + need <= xMax) {
                         this._PutBox(c, cx, y, need, ch, s)
@@ -710,7 +726,9 @@ class BuildPanel {
             x := bx + mkW + this._S(2)
             nm := pv.Get("nombre", "")
             wN := Min(this._W(nm, "smB") + 2, bx + cw - x)
-            this._Put(r.name, x, y, wN, rh, nm)
+            ; en modo interactivo y con árbol disponible, el nombre va en dorado: clic = minimapa del árbol
+            clic := this.interactive && this.vm.Get("arbol", false) && this.OnPassiveClick
+            this._Put(r.name, x, y, wN, rh, nm, clic ? K["oro"] : K["texto"])
             x += wN
             nota := pv.Get("nota", "")
             if (nota != "" && bx + cw - x - this._S(6) >= this._S(30))
@@ -756,6 +774,15 @@ class BuildPanel {
         if !s["vis"]
             c.Visible := true, s["vis"] := true
         this.used[c.Hwnd] := true
+    }
+
+    ; cambia solo los colores de un control (sin moverlo ni mostrarlo)
+    _Colores(c, fg, bg) {
+        s := this.st[c.Hwnd]
+        if (fg != s["fg"])
+            c.Opt("c" fg), s["fg"] := fg
+        if (bg != s["bg"])
+            c.Opt("Background" bg), s["bg"] := bg
     }
 
     _PutBox(bx, x, y, w, h, text) {
@@ -1015,6 +1042,18 @@ class BuildPanel {
             return
         if this.OnTradeClick
             this.OnTradeClick.Call(i)
+    }
+
+    ; clic en el nombre de una pasiva clave (solo en modo interactivo): OnPassiveClick(nombre, x, y),
+    ; con x, y = esquina de pantalla a la derecha del panel, a la altura de la fila
+    _OnPassive(i, *) {
+        if (!this.interactive || !this.OnPassiveClick || !this.vm.Get("arbol", false))
+            return
+        pas := this.vm.Get("pasivas", [])
+        if (i > pas.Length)
+            return
+        this.pasRows[i].name.GetPos(, &cy)
+        this.OnPassiveClick.Call(pas[i].Get("nombre", ""), this.x + this.w + this._S(6), this.y + cy)
     }
 
     _OnHide(*) {
