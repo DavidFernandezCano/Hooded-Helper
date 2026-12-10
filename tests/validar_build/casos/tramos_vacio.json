@@ -1,0 +1,108 @@
+{
+ "formato": "hooded-helper-build",
+ "version": 1,
+ "build": {
+  "nombre": "Ice Strike Invoker (ejemplo)",
+  "clase": "Monk",
+  "ascendencia": "Invoker",
+  "version_juego": "0.5",
+  "autor": "Hooded Helper (ejemplo)",
+  "fuente": "Ejemplo de formato con gemas, bases y árbol de PoB-PoE2; no sale de un PoB real",
+  "idioma": "es",
+  "resumen": "Monk de quarterstaff de frío: Ice Strike congela y Herald of Ice revienta los packs."
+ },
+ "tramos": [],
+ "equipo_final": [
+  {
+   "hueco": "arma",
+   "base": "Razor Quarterstaff",
+   "nivel_objeto": 82,
+   "stats": [
+    "dano_fisico",
+    "velocidad_ataque",
+    "crit",
+    "nivel_cuerpo_a_cuerpo"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "casco",
+   "base": "Grinning Mask",
+   "stats": [
+    "vida",
+    "es",
+    "res_elem"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "pechera",
+   "base": "Austere Garb",
+   "stats": [
+    "vida",
+    "evasion",
+    "es",
+    "res_elem"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "guantes",
+   "base": "Secured Wraps",
+   "stats": [
+    "vida",
+    "res_elem",
+    "velocidad_ataque"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "botas",
+   "base": "Daggerfoot Shoes",
+   "stats": [
+    "ms",
+    "vida",
+    "res_elem"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "cinturon",
+   "base": "Heavy Belt",
+   "stats": [
+    "vida",
+    "res_elem"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "amuleto",
+   "base": "Solar Amulet",
+   "stats": [
+    "destreza",
+    "crit",
+    "vida"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "anillo",
+   "base": "Sapphire Ring",
+   "stats": [
+    "vida",
+    "res_frio",
+    "destreza"
+   ],
+   "nota": ""
+  },
+  {
+   "hueco": "anillo2",
+   "base": "Prismatic Ring",
+   "stats": [
+    "vida",
+    "res_elem"
+   ],
+   "nota": ""
+  }
+ ]
+}

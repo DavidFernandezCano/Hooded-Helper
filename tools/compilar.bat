@@ -52,7 +52,7 @@ if not exist "%OUT%\HoodedHelper.exe" ( echo ERROR: no se ha generado el exe & g
 
 echo Copiando archivos ...
 copy /y "%SRC%\%ENTRADA%" "%OUT%\HoodedHelper.ahk" >nul
-for %%D in (lib consejos data builds assets) do if exist "%SRC%\%%D" robocopy "%SRC%\%%D" "%OUT%\%%D" /e /njh /njs /nfl /ndl /xf errores.txt zonas_desconocidas.txt frases_desconocidas.txt *.bak >nul
+for %%D in (lib lang consejos data builds assets) do if exist "%SRC%\%%D" robocopy "%SRC%\%%D" "%OUT%\%%D" /e /njh /njs /nfl /ndl /xf errores.txt zonas_desconocidas.txt frases_desconocidas.txt *.bak >nul
 for %%F in (LEEME.md config.ini mis_notas.txt) do if exist "%SRC%\%%F" copy /y "%SRC%\%%F" "%OUT%\" >nul
 
 echo Comprimiendo ...

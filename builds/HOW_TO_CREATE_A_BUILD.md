@@ -906,3 +906,24 @@ outside the block with what you marked `[?]` and why. Do not add other files or 
    stages with gaps, long texts, unrealistic supports, unknown aliases...).
 4. If the validator reports errors, paste them to the AI and ask it to fix the JSON.
 5. To tweak it, edit the `.json` (same format) and select it again in Settings → Build.
+
+### From a Mobalytics guide
+
+For **mobalytics.gg** guides (`mobalytics.gg/poe-2/builds/...`) there is an automatic converter:
+
+```
+python tools\mobalytics_a_json.py https://mobalytics.gg/poe-2/builds/<guide>
+python tools\mobalytics_a_json.py guide.html --salida builds\My_Build.json [--idioma en] [--forzar]
+```
+
+- Mobalytics often blocks automatic downloads (Cloudflare, error 403): open the guide in your browser,
+  save it with **Ctrl+S** and pass the `.html`. Without `--salida` it is saved as
+  `builds\<Guide_Name>.json` (never overwritten without `--forzar`); `--salida -` prints it. The
+  validator runs at the end. `--idioma en` writes the notes in English (default `es`).
+- It takes from the guide: stages (from the "Level 1-13"... variants, split by "Level 6-13" headings and
+  by the realistic number of supports), gems and supports per variant (each support on one skill only,
+  max 6 skills, spirit gems only where they first appear), `desde_nivel` from the gem level, where each
+  gem and support drops, gem levelling order, rotations, vendor regex, bases and stat priorities,
+  notables, ascendancy TLDR and the last variant's gear.
+- It does not make things up: anything uncertain gets `[?]` (warnings on screen). **Review the result**
+  and tweak it by hand: power spikes (4h), uniques and endgame gear do not come from the guide.

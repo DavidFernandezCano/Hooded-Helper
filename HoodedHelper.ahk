@@ -39,12 +39,16 @@ Persistent
 #Include lib\BuildData.ahk
 #Include lib\BuildPanel.ahk
 #Include lib\LeagueRewards.ahk
+#Include lib\GemColors.ahk
+#Include lib\TreeMap.ahk
+#Include lib\TreeMapPopup.ahk
 #Include lib\Toasts.ahk
 #Include lib\SettingsWindow.ahk
 #Include lib\Diagnostico.ahk
 #Include lib\Mascot.ahk
 #Include lib\TradeLinks.ahk
 #Include lib\Updater.ahk
+#Include lib\VersionPrograma.ahk
 #Include lib\Wizard.ahk
 #Include lib\BuildPreview.ahk
 #Include lib\BuildImport.ahk
@@ -70,6 +74,7 @@ class App {
     static toasts := ""
     static mascot := ""
     static wizard := ""
+    static arbol := ""       ; TreeMapPopup (minimapa del árbol) o ""
     static importer := ""
     static gw := ""
     static rb := ""
@@ -86,6 +91,7 @@ class App {
     static lr := ""
     static lastAreaToast := ""
     static zoneToasted := Map()
+    static passiveToasted := Map()      ; "personaje|pasiva" -> true (aviso de pasiva clave, una vez)
     static vista := ""
     static gamePanelOpen := false   ; tienda (M) u otro panel del juego a pantalla completa abierto
     static chatOpen := false        ; escribiendo en el chat (Intro): no interpretar teclas
@@ -109,6 +115,7 @@ class App {
             this.lr.Load()
         } catch as e
             this.LogError("LeagueRewards", e)
+        try GemColors.Load(this.dir)
         this.tips.Load()
         DirCreate(this.dir "\builds")
         this.ChooseBuild()
@@ -129,6 +136,15 @@ class App {
         try this.panel.OnTradeClick := (i) => this.OpenTrade(i)
         this.panel.OnMoved := (x, y) => (this.SavePos("panelX", x, "panelY", y), this.PlaceMascot())
         this.panel.OnHideClick := () => this.ToggleOverlay()
+        ; minimapa del árbol: clic en una pasiva clave (modo interactivo) -> ventanita con el nodo y el camino
+        this.arbol := ""
+        if FileExist(this.dir "\data\arbol_pasivas.json") {
+            try {
+                this.arbol := TreeMapPopup(this.dir "\data\arbol_pasivas.json")
+                this.panel.OnPassiveClick := (nombre, x, y) => this.ShowTreeMap(nombre, x, y)
+            } catch as e
+                this.LogError("TreeMap", e)
+        }
 
         av := this.AvCfg()
         this.toasts := Toasts(Map(
@@ -152,6 +168,8 @@ class App {
         try this.settings.OnDiagnostico := () => this.CrearDiagnostico()
         try this.settings.OnScalePreview := (sf) => this.ApplyScale(sf)
         try this.settings.OnCheckUpdates := () => this.CheckUpdates(true)
+        try this.settings.OnCheckProgram := () => this.CheckProgramVersion(true)
+        this.PaintProgramVersion()
 
         this.BuildTray()
         this.BindHotkeys()
@@ -180,6 +198,10 @@ class App {
         SetTimer(() => this.CheckDim(), 1000)
         if this.UpdCfg("auto", 1)
             SetTimer(() => this.CheckUpdates(false), -10000)   ; tras arrancar, sin bloquear
+        ; versión nueva del programa (solo avisa): con la casilla de arrancar y la URL de datos no vacía
+        if this.UpdCfg("auto", 1) && this.cfg.Has("actualizacion") && this.cfg["actualizacion"].Has("url")
+            && this.cfg["actualizacion"]["url"] != ""
+            SetTimer(() => this.CheckProgramVersion(false), -20000)
         OnExit((*) => this.Shutdown())
     }
 
@@ -249,8 +271,8 @@ class App {
             this.tail := ""
         }
         p := Trim(this.cfg["general"]["rutaLog"])
-        if (p = "" || !FileExist(p))
-            p := FindClientLog()
+        if (p = "" || !FileExist(p))   ; HH_PRUEBAS_SIN_LOG=1: pruebas sin buscar el Client.txt real del PC
+            p := EnvGet("HH_PRUEBAS_SIN_LOG") = "1" ? "" : FindClientLog()
         this.logPath := p
         if (p = "") {
             this.Refresh()
@@ -303,7 +325,7 @@ class App {
         if this.replaying
             return
         type := ev["type"]
-        if (type = "area" || type = "level" || type = "death") {
+        if (type = "area" || type = "level" || type = "death" || type = "passive") {
             this.Refresh()
             if (type != "area")
                 this.WakeUp()
@@ -326,6 +348,28 @@ class App {
             case "death":
                 if this._IsOwn(ev)
                     this.ToastEvent("muerte", I18n.T("main.muerte.titulo"), I18n.T("main.muerte.cab", this.gs.deaths))
+            case "passive":
+                this.ToastPassive()
+        }
+    }
+
+    ; Pasiva clave de la build recién asignada en el juego: aviso corto, una vez por pasiva y personaje
+    static ToastPassive() {
+        lp := this.gs.lastPassive
+        if (!this.bd || !(lp is Map) || lp["dir"] != "allocated" || !lp["nueva"])
+            return
+        for p in this.bd.PasivasTodas() {
+            if !(GameState.PassiveKey(p["nombre"]) = GameState.PassiveKey(lp["name"])
+                || (p["id"] != "" && GameState.PassiveKey(p["id"]) = GameState.PassiveKey(lp["id"])))
+                continue
+            k := this.gs.character "|" GameState.PassiveKey(p["nombre"])
+            if this.passiveToasted.Has(k)
+                return
+            this.passiveToasted[k] := true
+            this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.pasiva.titulo", p["nombre"]),
+                "cabecera", I18n.T("main.pasiva.cab"), "duracionMs", 5000,
+                "lineas", p["nota"] != "" ? [Map("tipo", "INFO", "texto", p["nota"])] : []))
+            return
         }
     }
 
@@ -662,8 +706,12 @@ class App {
                 vm["build"] := Map("nombre", info["nombre"], "tramo", IsObject(t) ? t["titulo"] : "",
                     "desde", IsObject(t) ? t["desde"] : "", "hasta", IsObject(t) ? t["hasta"] : "")
                 vm["gemas"] := this.bd.Gemas(n)
+                for gm in vm["gemas"]          ; color de cada soporte (fondo teñido en el panel)
+                    gm["colores"] := GemColors.ForList(gm.Get("soportes", []))
                 vm["bases"] := this.bd.SiguientesBases(n, 2)
-                vm["pasivas"] := this.bd.Pasivas(n)
+                ; pasivas clave del tramo con "hecha" (asignada según el log): primero las que faltan; si ya
+                ; están todas, se ven las hechas con ✓ (no se mezclan con las del tramo siguiente)
+                vm["pasivas"] := this.gs.MarkPassives(this.bd.Pasivas(n))
                 for c in this.bd.Consejos(n)
                     notas.Push(Map("tipo", c["tipo"], "texto", c["texto"], "importante", c["importante"], "usuario", false))
             } catch as e
@@ -679,12 +727,14 @@ class App {
             }
         vm["notas"] := out
         ; mecánica de liga de la zona actual (recompensa garantizada), fija en el panel
+        vm["arbol"] := IsObject(this.arbol)     ; con árbol, las pasivas clave se pueden pulsar (modo interactivo)
         vm["mecanica"] := ""
         if (this.lr && !this.gs.isTown && this.gs.areaId != "") {
             try {
                 m := this.lr.For(this.gs.areaId, this.Lang())
                 if IsObject(m)
-                    vm["mecanica"] := Map("texto", m["texto"], "icono", m["icono"], "valor", m["valor"],
+                    ; la recompensa siempre en inglés (como gemas y bases: así sale en el juego y en el trade)
+                    vm["mecanica"] := Map("texto", m["en"], "icono", m["icono"], "valor", m["valor"],
                         "etiqueta", I18n.T("main.mecanica"))
             }
         }
@@ -812,8 +862,22 @@ class App {
         this.SyncVisibility(true)
     }
 
+    ; minimapa del árbol con el nodo de la pasiva clave (se alterna con otro clic en la misma pasiva)
+    static ShowTreeMap(nombre, x, y) {
+        if !IsObject(this.arbol)
+            return
+        clase := this.gs.clsBase
+        if (clase = "" && IsObject(this.bd))
+            try clase := GameState.BaseClass(this.bd.info["clase"])
+        try this.arbol.Toggle(nombre, clase, x, y)
+        catch as e
+            this.LogError("TreeMap", e)
+    }
+
     static ToggleInteractive() {
         this.interactive := !this.interactive
+        if !this.interactive && IsObject(this.arbol)
+            try this.arbol.Hide()
         this.panel.SetInteractive(this.interactive)
         try this.toasts.SetInteractive(this.interactive)
         this.WakeUp()
@@ -862,6 +926,7 @@ class App {
             try this.settings.SetLang(I18n.Lang)
             try this.rb.Reload()
         }
+        try this.PaintProgramVersion()   ; textos de la versión del programa en el idioma actual
         try Config.Save(this.cfgPath, c)
         this.BindHotkeys()
         this.dimmed := false
@@ -1024,7 +1089,14 @@ class App {
 
     ; Busca consejos/datos nuevos en el repo y los aplica (solo archivos de datos, verificados con SHA-256)
     static CheckUpdates(manual := false) {
-        url := this.UpdCfg("url", Updater.UrlOficial)
+        if manual
+            this.CheckProgramVersion(true)   ; asíncrono: el botón de Ajustes mira también el programa
+        ; url vacía a propósito = actualizaciones desactivadas (UpdCfg trata "" como "falta" y daría la oficial)
+        url := Updater.UrlOficial
+        try {
+            if (this.cfg.Has("actualizacion") && this.cfg["actualizacion"].Has("url"))
+                url := Trim(String(this.cfg["actualizacion"]["url"]))
+        }
         if (url = "") {
             if manual
                 try this.settings.SetUpdateStatus(I18n.T("main.upd.desactivadas"))
@@ -1058,6 +1130,70 @@ class App {
         try this.settings.SetUpdateStatus(I18n.T("main.upd.hecho", txt))
         this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.upd.titulo"), "cabecera", I18n.T("main.upd.cab"),
             "lineas", [Map("tipo", "INFO", "texto", txt)]))
+    }
+
+    ; ------------------------------------------------------------------ versión nueva del programa
+    ; Solo AVISA (nunca descarga): consulta la última release en api.github.com (asíncrono, VersionPrograma).
+    ; Al arrancar solo si [actualizacion] auto=1 y url no está vacía (url vacía = el usuario no quiere
+    ; conexiones); desde Ajustes (enlace o "Buscar actualizaciones ahora") siempre, porque lo pide él.
+    ; Aviso emergente una vez por versión (estado\version_programa.txt: avisada). Fallos de red, tiempo
+    ; agotado o límite de la API: silencio; otros fallos al arrancar van a errores.txt.
+    static CheckProgramVersion(manual := false) {
+        if (VersionPrograma.Local(this.dir) = "") {
+            if manual
+                try this.settings.SetProgramStatus(I18n.T("main.ver.sinLocal"), "aviso")
+            return
+        }
+        if manual
+            try this.settings.SetProgramStatus(I18n.T("main.ver.buscando"))
+        VersionPrograma.Comprobar((r) => this.ProgramVersionResult(r, manual))
+    }
+
+    static ProgramVersionResult(r, manual) {
+        if !r["ok"] {
+            if manual {
+                try this.settings.SetProgramStatus(I18n.T("main.ver.error", r["error"]), "error")
+            } else if !r["silencioso"] {
+                this.LogError("VersionPrograma", Error(r["error"]))
+            }
+            return
+        }
+        est := VersionPrograma.LeerEstado(this.dir)
+        ev := VersionPrograma.Evaluar(r["version"], VersionPrograma.Local(this.dir), est["avisada"])
+        est["remota"] := r["version"], est["url"] := r["url"]
+        est["comprobado"] := FormatTime(, "yyyy-MM-dd HH:mm")
+        if ev["avisar"]
+            est["avisada"] := r["version"]
+        try VersionPrograma.GuardarEstado(this.dir, est)
+        catch as e
+            this.LogError("VersionPrograma", e)
+        this.PaintProgramVersion(est)
+        if ev["avisar"] {
+            atajo := this.cfg["atajos"].Has("ajustes") ? Trim(this.cfg["atajos"]["ajustes"]) : ""
+            donde := atajo != "" ? SettingsWindow.HotkeyTexto(atajo) : I18n.T("main.ver.bandeja")
+            txt := I18n.T("main.ver.aviso", VersionPrograma.Corta(r["version"]),
+                VersionPrograma.Corta(VersionPrograma.Local(this.dir)), donde)
+            try this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.ver.titulo"),
+                "cabecera", I18n.T("main.ver.cab"), "lineas", [Map("tipo", "INFO", "texto", txt)]))
+        }
+    }
+
+    ; Estado de la versión del programa en Ajustes → Más (con lo último guardado, sin red)
+    static PaintProgramVersion(est := "") {
+        if !IsObject(est)
+            est := VersionPrograma.LeerEstado(this.dir)
+        loc := VersionPrograma.Local(this.dir)
+        if (loc = "")
+            return
+        corta := VersionPrograma.Corta(loc)
+        if (VersionPrograma.Comparar(est["remota"], loc) > 0) {
+            try this.settings.SetProgramStatus(I18n.T("main.ver.nueva", VersionPrograma.Corta(est["remota"]), corta),
+                "aviso", est["url"] != "" ? est["url"] : VersionPrograma.UrlReleases)
+        } else if (est["comprobado"] != "") {
+            try this.settings.SetProgramStatus(I18n.T("main.ver.alDia", corta, est["comprobado"]), "ok")
+        } else {
+            try this.settings.SetProgramStatus(I18n.T("main.ver.sinComprobar", corta))
+        }
     }
 
     ; ------------------------------------------------------------------ idioma

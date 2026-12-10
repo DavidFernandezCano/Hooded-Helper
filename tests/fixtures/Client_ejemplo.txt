@@ -1,0 +1,137 @@
+2026/12/11 20:00:00 ***** LOG FILE OPENING *****
+2026/12/11 20:00:10 1023937 90a4df5 [DEBUG Client 4242] [ENGINE] Init
+2026/12/11 20:00:19 1041570 f512148 [DEBUG Client 4242] Generating level 1 area "G1_1" with seed 2198261821
+2026/12/11 20:00:57 1072135 d88b287 [INFO Client 4242] [SCENE] Set Source [The Riverbank]
+2026/12/11 20:01:36 1111036 e7a7a3c [INFO Client 4242] [SCENE] Set Source [(null)]
+2026/12/11 20:02:10 1142943 4d6c51e [INFO Client 4242] : DavidMonk (Monk) is now level 2
+2026/12/11 20:02:13 1151233 2c593af [INFO Client 4242] : DavidMonk (Monk) is now level 3
+2026/12/11 20:02:34 1160658 831c945 [DEBUG Client 4242] Generating level 15 area "G1_town" with seed 1
+2026/12/11 20:02:37 1195789 bdec6f1 [INFO Client 4242] [SCENE] Set Source [Clearfell Encampment]
+2026/12/11 20:02:53 1224821 506329b [DEBUG Client 4242] Generating level 2 area "G1_2" with seed 1349621008
+2026/12/11 20:03:18 1251193 de1d62e [INFO Client 4242] [SCENE] Set Source [Clearfell]
+2026/12/11 20:03:45 1287851 b341738 [INFO Client 4242] : DavidMonk has received +10% to [Resistances|Cold Resistance].
+2026/12/11 20:03:52 1313159 26f4488 [INFO Client 4242] : DavidMonk (Monk) is now level 4
+2026/12/11 20:04:29 1335303 59a047d [DEBUG Client 4242] Generating level 3 area "G1_3" with seed 2394231825
+2026/12/11 20:05:01 1347536 f060a72 [INFO Client 4242] [SCENE] Set Source [Mud Burrow]
+2026/12/11 20:05:40 1370786 1655509 [INFO Client 4242] : DavidMonk (Monk) is now level 5
+2026/12/11 20:06:06 1397611 8608d94 [DEBUG Client 4242] Successfully allocated passive skill id: nodo_101, name: Unbroken
+2026/12/11 20:06:14 1426745 f41686c [DEBUG Client 4242] Generating level 4 area "G1_4" with seed 1813410347
+2026/12/11 20:06:54 1466081 8f9ac09 [INFO Client 4242] [SCENE] Set Source [The Grelwood]
+2026/12/11 20:07:04 1496962 91a0ba0 [INFO Client 4242] : DavidMonk (Monk) is now level 6
+2026/12/11 20:07:38 1526055 fab06e9 [INFO Client 4242] : DavidMonk has been slain.
+2026/12/11 20:08:14 1546005 e82fb0f [DEBUG Client 4242] Generating level 15 area "G1_town" with seed 1
+2026/12/11 20:08:43 1585967 fd1d9d1 [INFO Client 4242] [SCENE] Set Source [Clearfell Encampment]
+2026/12/11 20:09:18 1622913 de1fd3d [DEBUG Client 4242] Generating level 4 area "G1_4" with seed 2058105249
+2026/12/11 20:09:22 1640627 d40d31b [INFO Client 4242] [SCENE] Set Source [The Grelwood]
+2026/12/11 20:09:28 1677916 f306f0c [DEBUG Client 4242] Generating level 5 area "G1_5" with seed 554045856
+2026/12/11 20:09:37 1709057 8854901 [INFO Client 4242] [SCENE] Set Source [The Red Vale]
+2026/12/11 20:09:49 1743652 f261e34 [INFO Client 4242] : DavidMonk (Monk) is now level 7
+2026/12/11 20:09:59 1776588 bc9f21d [DEBUG Client 4242] Generating level 6 area "G1_6" with seed 983235131
+2026/12/11 20:10:32 1815346 5041f5e [INFO Client 4242] [SCENE] Set Source [The Grim Tangle]
+2026/12/11 20:11:10 1844696 bb74fe5 [INFO Client 4242] : DavidMonk (Monk) is now level 8
+2026/12/11 20:11:48 1880588 c2c5552 [DEBUG Client 4242] Generating level 7 area "G1_7" with seed 1321249110
+2026/12/11 20:12:21 1909930 7edd77d [INFO Client 4242] [SCENE] Set Source [Cemetery of the Eternals]
+2026/12/11 20:12:36 1932222 e4f398e [INFO Client 4242] : DavidMonk (Monk) is now level 9
+2026/12/11 20:12:39 1937391 365c28e [DEBUG Client 4242] Generating level 8 area "G1_8" with seed 1155500565
+2026/12/11 20:13:11 1974659 fd4d19b [INFO Client 4242] [SCENE] Set Source [Mausoleum of the Praetor]
+2026/12/11 20:13:37 1990755 52969a5 [DEBUG Client 4242] Generating level 9 area "G1_9" with seed 2102461785
+2026/12/11 20:14:11 2024337 92e2612 [INFO Client 4242] [SCENE] Set Source [Tomb of the Consort]
+2026/12/11 20:14:45 2055794 9ece78b [INFO Client 4242] : DavidMonk (Monk) is now level 10
+2026/12/11 20:14:50 2077803 611070a [DEBUG Client 4242] Generating level 10 area "G1_11" with seed 2851418238
+2026/12/11 20:15:22 2087250 803e53c [INFO Client 4242] [SCENE] Set Source [Hunting Grounds]
+2026/12/11 20:15:57 2107212 83f29c6 [INFO Client 4242] : You have received 2 Passive Skill Points.
+2026/12/11 20:16:11 2138115 e7aa220 [INFO Client 4242] : You have received 2 Weapon Set Passive Skill Points.
+2026/12/11 20:16:44 2145328 b60741f [INFO Client 4242] : DavidMonk (Monk) is now level 11
+2026/12/11 20:17:18 2172584 28bee07 [DEBUG Client 4242] Generating level 11 area "G1_12" with seed 1144463349
+2026/12/11 20:17:33 2202539 3577c32 [INFO Client 4242] [SCENE] Set Source [Freythorn]
+2026/12/11 20:18:04 2206458 27985d0 [INFO Client 4242] : DavidMonk has received +30 to [Spirit|Spirit].
+2026/12/11 20:18:07 2239029 a4a4d29 [INFO Client 4242] : DavidMonk (Monk) is now level 12
+2026/12/11 20:18:15 2255057 4f72492 [DEBUG Client 4242] Generating level 12 area "G1_13_1" with seed 2347588455
+2026/12/11 20:18:25 2260983 d07991d [INFO Client 4242] [SCENE] Set Source [Ogham Farmlands]
+2026/12/11 20:19:02 2281581 bb21512 [INFO Client 4242] : You have received 2 Passive Skill Points.
+2026/12/11 20:19:27 2294723 1150458 [INFO Client 4242] : DavidMonk (Monk) is now level 13
+2026/12/11 20:19:50 2329965 c093e3b [INFO Client 4242] #Global: Exile_Chat: Foo has been slain.
+2026/12/11 20:20:01 2368734 4911c9b [DEBUG Client 4242] Generating level 13 area "G1_13_2" with seed 3094406371
+2026/12/11 20:20:34 2380333 a91f77c [INFO Client 4242] [SCENE] Set Source [Ogham Village]
+2026/12/11 20:21:09 2402383 259d6a3 [DEBUG Client 4242] Generating level 14 area "G1_14" with seed 3762364698
+2026/12/11 20:21:38 2415876 ff5fd31 [INFO Client 4242] [SCENE] Set Source [The Manor Ramparts]
+2026/12/11 20:21:49 2438930 91f8c04 [INFO Client 4242] : DavidMonk (Monk) is now level 14
+2026/12/11 20:22:16 2451664 9520bf0 [DEBUG Client 4242] Generating level 15 area "G1_15" with seed 1769694669
+2026/12/11 20:22:31 2479305 139e257 [INFO Client 4242] [SCENE] Set Source [Ogham Manor]
+2026/12/11 20:22:40 2507821 f344f1c [INFO Client 4242] : DavidMonk (Monk) is now level 15
+2026/12/11 20:22:47 2514187 e573e7b [INFO Client 4242] : DavidMonk has received +20 to maximum Life.
+2026/12/11 20:23:12 2540347 ff3e414 [INFO Client 4242] : AFK mode is now ON. Autoreply "This player is AFK."
+2026/12/11 20:23:16 2545023 92a8c71 [INFO Client 4242] : AFK mode is now OFF.
+2026/12/11 20:23:49 2569503 becb9e6 [DEBUG Client 4242] Generating level 32 area "G2_town" with seed 1
+2026/12/11 20:24:11 2602003 6377899 [INFO Client 4242] [SCENE] Set Source [The Ardura Caravan]
+2026/12/11 20:24:21 2637611 8771f89 [DEBUG Client 4242] Generating level 16 area "G2_1" with seed 3925415046
+2026/12/11 20:25:00 2651800 37655f9 [INFO Client 4242] [SCENE] Set Source [Vastiri Outskirts]
+2026/12/11 20:25:40 2688853 44fd02f [INFO Client 4242] : DavidMonk (Monk) is now level 16
+2026/12/11 20:26:04 2721922 a924eb8 [DEBUG Client 4242] Generating level 17 area "G2_10_1" with seed 1862330310
+2026/12/11 20:26:21 2729477 9c1f638 [INFO Client 4242] [SCENE] Set Source [Mawdun Quarry]
+2026/12/11 20:26:49 2734715 420be3f [INFO Client 4242] : DavidMonk (Monk) is now level 17
+2026/12/11 20:27:03 2740679 b5f2741 [DEBUG Client 4242] Generating level 18 area "G2_10_2" with seed 2779833640
+2026/12/11 20:27:40 2746837 83aa881 [INFO Client 4242] [SCENE] Set Source [Mawdun Mine]
+2026/12/11 20:27:55 2781545 c600860 [INFO Client 4242] : DavidMonk (Monk) is now level 18
+2026/12/11 20:27:59 2793008 b549786 [DEBUG Client 4242] Generating level 19 area "G2_2" with seed 2914713298
+2026/12/11 20:28:35 2810342 d9108f8 [INFO Client 4242] [SCENE] Set Source [Traitor's Passage]
+2026/12/11 20:29:11 2822367 390f5d0 [INFO Client 4242] : DavidMonk (Monk) is now level 19
+2026/12/11 20:29:25 2850924 55d6ac4 [DEBUG Client 4242] Successfully allocated passive skill id: nodo_102, name: Ice Breaker
+2026/12/11 20:29:55 2888855 7a01977 [DEBUG Client 4242] Successfully allocated passive skill id: cold_notable4, name: Thin Ice
+2026/12/11 20:30:03 2916967 5e0e889 [DEBUG Client 4242] Successfully allocated passive skill id: melee17, name: Melee Damage
+2026/12/11 20:30:17 2942515 3cb8cef [DEBUG Client 4242] Successfully unallocated passive skill id: melee17, name: Melee Damage
+2026/12/11 20:30:49 2978125 d7be561 [DEBUG Client 4242] Generating level 20 area "G2_3" with seed 1131482033
+2026/12/11 20:31:18 2999977 87bb365 [INFO Client 4242] [SCENE] Set Source [The Halani Gates]
+2026/12/11 20:31:32 3024327 94f3255 [INFO Client 4242] : DavidMonk (Monk) is now level 20
+2026/12/11 20:32:03 3035198 96f9fa2 [DEBUG Client 4242] Generating level 21 area "G2_4_1" with seed 2070400936
+2026/12/11 20:32:39 3056143 e0ef5c3 [INFO Client 4242] [SCENE] Set Source [Keth]
+2026/12/11 20:32:48 3073189 4b38c23 [INFO Client 4242] : You have received 2 Passive Skill Points.
+2026/12/11 20:32:51 3082291 f0ed4a6 [INFO Client 4242] : DavidMonk (Monk) is now level 21
+2026/12/11 20:33:15 3112029 9b890fe [DEBUG Client 4242] Generating level 22 area "G2_4_2" with seed 1950403264
+2026/12/11 20:33:29 3116810 6a1967d [INFO Client 4242] [SCENE] Set Source [The Lost City]
+2026/12/11 20:33:42 3142859 9fdf661 [DEBUG Client 4242] Generating level 23 area "G2_4_3" with seed 3635862877
+2026/12/11 20:34:21 3181142 476f536 [INFO Client 4242] [SCENE] Set Source [Buried Shrines]
+2026/12/11 20:34:31 3202523 9e48e48 [INFO Client 4242] : DavidMonk (Monk) is now level 22
+2026/12/11 20:35:10 3219576 a1e0b53 [DEBUG Client 4242] Generating level 24 area "G2_6" with seed 3226578046
+2026/12/11 20:35:31 3259461 54a23f6 [INFO Client 4242] [SCENE] Set Source [Valley of the Titans]
+2026/12/11 20:36:09 3271152 29f900d [INFO Client 4242] : DavidMonk (Monk) is now level 23
+2026/12/11 20:36:28 3280471 7fa1294 [DEBUG Client 4242] Generating level 25 area "G2_7" with seed 3356689977
+2026/12/11 20:36:41 3290420 bf3e7dd [INFO Client 4242] [SCENE] Set Source [The Titan Grotto]
+2026/12/11 20:36:47 3316767 c8ec796 [INFO Client 4242] : DavidMonk (Monk) is now level 24
+2026/12/11 20:37:01 3326734 91b2499 [INFO Client 4242] : DavidMonk has been slain.
+2026/12/11 20:37:24 3347873 a68e485 [DEBUG Client 4242] Generating level 32 area "G2_town" with seed 1
+2026/12/11 20:37:31 3369946 fe8b9e7 [INFO Client 4242] [SCENE] Set Source [The Ardura Caravan]
+2026/12/11 20:37:44 3390041 5191590 [DEBUG Client 4242] Generating level 26 area "G2_5_1" with seed 1351204413
+2026/12/11 20:37:51 3393950 7961645 [INFO Client 4242] [SCENE] Set Source [Mastodon Badlands]
+2026/12/11 20:38:10 3424116 13f3385 [INFO Client 4242] : DavidMonk (Invoker) is now level 25
+2026/12/11 20:38:19 3442531 15e1ddf [DEBUG Client 4242] Generating level 27 area "G2_5_2" with seed 246151499
+2026/12/11 20:38:41 3453593 2807dfa [INFO Client 4242] [SCENE] Set Source [The Bone Pits]
+2026/12/11 20:39:19 3479550 60a22a1 [INFO Client 4242] : DavidMonk (Invoker) is now level 26
+2026/12/11 20:39:51 3485041 fcbc053 [DEBUG Client 4242] Generating level 27 area "G2_X_Desconocida" with seed 3349029852
+2026/12/11 20:40:19 3508754 ab97d72 [INFO Client 4242] [SCENE] Set Source [Zona Nueva De Prueba]
+2026/12/11 20:40:35 3542075 7d1675c [INFO Client 4242] : DavidMonk (Invoker) is now level 27
+2026/12/11 20:40:45 3569595 ec7e351 [DEBUG Client 4242] Generating level 32 area "G2_town" with seed 1
+2026/12/11 20:41:20 3589082 73989ab [INFO Client 4242] [SCENE] Set Source [The Ardura Caravan]
+==== trozo1 ====
+2026/12/11 20:41:45 3595858 cc42513 [DEBUG Client 4242] Generating level 28 area "G2_8" with seed 1253621010
+2026/12/11 20:42:15 3600408 580bdb8 [INFO Client 4242] [SCENE] Set Source [Deshar]
+2026/12/11 20:42:39 3622384 ca24f8b [INFO Client 4242] : You have received 2 Passive Skill Points.
+2026/12/11 20:42:49 3644844 d494a9b [DEBUG Client 4242] Successfully allocated passive skill id: nodo_103, name: Flow Like Water
+2026/12/11 20:43:18 3668742 a5ea47a [DEBUG Client 4242] Successfully allocated passive skill id: cold_notable9, name: Glaciation
+==== trozo2 ====
+2026/12/11 20:43:22 3707272 67ad057 [DEBUG Client 4242] Generating level 29 area "G2_9_1" with seed 3878185757
+2026/12/11 20:43:37 3747028 1e5f875 [INFO Client 4242] [SCENE] Set Source [Path of Mourning]
+2026/12/11 20:43:47 3760652 ae74d65 [INFO Client 4242] : DavidMonk (Invoker) is now level 28
+2026/12/11 20:43:57 3771403 198db86 [INFO Client 4242] : DavidMonk has been slain.
+2026/12/11 20:44:33 3797605 a8d1e30 [DEBUG Client 4242] Generating level 29 area "G2_9_1" with seed 539799900
+2026/12/11 20:44:55 3802492 7cbdbb7 [INFO Client 4242] [SCENE] Set Source [Path of Mourning]
+2026/12/11 20:45:06 3828820 7a50f9f [DEBUG Client 4242] Generating level 30 area "G2_9_2" with seed 2483037225
+2026/12/11 20:45:33 3856539 4d43281 [INFO Client 4242] [SCENE] Set Source [The Spires of Deshar]
+==== trozo3 ====
+2026/12/11 20:46:02 3873928 d6605af [INFO Client 4242] : DavidMonk has received +10% to [Resistances|Lightning Resistance].
+2026/12/11 20:46:13 3888951 9afd44a [INFO Client 4242] : DavidMonk (Invoker) is now level 29
+2026/12/11 20:46:50 3928316 7598837 [DEBUG Client 4242] Generating level 31 area "G2_12_1" with seed 122050614
+2026/12/11 20:47:09 3940994 4a6ef8d [INFO Client 4242] [SCENE] Set Source [The Dreadnought]
+2026/12/11 20:47:13 3945081 56de6ee [INFO Client 4242] : DavidMonk (Invoker) is now level 30
+2026/12/11 20:47:50 3979462 7afa2b3 [DEBUG Client 4242] Generating level 32 area "G2_town" with seed 1
+2026/12/11 20:48:09 4003089 337f0de [INFO Client 4242] [SCENE] Set Source [The Ardura Caravan]

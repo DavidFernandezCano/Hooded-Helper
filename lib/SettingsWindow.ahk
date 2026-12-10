@@ -28,6 +28,10 @@
 ;       de [actualizacion] tienen cambios sin guardar, se guardan antes (solo esa sección) y se llama
 ;       a OnConfigSave. Con la URL vacía no se llama: se avisa de que están desactivadas.
 ;       El resultado se muestra con sw.SetUpdateStatus(texto [, color]) (color: hex o "ok"/"error"/"aviso").
+;   sw.OnCheckProgram := () => ...   ; enlace "Comprobar versión del programa" (Más, junto al botón anterior;
+;       funciona aunque la URL de datos esté vacía: es una acción explícita del usuario). Estado y enlace con
+;       sw.SetProgramStatus(texto [, color [, url]]): con url (página de la release en github.com) el enlace
+;       pasa a "Ver la descarga en GitHub" y la abre en el navegador. Nunca se descarga nada.
 ;   sw.OnDiagnostico := () => ...    ; "Crear diagnóstico para enviar" (Más). Si devuelve una ruta (texto),
 ;       se muestra "Creado: <archivo>"; o usa sw.SetDiagStatus(texto [, color]).
 ;   sw.OnWizard := () => ...         ; "Volver a abrir el asistente de inicio" (Más)
@@ -108,7 +112,7 @@ class SettingsWindow {
     ; Textos: I18n.T("ajustes.<clave>") (lang\es_ajustes.ini, lang\en_ajustes.ini)
     static L(k, args*) => I18n.T("ajustes." k, args*)
     _L(k, args*) => I18n.T("ajustes." k, args*)
-    static Callbacks := ["OnCheckUpdates", "OnDiagnostico", "OnWizard", "OnImportBuild", "OnAutostart", "OnRegexChanged",
+    static Callbacks := ["OnCheckUpdates", "OnCheckProgram", "OnDiagnostico", "OnWizard", "OnImportBuild", "OnAutostart", "OnRegexChanged",
         "OnPreviewBuild", "OnPlaceToasts", "OnToastPreset", "OnToastPreview"]
 
     __New(rutas, cfg) {
@@ -253,6 +257,8 @@ class SettingsWindow {
         this._RxCargar()
         this._ActualizarResumen()
         this._PintarBuildActiva()
+        if this.HasOwnProp("progEstado")
+            this.SetProgramStatus(this.progEstado*)
         this._MostrarPestana(pest)
         this.mostrada := visible
         if visible
@@ -270,6 +276,32 @@ class SettingsWindow {
     SetUpdateStatus(texto, color := "") {
         this.mrUpd.Value := texto
         this._Recolorear(this.mrUpd, SettingsWindow._Color(color, SettingsWindow.C.txt2))
+    }
+
+    ; Versión del PROGRAMA (pestaña Más, bajo el estado de las actualizaciones). url = página de la
+    ; release nueva en github.com: el enlace pasa a "Ver la descarga en GitHub" y la abre en el
+    ; navegador; url vacía: el enlace es "Comprobar versión del programa" (OnCheckProgram)
+    SetProgramStatus(texto, color := "", url := "") {
+        this.progEstado := [texto, color, url]   ; se repone si la ventana se reconstruye (idioma)
+        if !this.HasOwnProp("mrProg")
+            return
+        this.mrProg.Value := texto
+        this._Recolorear(this.mrProg, SettingsWindow._Color(color, SettingsWindow.C.txt2))
+        this.urlPrograma := (InStr(url, "https://github.com/") = 1) ? url : ""
+        this.lnkProg.Value := this._L(this.urlPrograma != "" ? "ver.descargar" : "ver.comprobar")
+    }
+
+    _EnlacePrograma() {
+        if (this.urlPrograma != "") {
+            try Run(this.urlPrograma)
+            return true
+        }
+        r := this._Llamar("OnCheckProgram")
+        if (!r["ok"] && r["error"] = "")
+            this.SetProgramStatus(this._L("ver.noDisponible"), "aviso")
+        else if !r["ok"]
+            this.SetProgramStatus(r["error"], "error")
+        return r["ok"]
     }
 
     ; Resultado del diagnóstico (pestaña Más)
@@ -1244,14 +1276,21 @@ class SettingsWindow {
         this._Casilla(G, x, y, "actualizacion.auto", this._L("mas.auto"), 300)
         y += 32
         this.btnUpd := this._Boton(G, x, y, 250, 30, this._L("mas.buscar"), false, "_BotonActualizar", 0xE895)
+        ; versión del programa: enlace "Comprobar…" o, si hay una nueva, "Ver la descarga en GitHub"
+        this.lnkProg := this._Txt(G, "x" (x + 262) " y" y " w" (w - 262) " h30 0x200 Right",
+            this._L("ver.comprobar"), 12, C.oro, C.bg, 600)
+        this.lnkProg.OnEvent("Click", (*) => this._EnlacePrograma())
+        this.urlPrograma := ""
         y += 38
         this.mrUpd := this._Txt(G, "x" x " y" y " w" w " h34", "", 12, C.txt2)
+        y += 36
+        this.mrProg := this._Txt(G, "x" x " y" y " w" w " h34", this._L("ver.sinComprobar"), 12, C.txt2)
         y += 38
         this._Txt(G, "x" x " y" y " w" (w - 40) " h32",
             this._L("mas.seguridad"), 12, C.tenue)
 
         ; ---- Arranque ----
-        y += 48
+        y += 46
         this._Txt(G, "x" x " y" y " w" w " h18", this._L("mas.arranque"), 13, C.oro, C.bg, 600)
         y += 23
         this._Casilla(G, x, y, "conWindows", this._L("mas.conWindows"), 492)

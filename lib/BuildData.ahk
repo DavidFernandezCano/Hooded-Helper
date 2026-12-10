@@ -29,7 +29,8 @@
 ;   bd.SiguientesBases(nivel, n:=2) → Array de Map(hueco, base, nivel_objeto, nivel_personaje, stats[], nota, ya)
 ;                                     (tramos que acaban en nivel-2 o después, nivel_personaje >= nivel-2,
 ;                                     ordenadas por nivel_personaje; ya = nivel >= nivel_personaje; n<=0 = todas)
-;   bd.Pasivas(nivel)               → Array de Map(nombre, nota)
+;   bd.Pasivas(nivel)               → Array de Map(nombre, nota, id)   (id: opcional, "" si no viene)
+;   bd.PasivasTodas()               → Array de Map(nombre, nota, id, desde, hasta) de todos los tramos
 ;   bd.Consejos(nivel)              → Array de Map(tipo, texto, importante)  (importantes primero)
 ;   bd.EventosSubida(antes, ahora)  → Array de Map(tipo "tramo"|"gema"|"base", titulo, texto, dato)
 ;                                     (dato = Map del tramo / gema / base; solo lo alcanzado en los
@@ -185,7 +186,19 @@ class BuildData {
             i := this._Indice(nivel)
             if i
                 for p in this._tramos[i]["pasivas"]
-                    out.Push(Map("nombre", p["nombre"], "nota", p["nota"]))
+                    out.Push(Map("nombre", p["nombre"], "nota", p["nota"], "id", p.Get("id", "")))
+        }
+        return out
+    }
+
+    ; Todas las pasivas clave de la build (todos los tramos): Array de Map(nombre, nota, id, desde, hasta)
+    PasivasTodas() {
+        out := []
+        try {
+            for t in this._tramos
+                for p in t["pasivas"]
+                    out.Push(Map("nombre", p["nombre"], "nota", p["nota"], "id", p.Get("id", ""),
+                        "desde", t["desde"], "hasta", t["hasta"]))
         }
         return out
     }
@@ -845,7 +858,8 @@ class BuildData {
                 for p in ps
                     if (p is Map)
                         nt["pasivas"].Push(Map("nombre", BuildData._Txt(BuildData._G(p, "nombre")),
-                            "nota", BuildData._Txt(BuildData._G(p, "nota"))))
+                            "nota", BuildData._Txt(BuildData._G(p, "nota")),
+                            "id", BuildData._Txt(BuildData._G(p, "id"))))   ; id interno del log (opcional)
             cs := BuildData._G(t, "consejos")
             if (cs is Array)
                 for c in cs {

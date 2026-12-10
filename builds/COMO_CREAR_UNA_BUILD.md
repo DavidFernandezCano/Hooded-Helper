@@ -895,3 +895,23 @@ fuera del bloque con lo que has marcado `[?]` y por qué. No añadas otros archi
    tramos con huecos, textos largos, soportes poco realistas, alias desconocidos...).
 4. Si el validador da errores, pégaselos a la IA y pídele que corrija el JSON.
 5. Para retocarla, edita el `.json` (mismo formato) y vuelve a elegirla en Ajustes → Build.
+
+### Desde una guía de Mobalytics
+
+Para guías de **mobalytics.gg** (`mobalytics.gg/poe-2/builds/...`) hay un conversor automático:
+
+```
+python tools\mobalytics_a_json.py https://mobalytics.gg/poe-2/builds/<guia>
+python tools\mobalytics_a_json.py guia.html --salida builds\Mi_Build.json [--idioma en] [--forzar]
+```
+
+- Mobalytics suele bloquear la descarga automática (Cloudflare, error 403): abre la guía en el navegador,
+  guárdala con **Ctrl+S** y pásale el `.html`. Sin `--salida` la guarda en `builds\<Nombre_De_La_Guia>.json`
+  (no sobrescribe sin `--forzar`); `--salida -` la escribe en pantalla. Al terminar pasa el validador.
+- Saca de la guía: tramos (de las variantes «Level 1-13»…, partidos por los encabezados «Level 6-13» y por
+  el número realista de soportes), gemas y soportes de cada variante (un soporte en una sola habilidad,
+  máx. 6 habilidades, espíritu solo donde aparece), `desde_nivel` por el nivel de la gema, dónde cae cada
+  gema y soporte, orden de mejora, rotaciones, regex de tienda, bases y prioridades de stats, notables,
+  TLDR de ascendencia y equipo de la última variante.
+- No inventa: lo dudoso lleva `[?]` (avisos en pantalla). **Revisa el resultado** y retócalo a mano: los
+  picos de poder (4h), los únicos y el equipo de mapas no salen de la guía.

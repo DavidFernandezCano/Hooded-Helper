@@ -14,3 +14,11 @@ dist/
 *.hhnew
 *.tmp
 __pycache__/
+
+# Capturas de pantalla de las pruebas (tests\ejecutar_pruebas.ps1 -Capturas)
+tests/capturas/
+
+# Restos de las pruebas
+tests/*_test.txt
+# Salidas de la prueba de mobalytics_a_json.py
+tests/validar_build/casos/mobalytics_*

@@ -4,43 +4,47 @@
   "build": {
     "nombre": "Shadow Daggers League Starter",
     "clase": "Shadow",
-    "ascendencia": "",
+    "ascendencia": "Assassin",
     "version_juego": "1.0",
     "autor": "GuyThatDies (mobalytics.gg)",
     "fuente": "https://mobalytics.gg/poe-2/builds/shadow-daggers-league-starter",
     "idioma": "es",
-    "resumen": "Shadow con dos dagas: Viper Strike envenena, Ethereal Knives y Shroud de apoyo y trampa en el set 2."
+    "resumen": "Shadow de dagas: Blade of Night limpia desde sigilo; en jefes, impala con Ethereal Knives y envenena."
   },
   "tramos": [
     {
       "desde": 1,
       "hasta": 5,
-      "titulo": "Viper Strike + trampa en el set 2",
+      "titulo": "Viper Strike y Ethereal Knives",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
-          "soportes": [],
-          "nota": "Tu ataque principal: envenena. Sube esta gema la primera"
+          "soportes": [
+            "Escalating Poison"
+          ],
+          "nota": "Te la da Renly. Escalating Poison: Mud Burrow, The Devourer"
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I"
+          ],
+          "nota": "Clearfell. Brutality I: The Grelwood, Areagne"
         },
         {
           "habilidad": "Shroud",
           "desde_nivel": 1,
           "soportes": [],
-          "nota": "Sigilo y dash: entra en sigilo antes de cada pack"
+          "nota": "Sigilo y dash: no lo uses encima de los enemigos o pierdes el sigilo"
         },
         {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
           "soportes": [],
-          "nota": "Daño de caos que salta a los cercanos al morir el objetivo"
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": "La da la trampa del set de armas 2: impala; para jefes"
+          "nota": "La suelta The Rust King: tu habilidad de limpieza"
         }
       ],
       "bases": [
@@ -75,7 +79,7 @@
             "dano_fisico",
             "vida"
           ],
-          "nota": "Físico plano > elemental plano > res/vida"
+          "nota": "Físico plano > rayo plano > fuego/frío > res/vida"
         },
         {
           "hueco": "botas",
@@ -89,21 +93,21 @@
           "nota": "Velocidad de movimiento > todo"
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        }
+      ],
       "consejos": [
         {
           "tipo": "HAZ",
-          "texto": "Dos dagas desde el inicio: coge la 1ª sin equiparla y reaparece en el checkpoint para otra.",
+          "texto": "Mejora gemas en este orden: Viper Strike > Blade of Night > Ethereal Knives.",
           "importante": true
         },
         {
           "tipo": "COMPRA",
           "texto": "Guantes e Iron Ring con físico plano a ataques desde nv 3: a una mano casi doblan el daño.",
-          "importante": true
-        },
-        {
-          "tipo": "HAZ",
-          "texto": "Cambia de daga en cuanto caiga una base mejor: solo Transmutation y Augmentation.",
           "importante": false
         },
         {
@@ -116,22 +120,33 @@
     {
       "desde": 6,
       "hasta": 9,
-      "titulo": "Dos dagas: Viper Strike y Ethereal Knives",
+      "titulo": "Blade of Night desde el sigilo",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
           "soportes": [
-            "Brutality I"
+            "Escalating Poison"
           ],
-          "nota": "Brutality I: +daño físico; en 1.0 no reduce el caos"
+          "nota": "Sube primero esta gema"
+        },
+        {
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
+          "soportes": [
+            "Lightning Attunement",
+            "Innervate"
+          ],
+          "nota": "Lightning Attunement: Tomb of the Consort; Innervate: Mausoleum of the Praetor"
         },
         {
           "habilidad": "Ethereal Knives",
-          "desde_nivel": 6,
-          "soportes": [],
-          "nota": "2ª en prioridad de mejora; impala a los enemigos"
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I"
+          ],
+          "nota": ""
         },
         {
           "habilidad": "Shroud",
@@ -140,16 +155,10 @@
           "nota": ""
         },
         {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
+          "habilidad": "Pestilent Volley",
+          "desde_nivel": 6,
           "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
+          "nota": "The Grim Tangle (mecánica de liga): para rematar en jefes"
         }
       ],
       "bases": [
@@ -164,73 +173,84 @@
           "nota": "Busca dos: una para cada mano"
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        }
+      ],
       "consejos": [
         {
           "tipo": "HAZ",
-          "texto": "Uncut gems: sube Viper Strike primero (cada nivel ≈ 15 % más daño) y luego Ethereal Knives.",
+          "texto": "Limpieza: Shroud > Blade of Night > Shroud > Blade of Night. Usa Blade of Night desde sigilo.",
           "importante": true
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Dagas: % físico o físico plano > rayo plano > +nivel melee > fuego/frío plano.",
+          "importante": false
         },
         {
           "tipo": "VIGILA",
           "texto": "No vayas más de 3 niveles por debajo de la zona (4 desde nv 16): la XP se desploma.",
-          "importante": false
-        },
-        {
-          "tipo": "COMPRA",
-          "texto": "Dagas: % daño físico o físico plano > elemental plano > +nivel a habilidades melee.",
-          "importante": false
-        },
-        {
-          "tipo": "INFO",
-          "texto": "Guía teórica previa a la 1.0: revisa en mobalytics si el autor la ha actualizado.",
           "importante": false
         }
       ]
     },
     {
       "desde": 10,
-      "hasta": 15,
-      "titulo": "Primer espíritu: War Banner",
+      "hasta": 13,
+      "titulo": "Herald of Thunder: espíritu",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
           "soportes": [
-            "Brutality I"
+            "Escalating Poison",
+            "Concentrated Area"
+          ],
+          "nota": "Concentrated Area: Hunting Grounds, Dryad Ritual"
+        },
+        {
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
+          "soportes": [
+            "Lightning Attunement",
+            "Innervate"
           ],
           "nota": ""
         },
         {
           "habilidad": "Ethereal Knives",
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I",
+            "Retreat I"
+          ],
+          "nota": "Retreat I: Ogham Village, The Executioner"
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [
+            "Conceal"
+          ],
+          "nota": "Conceal: The Manor Ramparts, Gallows"
+        },
+        {
+          "habilidad": "Pestilent Volley",
           "desde_nivel": 6,
           "soportes": [],
           "nota": ""
         },
         {
-          "habilidad": "Shroud",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "War Banner",
+          "habilidad": "Herald of Thunder",
           "desde_nivel": 10,
-          "soportes": [],
-          "nota": "Reserva 30 de espíritu; con la Gloria llena, plántalo en jefes y packs grandes"
+          "soportes": [
+            "Elemental Armament I"
+          ],
+          "nota": "Aura de espíritu (se pone y no se toca): con ella Blade of Night mata de un golpe"
         }
       ],
       "bases": [
@@ -243,7 +263,7 @@
             "vida",
             "res_elem"
           ],
-          "nota": "Eva/ES por atributos; la guía solo pide vida y res"
+          "nota": "Vida y resistencias; cualquier defensa vale"
         },
         {
           "hueco": "pechera",
@@ -264,72 +284,86 @@
           "stats": [
             "dano_fisico"
           ],
-          "nota": "Cambia las dos dagas; luego elemental plano"
+          "nota": "Cambia las dos dagas"
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        }
+      ],
       "consejos": [
         {
           "tipo": "HAZ",
-          "texto": "30 de espíritu: mata al King in the Mists (Freythorn, ~nv 10) y activa War Banner.",
+          "texto": "30 de espíritu: mata al King in the Mists (Freythorn) y activa Herald of Thunder.",
           "importante": true
         },
         {
           "tipo": "HAZ",
-          "texto": "Packs: Contagion, Shroud para entrar en sigilo y Viper Strike para envenenar [?]",
-          "importante": false
+          "texto": "Jefes: Blade of Night > Shroud > Ethereal Knives x2-3 > Viper Strike x2-3 > Pestilent Volley.",
+          "importante": true
         },
         {
-          "tipo": "VIGILA",
-          "texto": "Viper Strike y Ethereal Knives piden Dex e Int; War Banner, algo de Fuerza [?]",
+          "tipo": "HAZ",
+          "texto": "Ogham Farmlands, Crop Circle: gemas de nivel 4 para Viper Strike, Blade of Night y EK.",
           "importante": false
         }
       ]
     },
     {
-      "desde": 16,
+      "desde": 14,
       "hasta": 21,
-      "titulo": "Craftea la daga y Deadly Poison",
+      "titulo": "Acto 2: craftea la daga",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
           "soportes": [
-            "Brutality I",
-            "Deadly Poison I"
+            "Escalating Poison",
+            "Concentrated Area"
           ],
-          "nota": "Deadly Poison I: más veneno y menos golpe [?]"
+          "nota": ""
+        },
+        {
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
+          "soportes": [
+            "Lightning Attunement",
+            "Innervate"
+          ],
+          "nota": ""
         },
         {
           "habilidad": "Ethereal Knives",
-          "desde_nivel": 6,
-          "soportes": [],
-          "nota": "Desde sigilo no lo rompe y deja empalamientos espectrales"
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I",
+            "Retreat I"
+          ],
+          "nota": ""
         },
         {
           "habilidad": "Shroud",
           "desde_nivel": 1,
+          "soportes": [
+            "Conceal",
+            "Second Wind I"
+          ],
+          "nota": "Second Wind I: Vastiri Outskirts, Raided Camp"
+        },
+        {
+          "habilidad": "Pestilent Volley",
+          "desde_nivel": 6,
           "soportes": [],
           "nota": ""
         },
         {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
+          "habilidad": "Whispers of the Damned",
+          "desde_nivel": 16,
           "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "War Banner",
-          "desde_nivel": 10,
-          "soportes": [],
-          "nota": ""
+          "nota": "Gema de nivel 5 que da Leitis; úsala antes de Viper Strike"
         }
       ],
       "bases": [
@@ -341,7 +375,7 @@
           "stats": [
             "dano_fisico"
           ],
-          "nota": "Buena base para el crafteo de nv 16; 1,65 ataques/s"
+          "nota": "La daga que pide la guía a nv 16; busca dos"
         },
         {
           "hueco": "botas",
@@ -362,13 +396,19 @@
           "nivel_personaje": 19,
           "stats": [
             "dano_fisico",
+            "nivel_melee",
             "velocidad_ataque",
             "vida"
           ],
           "nota": ""
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
+        }
+      ],
       "consejos": [
         {
           "tipo": "HAZ",
@@ -376,18 +416,13 @@
           "importante": true
         },
         {
-          "tipo": "COMPRA",
-          "texto": "Si el Regal sale mal, guarda la moneda; o usa Essence of Abrasion en daga con % físico.",
-          "importante": false
-        },
-        {
-          "tipo": "INFO",
-          "texto": "Storm Rune: la runa que más daño da y su Shock hace que el enemigo reciba un 20 % más.",
+          "tipo": "HAZ",
+          "texto": "Zarka: mejora la gema de menos nivel siguiendo el orden VS > Blade of Night > EK.",
           "importante": false
         },
         {
           "tipo": "COMPRA",
-          "texto": "Guantes: físico plano > +nivel melee > elemental plano > vel. ataque > res/vida.",
+          "texto": "Guantes: físico plano > +nivel melee > rayo plano > fuego/frío > vel. ataque > res/vida.",
           "importante": false
         }
       ]
@@ -395,47 +430,59 @@
     {
       "desde": 22,
       "hasta": 30,
-      "titulo": "1ª ascendencia y Engraved Knife",
+      "titulo": "Prospero's Blade y Deadly Poison",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
           "soportes": [
-            "Brutality I",
+            "Escalating Poison",
+            "Concentrated Area",
             "Deadly Poison I"
+          ],
+          "nota": "Deadly Poison I: Mastodon Badlands; 3er hueco con Lesser Jeweller's de Buried Shrines"
+        },
+        {
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
+          "soportes": [
+            "Lightning Attunement",
+            "Innervate"
           ],
           "nota": ""
         },
         {
           "habilidad": "Ethereal Knives",
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality II",
+            "Retreat I"
+          ],
+          "nota": "Brutality II: Mastodon Badlands, Effigy"
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [
+            "Conceal",
+            "Second Wind I"
+          ],
+          "nota": ""
+        },
+        {
+          "habilidad": "Pestilent Volley",
           "desde_nivel": 6,
           "soportes": [],
           "nota": ""
         },
         {
-          "habilidad": "Shroud",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "War Banner",
-          "desde_nivel": 10,
-          "soportes": [],
-          "nota": ""
+          "habilidad": "Whispers of the Damned",
+          "desde_nivel": 16,
+          "soportes": [
+            "Magnified Area I"
+          ],
+          "nota": "Magnified Area I: al completar The Buried Shrines"
         }
       ],
       "bases": [
@@ -447,29 +494,46 @@
           "stats": [
             "dano_fisico"
           ],
-          "nota": "Físico > elemental plano > +nivel melee"
+          "nota": "Físico > rayo plano > +nivel melee"
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
+        }
+      ],
       "consejos": [
         {
           "tipo": "HAZ",
-          "texto": "1ª ascendencia: Balbala (acto 2) suelta Balbala's Barrier; supera el Trial of the Sekhemas.",
-          "importante": true
-        },
-        {
-          "tipo": "HAZ",
-          "texto": "Jefes: Shroud, Ethereal Knives desde el sigilo y remata con Viper Strike [?]",
+          "texto": "1ª ascendencia: Balbala (acto 2) suelta su Barya; supera el Trial of the Sekhemas.",
           "importante": true
         },
         {
           "tipo": "INFO",
-          "texto": "La guía no fija ascendencia; Assassin (dagas, crítico, veneno) encaja con la build [?]",
+          "texto": "Nv 22: Poison Trap rompe armadura, pero pide una trampa en el set de armas 2.",
           "importante": false
         },
         {
-          "tipo": "VIGILA",
-          "texto": "Moon Dagger hace daño de frío, no físico: no rinde con Brutality I.",
+          "tipo": "INFO",
+          "texto": "Ascendencia Assassin: 1º Prospero's Blade (da Prospero's Coins).",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Brutality I no reduce el daño de caos en la 1.0 (FAQ de la guía).",
           "importante": false
         }
       ]
@@ -477,46 +541,59 @@
     {
       "desde": 31,
       "hasta": 45,
-      "titulo": "3er soporte, 2ª ascendencia y amuleto",
+      "titulo": "Acto 3: Deliberation y espíritu",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
           "soportes": [
-            "Brutality I",
+            "Escalating Poison",
+            "Concentrated Area",
             "Deadly Poison I"
           ],
-          "nota": "3er soporte: la guía no lo fija [?]"
+          "nota": ""
+        },
+        {
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
+          "soportes": [
+            "Lightning Attunement",
+            "Innervate"
+          ],
+          "nota": ""
         },
         {
           "habilidad": "Ethereal Knives",
-          "desde_nivel": 6,
-          "soportes": [],
-          "nota": "La guía no da soportes para ella [?]"
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality II",
+            "Retreat I",
+            "Deliberation"
+          ],
+          "nota": "Deliberation: The Venom Crypts; 3er hueco con el Lesser Jeweller's de Sandswept Marsh"
         },
         {
           "habilidad": "Shroud",
           "desde_nivel": 1,
+          "soportes": [
+            "Conceal",
+            "Second Wind I"
+          ],
+          "nota": ""
+        },
+        {
+          "habilidad": "Pestilent Volley",
+          "desde_nivel": 6,
           "soportes": [],
           "nota": ""
         },
         {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "War Banner",
-          "desde_nivel": 10,
-          "soportes": [],
+          "habilidad": "Whispers of the Damned",
+          "desde_nivel": 16,
+          "soportes": [
+            "Magnified Area I"
+          ],
           "nota": ""
         }
       ],
@@ -529,7 +606,7 @@
           "stats": [
             "dano_fisico"
           ],
-          "nota": "Busca dos"
+          "nota": "La daga que pide la guía a nv 33; busca dos"
         },
         {
           "hueco": "pechera",
@@ -564,29 +641,46 @@
             "vida",
             "res_elem"
           ],
-          "nota": "+nivel melee o de trampas > vida > res"
+          "nota": "+nivel melee > vida > res"
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
+        }
+      ],
       "consejos": [
         {
           "tipo": "HAZ",
-          "texto": "Lesser Jeweller's Orb en Viper Strike (3er soporte); hay uno fijo en Sandswept Marsh, acto 3.",
+          "texto": "Azak Bog: Grim Bargain si Blade of Night aún mata de un golpe; si no, Herald of Plague.",
           "importante": true
         },
         {
-          "tipo": "HAZ",
-          "texto": "2ª ascendencia: Xyclucian (acto 3) suelta Inscribed Ultimatum; úsalo en el Trial of Chaos.",
-          "importante": true
-        },
-        {
-          "tipo": "HAZ",
-          "texto": "Talla Despair (nv 31) para los jefes: baja su resistencia al caos y tu veneno es caos.",
+          "tipo": "INFO",
+          "texto": "Nv 31: Electrocution Trap con Innervate da un 25 % del daño como rayo; la guía lo probará.",
           "importante": false
         },
         {
           "tipo": "COMPRA",
-          "texto": "Amuleto: +nivel a melee o trampas (hasta +2 en campaña) antes que vida y resistencias.",
+          "texto": "Amuleto: +nivel a melee antes que vida y resistencias.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Ascendencia: Reaper's Touch (+daño a únicos) tras Prospero's Blade.",
           "importante": false
         }
       ]
@@ -594,47 +688,59 @@
     {
       "desde": 46,
       "hasta": 65,
-      "titulo": "Kris Knife y Arcane Dirk",
+      "titulo": "Acto 4: 3er soporte de Blade of Night",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
           "soportes": [
-            "Brutality I",
+            "Escalating Poison",
+            "Concentrated Area",
             "Deadly Poison I"
           ],
           "nota": ""
         },
         {
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
+          "soportes": [
+            "Lightning Attunement",
+            "Innervate",
+            "Magnified Area I"
+          ],
+          "nota": "Magnified Area I: Titan Grotto; 3er hueco con el Lesser Jeweller's de Isle of Kin"
+        },
+        {
           "habilidad": "Ethereal Knives",
-          "desde_nivel": 6,
-          "soportes": [],
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality II",
+            "Retreat I",
+            "Deliberation"
+          ],
           "nota": ""
         },
         {
           "habilidad": "Shroud",
           "desde_nivel": 1,
+          "soportes": [
+            "Conceal",
+            "Second Wind I"
+          ],
+          "nota": ""
+        },
+        {
+          "habilidad": "Pestilent Volley",
+          "desde_nivel": 6,
           "soportes": [],
           "nota": ""
         },
         {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
+          "habilidad": "Whispers of the Damned",
+          "desde_nivel": 16,
           "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "War Banner",
-          "desde_nivel": 10,
-          "soportes": [],
-          "nota": ""
+          "nota": "Su Magnified Area I pasa a Blade of Night: cada soporte, en una sola habilidad"
         }
       ],
       "bases": [
@@ -658,7 +764,7 @@
           "stats": [
             "dano_fisico"
           ],
-          "nota": "1,65 ataques por segundo"
+          "nota": "La guía dice «arma nueva a nv 46, por decidir»"
         },
         {
           "hueco": "guantes",
@@ -684,16 +790,33 @@
           "nota": "Busca dos"
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
+        }
+      ],
       "consejos": [
         {
           "tipo": "HAZ",
-          "texto": "Greater Jeweller's Orb en Viper Strike: 4º soporte, otro multiplicador de daño.",
+          "texto": "Isle of Kin: Lesser Jeweller's Orb para el 3er soporte de Blade of Night.",
           "importante": true
         },
         {
           "tipo": "COMPRA",
-          "texto": "Anillos: físico plano a ataques > elemental plano > resistencias y vida.",
+          "texto": "Anillos: físico plano > rayo plano > fuego/frío plano > resistencias y vida.",
           "importante": false
         },
         {
@@ -702,8 +825,8 @@
           "importante": false
         },
         {
-          "tipo": "HAZ",
-          "texto": "Cambia la trampa del set 2 cuando caiga una de más nivel [?]",
+          "tipo": "INFO",
+          "texto": "Ascendencia con la Barya de nv 60: Soul Collector (rachas de muertes).",
           "importante": false
         }
       ]
@@ -711,45 +834,57 @@
     {
       "desde": 66,
       "hasta": 100,
-      "titulo": "Mapas: Cinquedea y +nivel melee",
+      "titulo": "Mapas: Cinquedea y Elusive Shade",
       "gemas": [
         {
           "habilidad": "Viper Strike",
           "principal": true,
           "desde_nivel": 1,
           "soportes": [
-            "Brutality I",
+            "Escalating Poison",
+            "Concentrated Area",
             "Deadly Poison I"
           ],
-          "nota": "Soportes 3-5: la guía no los fija [?]"
+          "nota": ""
+        },
+        {
+          "habilidad": "Blade of Night",
+          "desde_nivel": 5,
+          "soportes": [
+            "Lightning Attunement",
+            "Innervate",
+            "Magnified Area I"
+          ],
+          "nota": ""
         },
         {
           "habilidad": "Ethereal Knives",
-          "desde_nivel": 6,
-          "soportes": [],
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality II",
+            "Retreat I",
+            "Deliberation"
+          ],
           "nota": ""
         },
         {
           "habilidad": "Shroud",
           "desde_nivel": 1,
+          "soportes": [
+            "Conceal",
+            "Second Wind I"
+          ],
+          "nota": ""
+        },
+        {
+          "habilidad": "Pestilent Volley",
+          "desde_nivel": 6,
           "soportes": [],
           "nota": ""
         },
         {
-          "habilidad": "Contagion",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "Shrapnel Trap",
-          "desde_nivel": 1,
-          "soportes": [],
-          "nota": ""
-        },
-        {
-          "habilidad": "War Banner",
-          "desde_nivel": 10,
+          "habilidad": "Whispers of the Damned",
+          "desde_nivel": 16,
           "soportes": [],
           "nota": ""
         }
@@ -800,11 +935,28 @@
           "nota": ""
         }
       ],
-      "pasivas": [],
+      "pasivas": [
+        {
+          "nombre": "Flow Like Water",
+          "nota": "1º notable de la guía"
+        },
+        {
+          "nombre": "Essence of the Storm",
+          "nota": "2º notable: daño de rayo"
+        },
+        {
+          "nombre": "Concussive Attack",
+          "nota": "3º notable: daño de ataque"
+        },
+        {
+          "nombre": "Mystic Stance",
+          "nota": "4º notable, en el árbol del set de armas 1"
+        }
+      ],
       "consejos": [
         {
           "tipo": "COMPRA",
-          "texto": "Dagas de mapas: % físico + físico plano, elemental plano y +nivel a melee.",
+          "texto": "Dagas de mapas: % físico + físico plano, rayo plano y +nivel a melee.",
           "importante": false
         },
         {
@@ -814,7 +966,12 @@
         },
         {
           "tipo": "INFO",
-          "texto": "La guía es de leveling: para mapas busca una guía de endgame de Shadow [?]",
+          "texto": "La guía es de leveling y teórica (previa a la 1.0): el autor la irá actualizando.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "4ª ascendencia probable: Elusive Shade (sigilo y esquiva) [?]",
           "importante": false
         }
       ]
