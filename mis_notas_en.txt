@@ -1,7 +1,7 @@
 # =============================================================================
 # mis_notas_en.txt — template for YOUR Hooded Helper tips (English explanations)
 # The program only reads mis_notas.txt: copy this content there to use it.
-# Your notes are shown before the ones in consejos\*.txt, in purple, with the
+# Your notes are shown in the panel (before the build tips), in purple, with the
 # label TU NOTA. Edit them from the settings window (Ctrl+F4 > My notes) and
 # press "Save and reload": no need to restart the program.
 #

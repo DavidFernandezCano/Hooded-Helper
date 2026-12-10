@@ -80,6 +80,16 @@ regex="i.+mov|resi"
 nivel=1-100
 nota=Resalta todo lo que tenga velocidad de movimiento O alguna resistencia
 
+; ------------------------------------------------------------ vendedores de campaña
+; Regex general de vendedores del vídeo de GuyThatDies "This Guy Deals DOUBLE Your Damage
+; in PoE2 Campaign": "!(uiv)" oculta los carcajes (Quiver) y el segundo bloque resalta la
+; velocidad de movimiento O el daño plano añadido a ataques (Fire/Cold/Lightning/Physical:
+; la última letra antes de " Damage" es e, d, g o l).
+[preset Velocidad o daño plano a ataques (GuyThatDies)]
+regex="!(uiv)" "mov|[egdl] da.* to a"
+nivel=1-100
+nota=Sin carcajes: "Movement Speed" O "Adds # to # Physical/Fire/Cold/Lightning Damage to Attacks" (guantes, anillos, botas)
+
 ; ------------------------------------------------------------ resistencias
 [preset Cualquier resistencia]
 regex="resi"

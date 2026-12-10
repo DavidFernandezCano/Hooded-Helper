@@ -6,8 +6,8 @@
 ; La versión de aquí es la del programa (.exe); la de los consejos va aparte en data/version.txt (actualizador).
 ;@Ahk2Exe-SetName Hooded Helper
 ;@Ahk2Exe-SetProductName Hooded Helper
-;@Ahk2Exe-SetDescription Hooded Helper - consejero de leveling para Path of Exile 2
-;@Ahk2Exe-SetVersion 1.0.0
+;@Ahk2Exe-SetDescription Hooded Helper - ayudante de build para Path of Exile 2
+;@Ahk2Exe-SetVersion 1.1.0
 ;@Ahk2Exe-SetCompanyName Hooded Helper
 ;@Ahk2Exe-SetCopyright Uso personal. No afiliado a Grinding Gear Games.
 ;@Ahk2Exe-SetOrigFilename HoodedHelper.exe
@@ -18,9 +18,12 @@ Persistent
 ; Hooded Helper — overlay de leveling para Path of Exile 2
 ;
 ; Lee Client.txt (SOLO lectura) y muestra:
-;   - checklist de recompensas permanentes del acto (se marca sola)
-;   - avisos emergentes al entrar en zona, subir de nivel, morir o conseguir algo
-;   - consejos de qué hacer / comprar / vigilar (consejos\*.txt + mis_notas.txt)
+;   - la BUILD que importes (builds\*.json): gemas y soportes del tramo, siguiente base
+;     de objeto a buscar (comercio Instant Buyout) y pasivas clave
+;   - avisos al subir de nivel, morir y volver a la ciudad, y tus notas (mis_notas.txt)
+;   - la recompensa garantizada de la mecánica de liga de la zona (data\mecanica_liga.txt)
+; La guía de actos se sigue con Exile-UI: aquí no hay consejos por zona (solo tus [evento zona]).
+; Al abrir la tienda (M, configurable) el overlay se oculta: solo se escucha la tecla, no se envía nada.
 ; Nunca envía teclas, clics ni comandos al juego, no lee memoria ni pantalla.
 ; Los atajos solo controlan las ventanas de este programa.
 ; =============================================================================
@@ -32,8 +35,10 @@ Persistent
 #Include lib\LogParser.ahk
 #Include lib\GameState.ahk
 #Include lib\Tips.ahk
-#Include lib\Rewards.ahk
-#Include lib\ChecklistPanel.ahk
+#Include lib\Json.ahk
+#Include lib\BuildData.ahk
+#Include lib\BuildPanel.ahk
+#Include lib\LeagueRewards.ahk
 #Include lib\Toasts.ahk
 #Include lib\SettingsWindow.ahk
 #Include lib\Diagnostico.ahk
@@ -41,6 +46,7 @@ Persistent
 #Include lib\TradeLinks.ahk
 #Include lib\Updater.ahk
 #Include lib\Wizard.ahk
+#Include lib\BuildPreview.ahk
 #Include lib\BuildImport.ahk
 #Include lib\GameWatch.ahk
 #Include lib\Autostart.ahk
@@ -56,7 +62,10 @@ class App {
     static parser := ""
     static gs := ""
     static tips := ""
-    static rw := ""
+    static bd := ""                 ; BuildData de la build activa ("" = ninguna)
+    static buildFile := ""
+    static buildMtime := ""
+    static buildAutoChosen := false
     static panel := ""
     static toasts := ""
     static mascot := ""
@@ -68,15 +77,18 @@ class App {
     static settings := ""
     static tail := ""
     static replaying := false
-    static actoVista := ""          ; "" = seguir el acto actual
     static interactive := false
     static userHidden := false
     static linesRead := 0
-    static lastAreaToast := ""
-    static zoneToasted := Map()
     static lastTownLevel := 0      ; nivel del personaje en la última visita a una ciudad
     static lastActivity := 0       ; A_TickCount del último evento relevante (para el atenuado)
     static dimmed := false
+    static lr := ""
+    static lastAreaToast := ""
+    static zoneToasted := Map()
+    static vista := ""
+    static gamePanelOpen := false   ; tienda (M) u otro panel del juego a pantalla completa abierto
+    static chatOpen := false        ; escribiendo en el chat (Intro): no interpretar teclas
     static boundHotkeys := []
 
     ; ------------------------------------------------------------------ arranque
@@ -91,7 +103,12 @@ class App {
 
         this.parser := LogParser()
         this.gs := GameState(this.dir)
-        this.tips := Tips(this.TipsDir(), this.dir "\mis_notas.txt")
+        this.tips := Tips(this.dir "\_sin_consejos", this.dir "\mis_notas.txt")   ; solo tus notas
+        try {
+            this.lr := LeagueRewards(this.dir)
+            this.lr.Load()
+        } catch as e
+            this.LogError("LeagueRewards", e)
         this.tips.Load()
         DirCreate(this.dir "\builds")
         this.ChooseBuild()
@@ -100,30 +117,30 @@ class App {
             this.trade.Load()
         } catch as e
             this.LogError("Comercio", e)
-        this.rw := Rewards(this.dir "\estado")
-        this.rw.Load(this.RewardsFile())
-        try this.rw.LoadZones(this.dir "\data\zonas.txt")
 
         pos := this.cfg["posicion"]
         f := this.ScaleFactor()
         alpha := Config.Alpha(this.cfg, "opacidadPanel")
         alphaAv := Config.Alpha(this.cfg, "opacidadAvisos")
-        this.panel := ChecklistPanel(Map(
+        this.panel := BuildPanel(Map(
             "x", pos["panelX"] != "" ? pos["panelX"] : 20,
             "y", pos["panelY"] != "" ? pos["panelY"] : 130,     ; deja sitio encima para la mascota
             "opacidad", alpha, "ancho", 280, "escala", f))
-        this.panel.OnItemToggle := (id, hecho) => this.OnItemToggle(id, hecho)
+        try this.panel.OnTradeClick := (i) => this.OpenTrade(i)
         this.panel.OnMoved := (x, y) => (this.SavePos("panelX", x, "panelY", y), this.PlaceMascot())
         this.panel.OnHideClick := () => this.ToggleOverlay()
 
+        av := this.AvCfg()
         this.toasts := Toasts(Map(
-            "x", pos["avisosX"] != "" ? pos["avisosX"] : A_ScreenWidth - 380,
-            "y", pos["avisosY"] != "" ? pos["avisosY"] : 120,
-            "ancho", 340, "opacidad", alphaAv, "maxVisibles", 3,
-            "duracionMs", 8000, "duracionImportanteMs", 15000, "escala", f))
+            "x", av["x"] != "" ? av["x"] : A_ScreenWidth - 380,
+            "y", av["y"] != "" ? av["y"] : 120,
+            "ancho", av["ancho"], "opacidad", alphaAv, "maxVisibles", av["maxVisibles"],
+            "duracionMs", av["duracion"] * 1000, "duracionImportanteMs", av["duracionImportante"] * 1000, "escala", f))
+        try this.toasts.SetDirection(av["direccion"])
+        try this.toasts.OnMoved := (x, y) => this.SaveToastPos(x, y)
         this.CreateRegexButton()
-        if (pos["avisosX"] = "")
-            try this.toasts.SetOrigin(A_ScreenWidth - this.toasts.AnchoPx() - 40, pos["avisosY"] != "" ? pos["avisosY"] : 120)
+        if (av["x"] = "")
+            try this.toasts.SetOrigin(A_ScreenWidth - this.toasts.AnchoPx() - 40, av["y"] != "" ? av["y"] : 120)
         this.CreateMascot()
 
         this.settings := SettingsWindow(Map(
@@ -145,6 +162,10 @@ class App {
         try this.settings.OnMascotPreview := (id) => this.MascotPreview(id)
         try this.settings.OnMascotSizePreview := (mostrar, alto) => this.MascotSizePreview(mostrar, alto)
         try this.settings.OnRegexChanged := () => (this.rb ? this.rb.Reload() : 0)
+        try this.settings.OnPlaceToasts := () => this.PlaceToasts()
+        try this.settings.OnPreviewBuild := (ruta) => this.PreviewBuild(ruta)
+        try this.settings.OnToastPreset := (n) => this.ToastPreset(n)
+        try this.settings.OnToastPreview := (c) => this.ApplyToastCfg(c)
         ; vigilar si PoE2 se abre o se cierra
         this.gw := GameWatch(2000)
         this.gw.OnStart := (exe) => this.OnGameStart(exe)
@@ -177,6 +198,7 @@ class App {
             wiz := Wizard(this.dir, this.cfg)
             wiz.OnTestToast := () => this.WizardTestToast(wiz)
             wiz.OnFinish := (c) => this.WizardDone(c)
+            try wiz.OnImport := () => this.ShowImport()
             wiz.Show()
             this.wizard := wiz
         } catch as e {
@@ -208,8 +230,12 @@ class App {
                 this.panel.x := p["panelX"], this.panel.y := p["panelY"]
                 this.panel.gui.Move(p["panelX"], p["panelY"])
             }
-            if (p["avisosX"] != "" && p["avisosY"] != "")
-                this.toasts.SetOrigin(p["avisosX"], p["avisosY"])
+        }
+        try c := Config.Normalize(c)      ; pasa posicion.avisosX/Y a [avisos] x/y
+        try {
+            av := c.Has("avisos") ? c["avisos"] : Map()
+            if (av.Has("x") && av["x"] != "" && av.Has("y") && av["y"] != "")
+                this.toasts.SetOrigin(av["x"], av["y"])
         }
         try this.settings.SetConfig(c)
         this.ApplyConfig(c)
@@ -267,50 +293,39 @@ class App {
             try this.gs.NoteUnmatched(this.parser.lastUnmatched)
             return
         }
-        prevAct := this.gs.act
         prevLevel := this.gs.level
         prevCls := this.gs.clsEn
         reason := this.gs.Apply(ev)
-        marked := []
-        try marked := this.rw.OnEvent(ev, this.gs)
         if (this.gs.clsEn != prevCls)
-            this.ChooseBuild()
+            this.ChooseBuild()          ; al ascender o cambiar de personaje (buildAuto)
         if (this.gs.level != prevLevel && this.rb)
-            try this.rb.SetLevel(this.gs.level)          ; al ascender o cambiar de personaje (buildAuto)
+            try this.rb.SetLevel(this.gs.level)
         if this.replaying
             return
         type := ev["type"]
-        if (type = "area" || type = "level" || type = "death" || type = "bonus" || type = "points" || reason != "" || marked.Length) {
+        if (type = "area" || type = "level" || type = "death") {
             this.Refresh()
-            if (type != "scene")
+            if (type != "area")
                 this.WakeUp()
         }
         if !this.cfg["general"]["avisos"]
             return
+        if (type = "area" && this.gamePanelOpen) {
+            this.gamePanelOpen := false, this.chatOpen := false
+            this.SyncVisibility(true)
+        }
         switch type {
             case "area":
-                if (this.gs.act != prevAct)
-                    this.actoVista := ""
                 if this.gs.isTown
                     this.ToastVendors()
                 else
                     this.ToastZone()
             case "level":
                 if (this.gs.level > prevLevel && this._IsOwn(ev))
-                    this.ToastLevel()
+                    this.ToastLevel(prevLevel)
             case "death":
                 if this._IsOwn(ev)
                     this.ToastEvent("muerte", I18n.T("main.muerte.titulo"), I18n.T("main.muerte.cab", this.gs.deaths))
-        }
-        for id in marked {
-            it := ""
-            for x in this.rw.Items(this.rw.ActOf(id), this.gs.areaId)
-                if (x["id"] = id)
-                    it := x
-            if (it is Map)
-                this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.conseguido", it["nombre"]),
-                    "cabecera", I18n.T("main.recompensa.cab"),
-                    "lineas", [Map("tipo", "INFO", "texto", it["premio"])]))
         }
     }
 
@@ -323,48 +338,17 @@ class App {
         return Map("nivel", this.gs.level, "clase", this.gs.clsEn != "" ? this.gs.clsEn : this.gs.cls,
             "claseBase", this.gs.clsBase, "areaId", this.gs.areaId, "acto", this.gs.act)
     }
-
-    static ToastZone() {
-        id := this.gs.areaId
-        if (id = "" || id = this.lastAreaToast)
-            return
-        this.lastAreaToast := id
-        ; no repetir el aviso al volver a una zona en la que ya avisamos hace poco
-        if this.zoneToasted.Has(id) && (A_TickCount - this.zoneToasted[id] < 15 * 60 * 1000)
-            return
-        this.zoneToasted[id] := A_TickCount
-        ev := this.tips.Events("zona", this.TipState())
+    static ToastLevel(prevLevel) {
         lines := []
-        done := this.DoneKeys()
-        for c in ev
-            if (lines.Length < 2 && !this.IsDoneTip(c["texto"], done))
-                lines.Push(Map("tipo", c["tipo"], "texto", TradeLinks.Strip(c["texto"])))
-        ; recompensas pendientes de esta zona
-        for it in this.rw.Items(this.gs.act, id)
-            if (it["aqui"] && !it["hecho"] && lines.Length < 3)
-                lines.Push(Map("tipo", "VIGILA", "texto", I18n.T("main.zona.aqui", it["nombre"], it["premio"])))
-        if !lines.Length
-            return
-        imp := false
-        for c in ev
-            if c["importante"]
-                imp := true
-        cab := I18n.T("main.zona.cab", this.gs.act) (this.gs.areaLevel ? I18n.T("main.zona.cabNivel", this.gs.areaLevel) : "")
-        if (this.gs.inXpBand = false && this.gs.level)
-            cab .= " · " I18n.T(this.gs.levelDiff > 0 ? "main.zona.alto" : "main.zona.bajo")
-        if imp
-            this.MascotState("aviso", 15000)
-        this.toasts.Push(Map("tipo", imp ? "importante" : "zona", "titulo", I18n.T("main.zona.titulo", this.gs.zoneName),
-            "cabecera", cab, "lineas", lines))
-    }
-
-    static ToastLevel() {
-        lines := []
+        if this.bd {
+            for e in this.bd.EventosSubida(prevLevel, this.gs.level)
+                if (lines.Length < 3)
+                    lines.Push(Map("tipo", e["tipo"] = "base" ? "COMPRA" : e["tipo"] = "tramo" ? "VIGILA" : "HAZ",
+                        "texto", e["titulo"] (e["texto"] != "" ? ": " e["texto"] : "")))
+        }
         for c in this.tips.Events("subida", this.TipState())
             if (lines.Length < 3)
                 lines.Push(Map("tipo", c["tipo"], "texto", TradeLinks.Strip(c["texto"])))
-        if (this.gs.nextGemLevel && lines.Length < 3)
-            lines.Push(Map("tipo", "INFO", "texto", I18n.T("main.nivel.gema", this.gs.nextGemLevel, this.gs.nextGemAt)))
         this.MascotState("nivel")
         this.toasts.Push(Map("tipo", "nivel", "titulo", I18n.T("main.nivel.titulo", this.gs.level),
             "cabecera", I18n.T("main.nivel.cab"), "lineas", lines))
@@ -379,31 +363,33 @@ class App {
             this.toasts.Push(Map("tipo", tipo, "titulo", titulo, "cabecera", cab, "lineas", lines))
     }
 
-    ; Nombres clave de las recompensas ya conseguidas del acto actual ("Sisters of Garukhan", "Final Letter"...)
-    static DoneKeys() {
-        keys := []
+    ; Al volver a la ciudad tras subir de nivel: recordar mirar vendedores (armas, botas, resistencias)
+    ; [evento zona ...] de mis_notas.txt al entrar en una zona (no repite la misma zona en 15 min)
+    static ToastZone() {
+        id := this.gs.areaId
+        if (id = "" || id = this.lastAreaToast)
+            return
+        this.lastAreaToast := id
+        if this.zoneToasted.Has(id) && (A_TickCount - this.zoneToasted[id] < 15 * 60 * 1000)
+            return
+        lines := [], imp := false
         try {
-            for it in this.rw.Items(this.gs.act, this.gs.areaId) {
-                if !it["hecho"]
-                    continue
-                k := RegExReplace(it["nombre"], "^[!\s]+|\s*[\(\[].*$", "")
-                k := Trim(RegExReplace(k, "i)^(the|el|la)\s+", ""))
-                if (StrLen(k) >= 5)
-                    keys.Push(k)
+            for c in this.tips.Events("zona", this.TipState()) {
+                if (lines.Length < 3)
+                    lines.Push(Map("tipo", c["tipo"], "texto", TradeLinks.Strip(c["texto"])))
+                if c["importante"]
+                    imp := true
             }
         }
-        return keys
+        if !lines.Length
+            return
+        this.zoneToasted[id] := A_TickCount
+        if imp
+            this.MascotState("aviso", 15000)
+        this.toasts.Push(Map("tipo", imp ? "importante" : "zona", "titulo", I18n.T("main.zona.titulo", this.gs.zoneName),
+            "cabecera", I18n.T("main.zona.cabNotas"), "lineas", lines))
     }
 
-    ; ¿El consejo habla de una recompensa que ya está hecha? (para no pedir lo ya conseguido)
-    static IsDoneTip(texto, keys) {
-        for k in keys
-            if InStr(texto, k)
-                return true
-        return false
-    }
-
-    ; Al volver a la ciudad tras subir de nivel: recordar mirar vendedores (armas, botas, resistencias)
     static ToastVendors() {
         lv := this.gs.level
         if (lv <= 0)
@@ -417,16 +403,92 @@ class App {
             return
         this.lastTownLevel := lv
         lines := [Map("tipo", "COMPRA", "texto", I18n.T(subidos = 1 ? "main.ciudad.subido1" : "main.ciudad.subidoN", subidos))]
-        try {
-            for c in this.tips.Get(this.TipState())["compra"]
-                if (lines.Length < 3)
-                    lines.Push(Map("tipo", "COMPRA", "texto", TradeLinks.Strip(c["texto"])))
+        if this.bd {
+            try {
+                for b in this.bd.SiguientesBases(lv, 2)
+                    if (lines.Length < 3)
+                        lines.Push(Map("tipo", "COMPRA", "texto", I18n.T("main.ciudad.base", b["base"], this.HuecoTxt(b["hueco"]), b["nivel_objeto"])))
+            }
         }
         a := this.cfg["atajos"]
         hk := a.Has("comercio") && a["comercio"] != "" ? a["comercio"] : "^F5"
         this.toasts.Push(Map("tipo", "zona", "titulo", I18n.T("main.ciudad.titulo"), "cabecera",
-            I18n.T("main.ciudad.cab", lv, StrUpper(StrReplace(StrReplace(hk, "^", "Ctrl+"), "!", "Alt+"))),
+            I18n.T("main.ciudad.cab", lv, this.HotkeyText(hk)),
             "lineas", lines))
+    }
+
+    ; ------------------------------------------------------------------ avisos: posición y formato
+    static AvCfg() {
+        d := Map("x", "", "y", "", "ancho", 340, "maxVisibles", 3, "direccion", "abajo", "duracion", 8, "duracionImportante", 15)
+        av := this.cfg.Has("avisos") ? this.cfg["avisos"] : Map()
+        for k, v in d
+            if av.Has(k) && av[k] != ""
+                d[k] := av[k]
+        if (d["x"] = "" && this.cfg.Has("posicion")) {          ; configuración antigua
+            p := this.cfg["posicion"]
+            if p.Has("avisosX") && p["avisosX"] != ""
+                d["x"] := p["avisosX"], d["y"] := p["avisosY"]
+        }
+        return d
+    }
+
+    static SaveToastPos(x, y) {
+        if !this.cfg.Has("avisos")
+            this.cfg["avisos"] := Map()
+        this.cfg["avisos"]["x"] := x, this.cfg["avisos"]["y"] := y
+        try Config.Save(this.cfgPath, this.cfg)
+        if this.settings.HasMethod("SetToastPos") {
+            try this.settings.SetToastPos(x, y)       ; sin perder cambios sin guardar en Ajustes
+        } else {
+            try this.settings.SetConfig(this.cfg)
+        }
+    }
+
+    ; Muestra un aviso fantasma para arrastrarlo donde quieras (Intro / clic derecho para terminar)
+    static PlaceToasts() {
+        if this.userHidden {
+            this.userHidden := false
+            this.SyncVisibility(true)
+        }
+        try this.toasts.BeginPlace()
+        catch as e
+            this.LogError("Colocar avisos", e)
+    }
+
+    static ToastPreset(nombre) {
+        av := this.AvCfg()
+        w := 340
+        try w := this.toasts.AnchoPx()
+        MonitorGetWorkArea(MonitorGetPrimary(), &l, &t, &r, &b)
+        switch nombre {
+            case "arriba-centro":  x := l + (r - l - w) // 2, y := t + 60
+            case "derecha-centro": x := r - w - 40, y := t + (b - t) // 2 - 160
+            case "abajo-derecha":  x := r - w - 40, y := b - 120
+            case "izquierda":      x := l + 40, y := t + (b - t) // 2 - 160
+            default:               x := r - w - 40, y := t + 120          ; arriba-derecha
+        }
+        if (nombre = "abajo-derecha")
+            try this.toasts.SetDirection("arriba")
+        try this.toasts.SetOrigin(x, y)
+        this.SaveToastPos(x, y)
+        this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.avisos.aqui"), "cabecera", I18n.T("main.avisos.cab"),
+            "lineas", [Map("tipo", "INFO", "texto", I18n.T("main.avisos.texto"))]))
+    }
+
+    ; Aplica ancho / máximo / dirección / duración (vista previa desde Ajustes o al guardar)
+    static ApplyToastCfg(c) {
+        try {
+            if c.Has("ancho") && c["ancho"] != ""
+                this.toasts.SetWidth(c["ancho"])
+            if c.Has("maxVisibles") && c["maxVisibles"] != ""
+                this.toasts.SetMaxVisibles(c["maxVisibles"])
+            if c.Has("direccion") && c["direccion"] != ""
+                this.toasts.SetDirection(c["direccion"])
+            if c.Has("duracion") && c["duracion"] != ""
+                this.toasts.SetDuration(c["duracion"] * 1000, (c.Has("duracionImportante") && c["duracionImportante"] != "" ? c["duracionImportante"] : 15) * 1000)
+            if c.Has("x") && c["x"] != "" && c.Has("y") && c["y"] != ""
+                this.toasts.SetOrigin(c["x"], c["y"])
+        }
     }
 
     ; ------------------------------------------------------------------ botón de regex
@@ -542,6 +604,19 @@ class App {
             this.LogError("Importar build", e)
     }
 
+    ; Vista previa (solo ver) de una build de la carpeta builds\ (Ajustes → Build → Vista previa)
+    static PreviewBuild(ruta) {
+        try {
+            if !InStr(ruta, "\")
+                ruta := this.dir "\builds\" ruta
+            owner := 0
+            try owner := this.settings.g.Hwnd
+            this.vista := BuildPreview()
+            this.vista.Show(ruta, Map("soloVer", true, "owner", owner))
+        } catch as e
+            this.LogError("Vista previa", e)
+    }
+
     static BuildImported(ruta, meta) {
         nombre := ""
         try nombre := meta["archivo"]
@@ -552,6 +627,8 @@ class App {
         try this.settings.SetConfig(this.cfg)
         try this.settings.RefreshBuilds()
         try this.settings.SelectBuild(nombre)
+        if this.wizard
+            try this.wizard.RefreshBuilds(nombre)
         this.ChooseBuild()
         this.Refresh()
         bn := nombre
@@ -560,61 +637,69 @@ class App {
             "lineas", [Map("tipo", "INFO", "texto", I18n.T("main.build.texto"))]))
     }
 
-    ; ------------------------------------------------------------------ vista
-    ; Acto que enseña la checklist: el actual si es de campaña; en hideout/mapas, el primero con
-    ; recompensas pendientes (o el último si está todo hecho)
-    static CampaignAct() {
-        acts := this.rw.Acts()
-        for a in acts
-            if (a = this.gs.act)
-                return a
-        if !acts.Length
-            return this.gs.act != "" ? this.gs.act : "1"
-        for a in acts
-            for it in this.rw.Items(a, "")
-                if (!it["hecho"] && it["auto"])     ; las manuales no cuentan como pendientes aquí
-                    return a
-        return acts[acts.Length]
+    static BuildVM() {
+        st := this.gs.ToMap()
+        lv := this.gs.level
+        a := this.cfg["atajos"]
+        hk := a.Has("comercio") && a["comercio"] != "" ? a["comercio"] : "^F5"
+        vm := Map("personaje", st["personaje"] != "" ? st["personaje"] : "—", "clase", st["clase"], "nivel", lv,
+            "zona", st["zona"], "enCiudad", this.gs.isTown, "muertes", st["muertes"], "enBanda", st["enBanda"],
+            "difNivel", st["difNivel"], "atajoComercio", this.HotkeyText(hk),
+            "build", "", "gemas", [], "bases", [], "pasivas", [], "notas", [],
+            "sinBuild", I18n.T("main.panel.sinBuild"))
+        notas := []
+        try {
+            r := this.tips.Get(this.TipState())          ; mis_notas.txt
+            for tipo in ["haz", "vigila", "compra", "info"]
+                for c in r[tipo]
+                    notas.Push(Map("tipo", StrUpper(tipo), "texto", TradeLinks.Strip(c["texto"]), "importante", c["importante"], "usuario", true))
+        }
+        if this.bd {
+            try {
+                n := lv > 0 ? lv : 1
+                t := this.bd.Tramo(n)
+                info := this.bd.info
+                vm["build"] := Map("nombre", info["nombre"], "tramo", IsObject(t) ? t["titulo"] : "",
+                    "desde", IsObject(t) ? t["desde"] : "", "hasta", IsObject(t) ? t["hasta"] : "")
+                vm["gemas"] := this.bd.Gemas(n)
+                vm["bases"] := this.bd.SiguientesBases(n, 2)
+                vm["pasivas"] := this.bd.Pasivas(n)
+                for c in this.bd.Consejos(n)
+                    notas.Push(Map("tipo", c["tipo"], "texto", c["texto"], "importante", c["importante"], "usuario", false))
+            } catch as e
+                this.LogError("BuildVM", e)
+        }
+        ; tus notas primero, luego los importantes de la build, luego el resto (máx. 3)
+        out := []
+        for pass in [1, 2, 3]
+            for c in notas {
+                ok := pass = 1 ? c["usuario"] : pass = 2 ? (!c["usuario"] && c["importante"]) : (!c["usuario"] && !c["importante"])
+                if (ok && out.Length < 3)
+                    out.Push(c)
+            }
+        vm["notas"] := out
+        ; mecánica de liga de la zona actual (recompensa garantizada), fija en el panel
+        vm["mecanica"] := ""
+        if (this.lr && !this.gs.isTown && this.gs.areaId != "") {
+            try {
+                m := this.lr.For(this.gs.areaId, this.Lang())
+                if IsObject(m)
+                    vm["mecanica"] := Map("texto", m["texto"], "icono", m["icono"], "valor", m["valor"],
+                        "etiqueta", I18n.T("main.mecanica"))
+            }
+        }
+        return vm
     }
 
-    static BuildVM() {
-        vm := this.gs.ToMap()
-        acto := this.actoVista != "" ? this.actoVista : this.CampaignAct()
-        vm["actoVista"] := acto
-        if (I18n.Lang = "en") {      ; el texto de resistencias de GameState viene en español
-            r := vm["resist"]
-            for pair in [["frío", "cold"], ["fuego", "fire"], ["rayo", "lightning"], ["caos", "chaos"]]
-                r := StrReplace(r, pair[1], pair[2])
-            vm["resist"] := r
-        }
-        vm["items"] := this.rw.Items(acto, this.gs.areaId)
-        t := this.rw.Totales(this.gs.act != "" ? this.gs.act : acto)
-        vm["pasivas"] := t["pasivas"]
-        vm["pasivasMax"] := t["pasivasMax"]
-        if (vm["personaje"] = "")
-            vm["personaje"] := "—"
-        ; consejos "ahora": usuario e importantes primero, máximo 4 mezclando tipos
-        r := this.tips.Get(this.TipState())
-        ahora := []
-        pool := []
-        done := this.DoneKeys()
-        for tipo in ["haz", "vigila", "compra", "info"]
-            for c in r[tipo]
-                if (c["fuente"] = "usuario" || !this.IsDoneTip(c["texto"], done))
-                    pool.Push(Map("tipo", StrUpper(tipo), "texto", TradeLinks.Strip(c["texto"]), "raw", c["texto"], "importante", c["importante"],
-                    "usuario", c["fuente"] = "usuario", "build", c["fuente"] = "build"))
-        ; prioridad: tus notas > tu build > importantes > resto
-        for pass in [1, 2, 3, 4]
-            for c in pool {
-                if (ahora.Length >= 4)
-                    break
-                plain := !c["usuario"] && !c["build"]
-                ok := pass = 1 ? c["usuario"] : pass = 2 ? c["build"] : pass = 3 ? (c["importante"] && plain) : (!c["importante"] && plain)
-                if ok
-                    ahora.Push(c)
-            }
-        vm["ahora"] := ahora
-        return vm
+    static HotkeyText(hk) {
+        t := StrReplace(hk, "+", "Shift+")
+        t := StrReplace(StrReplace(StrReplace(t, "^", "Ctrl+"), "!", "Alt+"), "#", "Win+")
+        return StrUpper(SubStr(t, 1, 1)) SubStr(t, 2)
+    }
+
+    static HuecoTxt(h) {
+        k := "main.hueco." h
+        return I18n.Has(k) ? I18n.T(k) : h
     }
 
     static Refresh() {
@@ -635,9 +720,7 @@ class App {
         s .= I18n.T("main.estado.lineas", this.linesRead) "`n"
         s .= I18n.T("main.estado.personaje", this.gs.character != "" ? I18n.T("main.estado.pj", this.gs.character, this.gs.cls, this.gs.level) : I18n.T("main.estado.sinPj")) "`n"
         s .= I18n.T("main.estado.zona", this.gs.zoneName, this.gs.areaId, this.gs.act, this.gs.areaLevel) "`n"
-        st := this.tips.Stats()
-        try s .= I18n.T("main.estado.consejos", st["bloques"], st["consejos"], st["ignoradas"]) "`n"
-        try s .= I18n.T("main.estado.build", this.tips.BuildPath() != "" ? this.tips.BuildInfo()["nombre"] : I18n.T("main.estado.ninguna")) "`n"
+        try s .= I18n.T("main.estado.build", this.bd ? this.bd.info["nombre"] " (" this.buildFile ")" : I18n.T("main.estado.ninguna")) "`n"
         s .= I18n.T("main.estado.desconocidas")
         return s
     }
@@ -646,27 +729,54 @@ class App {
     static ChooseBuild() {
         g := this.cfg["general"]
         try {
-            f := this.tips.ChooseBuild(this.dir "\builds", g.Has("build") ? g["build"] : "",
-                g.Has("buildAuto") ? g["buildAuto"] : 1, this.gs ? this.gs.clsEn : "", this.gs ? this.gs.clsBase : "")
+            lista := BuildData.ListBuilds(this.dir "\builds")
+            want := g.Has("build") ? g["build"] : ""
+            sel := ""
+            if (want != "")
+                for b in lista
+                    if (b["archivo"] = want)
+                        sel := b
+            auto := false
+            if !IsObject(sel) && (g.Has("buildAuto") ? g["buildAuto"] : 1) && this.gs && this.gs.clsEn != "" {
+                sel := BuildData.FindBuildFor(lista, this.gs.clsEn, this.gs.clsBase)
+                auto := IsObject(sel)
+            }
+            this.LoadBuild(IsObject(sel) ? sel["ruta"] : "")
+            this.buildAutoChosen := auto
             if this.settings
-                try this.settings.SetActiveBuild(f, this.tips.buildAuto)
-            return f
+                try this.settings.SetActiveBuild(IsObject(sel) ? sel["archivo"] : "", auto)
+            return this.buildFile
         } catch as e
             this.LogError("ChooseBuild", e)
         return ""
     }
 
+    static LoadBuild(ruta, force := false) {
+        if (!force && ruta = this.buildFile)
+            return
+        this.buildFile := ruta
+        this.bd := ""
+        this.buildMtime := ""
+        if (ruta = "")
+            return
+        b := BuildData()
+        if b.Load(ruta) {
+            this.bd := b
+            try this.buildMtime := FileGetTime(ruta, "M")
+        } else
+            this.LogError("Build", Error(b.error))
+    }
+
     ; Abre en el navegador la búsqueda de comercio (siempre Instant Buyout) del consejo de COMPRA actual
-    static OpenTrade() {
+    static OpenTrade(idx := 1) {
         if !this.trade
             return
         url := ""
         try {
-            r := this.tips.Get(this.TipState())
-            for c in r["compra"] {
-                url := this.trade.UrlFor(c["texto"], this.gs)
-                if (url != "")
-                    break
+            if this.bd {
+                bs := this.bd.SiguientesBases(this.gs.level > 0 ? this.gs.level : 1, 2)
+                if (bs.Length >= idx)
+                    url := this.trade.UrlForBase(bs[idx], this.gs.level > 0 ? this.gs.level : 1)
             }
             if (url = "")
                 url := this.trade.Generic(this.gs)
@@ -705,32 +815,12 @@ class App {
     static ToggleInteractive() {
         this.interactive := !this.interactive
         this.panel.SetInteractive(this.interactive)
+        try this.toasts.SetInteractive(this.interactive)
         this.WakeUp()
         if this.interactive && this.userHidden {
             this.userHidden := false
             this.SyncVisibility(true)
         }
-    }
-
-    static CycleAct() {
-        acts := this.rw.Acts()
-        if !acts.Length
-            return
-        cur := this.actoVista != "" ? this.actoVista : this.CampaignAct()
-        idx := 0
-        for i, a in acts
-            if (a = cur)
-                idx := i
-        this.actoVista := acts[Mod(idx, acts.Length) + 1]
-        if (this.actoVista = this.CampaignAct())
-            this.actoVista := ""
-        this.Refresh()
-    }
-
-    static OnItemToggle(id, hecho) {
-        this.rw.Set(id, hecho, "manual")
-        try this.rw.Save()
-        this.Refresh()
     }
 
     static SavePos(kx, x, ky, y) {
@@ -750,6 +840,14 @@ class App {
     static CheckTipsReload() {
         if this.tips.NeedsReload()
             this.ReloadTips()
+        if (this.buildFile != "") {
+            m := ""
+            try m := FileGetTime(this.buildFile, "M")
+            if (m != this.buildMtime) {
+                this.LoadBuild(this.buildFile, true)
+                this.Refresh()
+            }
+        }
     }
 
     static ApplyConfig(c) {
@@ -772,11 +870,7 @@ class App {
         this.ApplyScale(this.ScaleFactor())
         this.CreateMascot()
         this.CreateRegexButton()
-        if (this.tips.carpeta != this.TipsDir()) {
-            this.tips.carpeta := this.TipsDir()
-            this.tips.Load()
-            try this.rw.Load(this.RewardsFile())
-        }
+        this.ApplyToastCfg(this.AvCfg())
         try this.trade := TradeLinks(this.dir, c), this.trade.Load()
         this.lastActivity := A_TickCount
         this.ChooseBuild()
@@ -790,7 +884,7 @@ class App {
         static shown := -1
         g := this.cfg["general"]
         soloJuego := g.Has("soloConJuego") ? g["soloConJuego"] : 1
-        want := !this.userHidden && (!soloJuego || this.GameActive() || this.OwnActive() || this.interactive)
+        want := !this.userHidden && !this.gamePanelOpen && (!soloJuego || this.GameActive() || this.OwnActive() || this.interactive)
         if (!force && want = shown)
             return
         shown := want
@@ -844,8 +938,7 @@ class App {
                   [a["ajustes"], (*) => App.settings.Show("Mis notas")],
                   [a.Has("masOpaco") ? a["masOpaco"] : "^!PgUp", (*) => App.StepOpacity(+5)],
                   [a.Has("menosOpaco") ? a["menosOpaco"] : "^!PgDn", (*) => App.StepOpacity(-5)],
-                  [a.Has("comercio") && a["comercio"] != "" ? a["comercio"] : "^F5", (*) => App.OpenTrade()],
-                  ["^F3", (*) => App.CycleAct()]]
+                  [a.Has("comercio") && a["comercio"] != "" ? a["comercio"] : "^F5", (*) => App.OpenTrade()]]
         for p in pairs {
             if (p[1] = "")
                 continue
@@ -855,7 +948,49 @@ class App {
             } catch as e
                 this.LogError("Atajo " p[1], e)
         }
+        ; Teclas del juego que abren paneles a pantalla completa (tienda M...): se escuchan sin
+        ; bloquearlas (~) y solo con PoE2 delante; el juego las recibe igual. No se envía nada al juego.
+        HotIf(this.hotIfGameFn)
+        ocultar := a.Has("ocultarCon") ? a["ocultarCon"] : "M"      ; vacío = no ocultar
+        for k in StrSplit(ocultar, ",", " `t") {
+            if (k = "")
+                continue
+            try {
+                Hotkey("~" k, (*) => App.GamePanelKey(), "On")
+                this.boundHotkeys.Push("~" k)
+            } catch as e
+                this.LogError("Atajo ~" k, e)
+        }
+        for k, fn in Map("~Enter", (*) => App.ChatKey(), "~NumpadEnter", (*) => App.ChatKey(), "~Esc", (*) => App.EscKey()) {
+            try {
+                Hotkey(k, fn, "On")
+                this.boundHotkeys.Push(k)
+            }
+        }
         HotIf()
+    }
+
+    static hotIfGameFn := (*) => App.GameActive()
+
+    static GamePanelKey() {
+        if this.chatOpen
+            return
+        this.gamePanelOpen := !this.gamePanelOpen
+        if this.gamePanelOpen
+            try this.toasts.ClearAll()
+        this.SyncVisibility(true)
+    }
+
+    static ChatKey() {
+        this.chatOpen := !this.chatOpen
+    }
+
+    static EscKey() {
+        this.chatOpen := false
+        if this.gamePanelOpen {
+            this.gamePanelOpen := false
+            this.SyncVisibility(true)
+        }
     }
 
     static BuildTray() {
@@ -863,7 +998,7 @@ class App {
         m.Delete()
         m.Add(I18n.T("main.menu.mostrar"), (*) => App.ToggleOverlay())
         m.Add(I18n.T("main.menu.mover"), (*) => App.ToggleInteractive())
-        m.Add(I18n.T("main.menu.acto"), (*) => App.CycleAct())
+        m.Add(I18n.T("main.menu.colocarAvisos"), (*) => App.PlaceToasts())
         m.Add(I18n.T("main.menu.avisos"), (*) => App.toasts.ReShowLast(3))
         m.Add(I18n.T("main.menu.comercio"), (*) => App.OpenTrade())
         m.Add()
@@ -915,8 +1050,8 @@ class App {
             return this.LogError("Actualizar", Error(msg))
         }
         this.tips.Load()
-        try this.rw.Load(this.RewardsFile())
         try this.gs.LoadZones()
+        this.LoadBuild(this.buildFile, true)
         try this.trade.Load()
         this.Refresh()
         txt := I18n.T("main.upd.resumen", a["version"], a["actualizados"].Length) (r["notas"] != "" ? " · " r["notas"] : "")
@@ -933,15 +1068,6 @@ class App {
         if (l = "auto" || l = "")
             l := SubStr(A_Language, -2) = "0A" ? "es" : "en"
         return l = "en" ? "en" : "es"
-    }
-
-    static TipsDir() {
-        return (this.Lang() = "en" && DirExist(this.dir "\consejos_en")) ? this.dir "\consejos_en" : this.dir "\consejos"
-    }
-
-    static RewardsFile() {
-        f := this.dir "\data\recompensas_en.txt"
-        return (this.Lang() = "en" && FileExist(f)) ? f : this.dir "\data\recompensas.txt"
     }
 
     ; ------------------------------------------------------------------ escala y mascota
@@ -1073,6 +1199,5 @@ class App {
         try this.mascot.Destroy()
         try this.rb.Destroy()
         try this.gs.Flush()
-        try this.rw.Save()
     }
 }

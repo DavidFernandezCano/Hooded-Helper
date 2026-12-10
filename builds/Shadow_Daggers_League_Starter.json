@@ -1,0 +1,943 @@
+{
+  "formato": "hooded-helper-build",
+  "version": 1,
+  "build": {
+    "nombre": "Shadow Daggers League Starter",
+    "clase": "Shadow",
+    "ascendencia": "",
+    "version_juego": "1.0",
+    "autor": "GuyThatDies (mobalytics.gg)",
+    "fuente": "https://mobalytics.gg/poe-2/builds/shadow-daggers-league-starter",
+    "idioma": "es",
+    "resumen": "Shadow con dos dagas: Viper Strike envenena, Ethereal Knives y Shroud de apoyo y trampa en el set 2."
+  },
+  "tramos": [
+    {
+      "desde": 1,
+      "hasta": 5,
+      "titulo": "Viper Strike + trampa en el set 2",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": "Tu ataque principal: envenena. Sube esta gema la primera"
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": "Sigilo y dash: entra en sigilo antes de cada pack"
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": "Daño de caos que salta a los cercanos al morir el objetivo"
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": "La da la trampa del set de armas 2: impala; para jefes"
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "cinturon",
+          "base": "Rawhide Belt",
+          "nivel_objeto": 1,
+          "nivel_personaje": 2,
+          "stats": [
+            "vida",
+            "res_elem"
+          ],
+          "nota": "La base de cinturón que pide la guía"
+        },
+        {
+          "hueco": "guantes",
+          "base": "Gauze Wraps",
+          "nivel_objeto": 1,
+          "nivel_personaje": 3,
+          "stats": [
+            "dano_fisico",
+            "vida"
+          ],
+          "nota": "Daño físico plano a ataques ante todo"
+        },
+        {
+          "hueco": "anillo",
+          "base": "Iron Ring",
+          "nivel_objeto": 1,
+          "nivel_personaje": 4,
+          "stats": [
+            "dano_fisico",
+            "vida"
+          ],
+          "nota": "Físico plano > elemental plano > res/vida"
+        },
+        {
+          "hueco": "botas",
+          "base": "Frayed Shoes",
+          "nivel_objeto": 5,
+          "nivel_personaje": 5,
+          "stats": [
+            "ms",
+            "vida"
+          ],
+          "nota": "Velocidad de movimiento > todo"
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "HAZ",
+          "texto": "Dos dagas desde el inicio: coge la 1ª sin equiparla y reaparece en el checkpoint para otra.",
+          "importante": true
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Guantes e Iron Ring con físico plano a ataques desde nv 3: a una mano casi doblan el daño.",
+          "importante": true
+        },
+        {
+          "tipo": "HAZ",
+          "texto": "Cambia de daga en cuanto caiga una base mejor: solo Transmutation y Augmentation.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Regex de tienda de la guía: \"!(uiv)\" \"dagger|mov|[egdl] da.* to a\"",
+          "importante": false
+        }
+      ]
+    },
+    {
+      "desde": 6,
+      "hasta": 9,
+      "titulo": "Dos dagas: Viper Strike y Ethereal Knives",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I"
+          ],
+          "nota": "Brutality I: +daño físico; en 1.0 no reduce el caos"
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 6,
+          "soportes": [],
+          "nota": "2ª en prioridad de mejora; impala a los enemigos"
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "arma",
+          "base": "Crone Knife",
+          "nivel_objeto": 6,
+          "nivel_personaje": 6,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "Busca dos: una para cada mano"
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "HAZ",
+          "texto": "Uncut gems: sube Viper Strike primero (cada nivel ≈ 15 % más daño) y luego Ethereal Knives.",
+          "importante": true
+        },
+        {
+          "tipo": "VIGILA",
+          "texto": "No vayas más de 3 niveles por debajo de la zona (4 desde nv 16): la XP se desploma.",
+          "importante": false
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Dagas: % daño físico o físico plano > elemental plano > +nivel a habilidades melee.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Guía teórica previa a la 1.0: revisa en mobalytics si el autor la ha actualizado.",
+          "importante": false
+        }
+      ]
+    },
+    {
+      "desde": 10,
+      "hasta": 15,
+      "titulo": "Primer espíritu: War Banner",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I"
+          ],
+          "nota": ""
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 6,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "War Banner",
+          "desde_nivel": 10,
+          "soportes": [],
+          "nota": "Reserva 30 de espíritu; con la Gloria llena, plántalo en jefes y packs grandes"
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "casco",
+          "base": "Face Mask",
+          "nivel_objeto": 10,
+          "nivel_personaje": 10,
+          "stats": [
+            "vida",
+            "res_elem"
+          ],
+          "nota": "Eva/ES por atributos; la guía solo pide vida y res"
+        },
+        {
+          "hueco": "pechera",
+          "base": "Waxed Jacket",
+          "nivel_objeto": 11,
+          "nivel_personaje": 11,
+          "stats": [
+            "vida",
+            "res_elem"
+          ],
+          "nota": "Vida y resistencias; cualquier defensa vale"
+        },
+        {
+          "hueco": "arma",
+          "base": "Simple Dagger",
+          "nivel_objeto": 12,
+          "nivel_personaje": 12,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "Cambia las dos dagas; luego elemental plano"
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "HAZ",
+          "texto": "30 de espíritu: mata al King in the Mists (Freythorn, ~nv 10) y activa War Banner.",
+          "importante": true
+        },
+        {
+          "tipo": "HAZ",
+          "texto": "Packs: Contagion, Shroud para entrar en sigilo y Viper Strike para envenenar [?]",
+          "importante": false
+        },
+        {
+          "tipo": "VIGILA",
+          "texto": "Viper Strike y Ethereal Knives piden Dex e Int; War Banner, algo de Fuerza [?]",
+          "importante": false
+        }
+      ]
+    },
+    {
+      "desde": 16,
+      "hasta": 21,
+      "titulo": "Craftea la daga y Deadly Poison",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I",
+            "Deadly Poison I"
+          ],
+          "nota": "Deadly Poison I: más veneno y menos golpe [?]"
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 6,
+          "soportes": [],
+          "nota": "Desde sigilo no lo rompe y deja empalamientos espectrales"
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "War Banner",
+          "desde_nivel": 10,
+          "soportes": [],
+          "nota": ""
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "arma",
+          "base": "Skinning Knife",
+          "nivel_objeto": 16,
+          "nivel_personaje": 16,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "Buena base para el crafteo de nv 16; 1,65 ataques/s"
+        },
+        {
+          "hueco": "botas",
+          "base": "Threaded Shoes",
+          "nivel_objeto": 16,
+          "nivel_personaje": 17,
+          "stats": [
+            "ms",
+            "res_elem",
+            "vida"
+          ],
+          "nota": ""
+        },
+        {
+          "hueco": "guantes",
+          "base": "Linen Wraps",
+          "nivel_objeto": 16,
+          "nivel_personaje": 19,
+          "stats": [
+            "dano_fisico",
+            "velocidad_ataque",
+            "vida"
+          ],
+          "nota": ""
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "HAZ",
+          "texto": "Daga: mejor base mágica > Regal > Exalted a prefijos > Artificer's > Storm Rune > calidad.",
+          "importante": true
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Si el Regal sale mal, guarda la moneda; o usa Essence of Abrasion en daga con % físico.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "Storm Rune: la runa que más daño da y su Shock hace que el enemigo reciba un 20 % más.",
+          "importante": false
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Guantes: físico plano > +nivel melee > elemental plano > vel. ataque > res/vida.",
+          "importante": false
+        }
+      ]
+    },
+    {
+      "desde": 22,
+      "hasta": 30,
+      "titulo": "1ª ascendencia y Engraved Knife",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I",
+            "Deadly Poison I"
+          ],
+          "nota": ""
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 6,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "War Banner",
+          "desde_nivel": 10,
+          "soportes": [],
+          "nota": ""
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "arma",
+          "base": "Engraved Knife",
+          "nivel_objeto": 27,
+          "nivel_personaje": 27,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "Físico > elemental plano > +nivel melee"
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "HAZ",
+          "texto": "1ª ascendencia: Balbala (acto 2) suelta Balbala's Barrier; supera el Trial of the Sekhemas.",
+          "importante": true
+        },
+        {
+          "tipo": "HAZ",
+          "texto": "Jefes: Shroud, Ethereal Knives desde el sigilo y remata con Viper Strike [?]",
+          "importante": true
+        },
+        {
+          "tipo": "INFO",
+          "texto": "La guía no fija ascendencia; Assassin (dagas, crítico, veneno) encaja con la build [?]",
+          "importante": false
+        },
+        {
+          "tipo": "VIGILA",
+          "texto": "Moon Dagger hace daño de frío, no físico: no rinde con Brutality I.",
+          "importante": false
+        }
+      ]
+    },
+    {
+      "desde": 31,
+      "hasta": 45,
+      "titulo": "3er soporte, 2ª ascendencia y amuleto",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I",
+            "Deadly Poison I"
+          ],
+          "nota": "3er soporte: la guía no lo fija [?]"
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 6,
+          "soportes": [],
+          "nota": "La guía no da soportes para ella [?]"
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "War Banner",
+          "desde_nivel": 10,
+          "soportes": [],
+          "nota": ""
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "arma",
+          "base": "Obsidian Dagger",
+          "nivel_objeto": 33,
+          "nivel_personaje": 33,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "Busca dos"
+        },
+        {
+          "hueco": "pechera",
+          "base": "Anchorite Garb",
+          "nivel_objeto": 33,
+          "nivel_personaje": 34,
+          "stats": [
+            "vida",
+            "res_elem"
+          ],
+          "nota": ""
+        },
+        {
+          "hueco": "botas",
+          "base": "Hunting Shoes",
+          "nivel_objeto": 33,
+          "nivel_personaje": 35,
+          "stats": [
+            "ms",
+            "res_elem",
+            "vida"
+          ],
+          "nota": ""
+        },
+        {
+          "hueco": "amuleto",
+          "base": "Stellar Amulet",
+          "nivel_objeto": 24,
+          "nivel_personaje": 38,
+          "stats": [
+            "nivel_melee",
+            "vida",
+            "res_elem"
+          ],
+          "nota": "+nivel melee o de trampas > vida > res"
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "HAZ",
+          "texto": "Lesser Jeweller's Orb en Viper Strike (3er soporte); hay uno fijo en Sandswept Marsh, acto 3.",
+          "importante": true
+        },
+        {
+          "tipo": "HAZ",
+          "texto": "2ª ascendencia: Xyclucian (acto 3) suelta Inscribed Ultimatum; úsalo en el Trial of Chaos.",
+          "importante": true
+        },
+        {
+          "tipo": "HAZ",
+          "texto": "Talla Despair (nv 31) para los jefes: baja su resistencia al caos y tu veneno es caos.",
+          "importante": false
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Amuleto: +nivel a melee o trampas (hasta +2 en campaña) antes que vida y resistencias.",
+          "importante": false
+        }
+      ]
+    },
+    {
+      "desde": 46,
+      "hasta": 65,
+      "titulo": "Kris Knife y Arcane Dirk",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I",
+            "Deadly Poison I"
+          ],
+          "nota": ""
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 6,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "War Banner",
+          "desde_nivel": 10,
+          "soportes": [],
+          "nota": ""
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "botas",
+          "base": "Steelpoint Shoes",
+          "nivel_objeto": 45,
+          "nivel_personaje": 46,
+          "stats": [
+            "ms",
+            "res_elem",
+            "vida"
+          ],
+          "nota": ""
+        },
+        {
+          "hueco": "arma",
+          "base": "Kris Knife",
+          "nivel_objeto": 49,
+          "nivel_personaje": 49,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "1,65 ataques por segundo"
+        },
+        {
+          "hueco": "guantes",
+          "base": "Cambric Wraps",
+          "nivel_objeto": 51,
+          "nivel_personaje": 52,
+          "stats": [
+            "dano_fisico",
+            "nivel_melee",
+            "velocidad_ataque",
+            "vida"
+          ],
+          "nota": ""
+        },
+        {
+          "hueco": "arma",
+          "base": "Arcane Dirk",
+          "nivel_objeto": 56,
+          "nivel_personaje": 56,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "Busca dos"
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "HAZ",
+          "texto": "Greater Jeweller's Orb en Viper Strike: 4º soporte, otro multiplicador de daño.",
+          "importante": true
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Anillos: físico plano a ataques > elemental plano > resistencias y vida.",
+          "importante": false
+        },
+        {
+          "tipo": "VIGILA",
+          "texto": "Botas: no cambies si pierdes velocidad de movimiento, aunque ganes vida o res.",
+          "importante": false
+        },
+        {
+          "tipo": "HAZ",
+          "texto": "Cambia la trampa del set 2 cuando caiga una de más nivel [?]",
+          "importante": false
+        }
+      ]
+    },
+    {
+      "desde": 66,
+      "hasta": 100,
+      "titulo": "Mapas: Cinquedea y +nivel melee",
+      "gemas": [
+        {
+          "habilidad": "Viper Strike",
+          "principal": true,
+          "desde_nivel": 1,
+          "soportes": [
+            "Brutality I",
+            "Deadly Poison I"
+          ],
+          "nota": "Soportes 3-5: la guía no los fija [?]"
+        },
+        {
+          "habilidad": "Ethereal Knives",
+          "desde_nivel": 6,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shroud",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Contagion",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "Shrapnel Trap",
+          "desde_nivel": 1,
+          "soportes": [],
+          "nota": ""
+        },
+        {
+          "habilidad": "War Banner",
+          "desde_nivel": 10,
+          "soportes": [],
+          "nota": ""
+        }
+      ],
+      "bases": [
+        {
+          "hueco": "arma",
+          "base": "Cinquedea",
+          "nivel_objeto": 65,
+          "nivel_personaje": 66,
+          "stats": [
+            "dano_fisico"
+          ],
+          "nota": "Mejor base de daga física; busca dos"
+        },
+        {
+          "hueco": "pechera",
+          "base": "Hawker's Jacket",
+          "nivel_objeto": 62,
+          "nivel_personaje": 66,
+          "stats": [
+            "vida",
+            "res_elem"
+          ],
+          "nota": ""
+        },
+        {
+          "hueco": "botas",
+          "base": "Bladed Shoes",
+          "nivel_objeto": 65,
+          "nivel_personaje": 67,
+          "stats": [
+            "ms",
+            "res_elem",
+            "vida"
+          ],
+          "nota": ""
+        },
+        {
+          "hueco": "casco",
+          "base": "Brigand Mask",
+          "nivel_objeto": 65,
+          "nivel_personaje": 68,
+          "stats": [
+            "vida",
+            "res_elem"
+          ],
+          "nota": ""
+        }
+      ],
+      "pasivas": [],
+      "consejos": [
+        {
+          "tipo": "COMPRA",
+          "texto": "Dagas de mapas: % físico + físico plano, elemental plano y +nivel a melee.",
+          "importante": false
+        },
+        {
+          "tipo": "COMPRA",
+          "texto": "Casco y pechera: vida y resistencias; cualquier tipo de defensa vale.",
+          "importante": false
+        },
+        {
+          "tipo": "INFO",
+          "texto": "La guía es de leveling: para mapas busca una guía de endgame de Shadow [?]",
+          "importante": false
+        }
+      ]
+    }
+  ],
+  "equipo_final": [
+    {
+      "hueco": "arma",
+      "base": "Cinquedea",
+      "nivel_objeto": 82,
+      "nivel_personaje": 65,
+      "stats": [
+        "dano_fisico",
+        "dano_elemental_ataques",
+        "nivel_melee"
+      ],
+      "nota": "Daga principal [?]"
+    },
+    {
+      "hueco": "arma2",
+      "base": "Cinquedea",
+      "nivel_objeto": 82,
+      "nivel_personaje": 65,
+      "stats": [
+        "dano_fisico",
+        "dano_elemental_ataques",
+        "nivel_melee"
+      ],
+      "nota": "Segunda daga (doble empuñadura) [?]"
+    },
+    {
+      "hueco": "casco",
+      "base": "Grinning Mask",
+      "nivel_objeto": 82,
+      "nivel_personaje": 80,
+      "stats": [
+        "vida",
+        "res_elem"
+      ],
+      "nota": ""
+    },
+    {
+      "hueco": "pechera",
+      "base": "Austere Garb",
+      "nivel_objeto": 82,
+      "nivel_personaje": 80,
+      "stats": [
+        "vida",
+        "res_elem"
+      ],
+      "nota": ""
+    },
+    {
+      "hueco": "guantes",
+      "base": "Secured Wraps",
+      "nivel_objeto": 82,
+      "nivel_personaje": 80,
+      "stats": [
+        "dano_fisico",
+        "nivel_melee",
+        "velocidad_ataque",
+        "vida"
+      ],
+      "nota": ""
+    },
+    {
+      "hueco": "botas",
+      "base": "Daggerfoot Shoes",
+      "nivel_objeto": 82,
+      "nivel_personaje": 80,
+      "stats": [
+        "ms",
+        "res_elem",
+        "vida"
+      ],
+      "nota": ""
+    },
+    {
+      "hueco": "amuleto",
+      "base": "Stellar Amulet",
+      "nivel_objeto": 75,
+      "nivel_personaje": 60,
+      "stats": [
+        "nivel_melee",
+        "vida",
+        "res_elem"
+      ],
+      "nota": ""
+    },
+    {
+      "hueco": "anillo",
+      "base": "Prismatic Ring",
+      "nivel_objeto": 75,
+      "nivel_personaje": 60,
+      "stats": [
+        "dano_fisico",
+        "res_elem",
+        "vida"
+      ],
+      "nota": "Base libre [?]"
+    },
+    {
+      "hueco": "anillo2",
+      "base": "Amethyst Ring",
+      "nivel_objeto": 75,
+      "nivel_personaje": 60,
+      "stats": [
+        "dano_fisico",
+        "res_caos",
+        "vida"
+      ],
+      "nota": "Base libre [?]"
+    },
+    {
+      "hueco": "cinturon",
+      "base": "Rawhide Belt",
+      "nivel_objeto": 75,
+      "nivel_personaje": 60,
+      "stats": [
+        "vida",
+        "res_elem"
+      ],
+      "nota": "La base que pide la guía"
+    }
+  ]
+}

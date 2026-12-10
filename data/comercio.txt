@@ -4,9 +4,24 @@
 #
 # Formato:
 #   # o ;  comentario
-#   [ajustes]          liga, hora de inicio de la liga y búsqueda genérica
+#   [ajustes]          liga, hora de inicio de la liga, búsqueda genérica y opciones de las bases
 #   [stats]            alias legible = ID de stat del trade (explicit.stat_..., pseudo....)
 #                      o  alias = filtro:<grupo>.<clave>  (type_filters, equipment_filters, req_filters)
+#                      o  alias = id1|id2  (al menos uno de los dos; grupo "count" del trade)
+#                      Variantes por hueco: alias@grupo = ...  (se usa la más concreta que exista)
+#                        grupos, de más a menos concreto: la categoría (weapon.staff, armour.chest...),
+#                        arma2m / arma1m (armas a dos / una mano), arma | defensa | joyeria, y el hueco
+#                        (arma, arma2, casco, pechera, guantes, botas, cinturon, amuleto, anillo, ...)
+#                        defensa = casco, pechera, guantes, botas, escudo, buckler y foco;
+#                        joyeria = amuleto, anillos, cinturón, carcaj, joyas, frascos y charms.
+#                        alias@grupo = -   -> ese alias no se usa en ese grupo
+#   [minimos]          alias[@grupo] = nivel:mínimo, nivel:mínimo...  mínimo del filtro según el nivel
+#                      del personaje (vale el último tramo cuyo nivel sea <= el del personaje; por debajo
+#                      del primero, sin mínimo). "-" = sin mínimo. Sin línea = sin mínimo.
+#                      Solo para las bases de la build (UrlForBase); los presets llevan sus números.
+#   [categorias]       categoría del trade = palabras del nombre de la base (palabra entera, en inglés)
+#                      Solo para armas, segunda mano y frascos (el resto de huecos tiene categoría fija).
+#                      Se miran antes que las del programa; vale la primera que case.
 #   [preset nombre]    una búsqueda; se usa desde los consejos con la etiqueta {trade:nombre}
 #     titulo=          texto para mostrar (opcional)
 #     categoria=       categoría del trade: armour.boots, accessory.ring, weapon.warstaff (quarterstaff)...
@@ -19,9 +34,10 @@
 #     clase X, Y=otro  usa el preset "otro" si la clase o ascendencia es X o Y (clase *=... para el resto)
 #   Filtros, separados por ";":  alias N  (mínimo N)  |  alias N-M  |  alias -M  (máximo M)
 #                                alias1|alias2|alias3 N  = al menos uno de ellos con N o más
-# Los valores de daño (pdps) son orientativos [?]: si una búsqueda sale vacía, bájalos aquí.
+# Los valores de daño (pdps) y los mínimos son orientativos [?]: si una búsqueda sale vacía, bájalos aquí.
 # IDs de stats sacados de los datos del trade de PoE2 (0.5). Si GGG los cambia en la 1.0, se
 # actualizan en este archivo sin tocar el programa.
+# La lista de alias para las builds está explicada en data/comercio_alias.md (mantenla al día).
 
 [ajustes]
 # Liga de la 1.0 (Conquerors of Wraeclast). Hasta liga_desde (hora UTC) se usa liga_antes.
@@ -32,49 +48,197 @@ liga_desde=2026-12-11 19:00
 liga_antes=Standard
 # Preset para el botón/atajo "buscar en el trade" cuando el consejo no trae etiqueta
 generico=botas
-# 1 = buscar solo objetos que el personaje pueda equipar (requisito de nivel <= su nivel)
+# 1 = buscar solo objetos que el personaje pueda equipar (presets: requisito <= nivel;
+#     bases de la build: requisito <= nivel + 2)
 nivel_requisito=1
+# Rareza en las búsquedas de bases de la build: nonunique (sin únicos), rare, magic, normal o any
+rareza_bases=nonunique
+# Categoría del trade para los charms (vacío = solo por el nombre de la base)
+categoria_charm=
 
 [stats]
-vel=explicit.stat_2250533757
+# ---- defensa
 vida=pseudo.pseudo_total_life
+es=explicit.stat_3489782002
+es@defensa=explicit.stat_4052037485|explicit.stat_4015621042
+escudo_energia=filtro:equipment_filters.es
+escudo_energia@defensa=explicit.stat_4052037485|explicit.stat_4015621042
+escudo_energia@joyeria=explicit.stat_3489782002
+armadura=explicit.stat_809229260
+armadura@defensa=explicit.stat_3484657501|explicit.stat_1062208444
+evasion=explicit.stat_2144192055
+evasion@defensa=explicit.stat_53045048|explicit.stat_124859000
 mana=explicit.stat_1050105434
-res_ele=pseudo.pseudo_total_elemental_resistance
-res_total=pseudo.pseudo_total_resistance
+regen_vida=explicit.stat_3325883026
+regen_mana=explicit.stat_789117908
+vida_al_matar=explicit.stat_3695891184
+mana_al_matar=explicit.stat_1368271171
 res_fuego=pseudo.pseudo_total_fire_resistance
 res_frio=pseudo.pseudo_total_cold_resistance
 res_rayo=pseudo.pseudo_total_lightning_resistance
 res_caos=pseudo.pseudo_total_chaos_resistance
+res_elem=pseudo.pseudo_total_elemental_resistance
+res_ele=pseudo.pseudo_total_elemental_resistance
+res_total=pseudo.pseudo_total_resistance
 res_todas=pseudo.pseudo_total_all_elemental_resistances
+ms=explicit.stat_2250533757
+vel=explicit.stat_2250533757
+# ---- atributos y espíritu
 fuerza=pseudo.pseudo_total_strength
 destreza=pseudo.pseudo_total_dexterity
 inteligencia=pseudo.pseudo_total_intelligence
+atributos=explicit.stat_1379411836
+espiritu=explicit.stat_3981240776
+espiritu@weapon.sceptre=filtro:equipment_filters.spirit
+# ---- ataque
+dano_fisico=explicit.stat_3032590688
+dano_fisico@arma=filtro:equipment_filters.pdps
+dano_fisico_pct=explicit.stat_1509134228
+velocidad_ataque=explicit.stat_681332047
+velocidad_ataque@arma=explicit.stat_210067635
+vel_ataque=explicit.stat_681332047
+vel_ataque@arma=explicit.stat_210067635
+dano_elemental_ataques=explicit.stat_387439868
+dano_elemental_ataques@arma=filtro:equipment_filters.edps
+precision=explicit.stat_803737631
+precision@arma=explicit.stat_691932474
+crit=explicit.stat_587431675
+crit@arma=explicit.stat_518292764
+dano_critico=explicit.stat_3556824919
+# ---- hechizos, elementos y minions
+dano_hechizos=explicit.stat_2974417149
+velocidad_lanzamiento=explicit.stat_2891184298
+dano_elemental=explicit.stat_3141070085
+dano_fuego=explicit.stat_3962278098
+dano_frio=explicit.stat_3291658075
+dano_rayo=explicit.stat_2231156303
+dano_caos=explicit.stat_736967255
+dano_minions=explicit.stat_1589917703
+# ---- +nivel de gemas
 nivel_hechizos=explicit.stat_124131830
 nivel_fuego=explicit.stat_591105508
 nivel_frio=explicit.stat_2254480358
 nivel_rayo=explicit.stat_1545858329
 nivel_caos=explicit.stat_4226189338
 nivel_fisico=explicit.stat_1600707273
+nivel_minions=explicit.stat_2162097452
 nivel_minion=explicit.stat_2162097452
+nivel_proyectiles=explicit.stat_1202301673
 nivel_proyectil=explicit.stat_1202301673
+nivel_cuerpo_a_cuerpo=explicit.stat_9187492
 nivel_melee=explicit.stat_9187492
-dano_hechizos=explicit.stat_2974417149
-vel_ataque=explicit.stat_681332047
-# filtros del propio objeto
+# ---- varios
+rareza=explicit.stat_3917489142
+# ---- filtros del propio objeto (propiedades de la base)
+huecos_runa=filtro:equipment_filters.rune_sockets
 ilvl=filtro:type_filters.ilvl
 calidad=filtro:type_filters.quality
 pdps=filtro:equipment_filters.pdps
 dps=filtro:equipment_filters.dps
 edps=filtro:equipment_filters.edps
 aps=filtro:equipment_filters.aps
-crit=filtro:equipment_filters.crit
-armadura=filtro:equipment_filters.ar
-evasion=filtro:equipment_filters.ev
-escudo_energia=filtro:equipment_filters.es
+crit_base=filtro:equipment_filters.crit
+armadura_total=filtro:equipment_filters.ar
+evasion_total=filtro:equipment_filters.ev
+es_total=filtro:equipment_filters.es
 bloqueo=filtro:equipment_filters.block
 espiritu_base=filtro:equipment_filters.spirit
-huecos_runa=filtro:equipment_filters.rune_sockets
 lvl=filtro:req_filters.lvl
+
+[minimos]
+# nivel del personaje:mínimo. Orientativos [?]: si una búsqueda sale vacía, bájalos.
+vida=1:10, 15:20, 30:35, 45:50, 60:65, 75:80
+# es/armadura/evasion en piezas de defensa = "tiene un mod local de defensa" (sin mínimo: depende de la base)
+es=1:8, 20:15, 40:25, 60:35
+es@defensa=-
+escudo_energia@joyeria=1:8, 20:15, 40:25, 60:35
+armadura=1:10, 20:25, 40:50, 60:80
+armadura@defensa=-
+evasion=1:10, 20:25, 40:50, 60:80
+evasion@defensa=-
+mana=1:10, 15:20, 30:35, 45:50, 60:65
+regen_vida=1:2, 20:4, 40:8, 60:12
+regen_mana=1:10, 25:20, 45:30, 60:40
+res_fuego=1:10, 12:15, 25:20, 40:25, 55:30
+res_frio=1:10, 12:15, 25:20, 40:25, 55:30
+res_rayo=1:10, 12:15, 25:20, 40:25, 55:30
+res_caos=1:5, 30:8, 50:12, 65:15
+res_elem=1:10, 12:20, 25:30, 40:40, 55:50, 70:60
+res_ele=1:10, 12:20, 25:30, 40:40, 55:50, 70:60
+res_total=1:10, 12:20, 25:30, 40:40, 55:50, 70:60
+res_todas=1:5, 30:8, 50:10
+ms=1:10, 16:15, 33:20, 46:25, 65:30
+vel=1:10, 16:15, 33:20, 46:25, 65:30
+fuerza=1:5, 20:10, 40:15, 60:20
+destreza=1:5, 20:10, 40:15, 60:20
+inteligencia=1:5, 20:10, 40:15, 60:20
+atributos=1:3, 30:6, 55:9
+espiritu=1:10, 30:20, 55:30
+# pDPS del arma (una mano / dos manos)
+dano_fisico@arma1m=1:8, 10:12, 20:22, 30:35, 40:50, 50:70, 60:90, 70:120
+dano_fisico@arma2m=1:12, 10:18, 20:35, 30:55, 40:80, 50:110, 60:145, 70:190
+dano_fisico_pct=1:15, 20:30, 40:50, 60:70
+velocidad_ataque@arma=1:5, 40:8, 60:11
+velocidad_ataque=1:5, 40:7, 60:9
+vel_ataque@arma=1:5, 40:8, 60:11
+vel_ataque=1:5, 40:7, 60:9
+dano_elemental_ataques@arma=1:8, 15:15, 30:30, 45:50, 60:75
+dano_elemental_ataques=1:10, 25:15, 45:20, 60:25
+precision=1:20, 20:50, 40:100, 60:150
+crit=1:10, 30:15, 50:20, 65:25
+dano_critico=1:10, 30:15, 55:20
+dano_hechizos=1:10, 15:20, 30:30, 45:45, 60:60
+dano_hechizos@weapon.staff=1:20, 15:35, 30:55, 45:75, 60:100
+velocidad_lanzamiento=1:6, 25:10, 45:14, 60:18
+dano_elemental=1:10, 25:20, 45:30, 60:40
+dano_fuego=1:10, 25:20, 45:30, 60:40
+dano_frio=1:10, 25:20, 45:30, 60:40
+dano_rayo=1:10, 25:20, 45:30, 60:40
+dano_caos=1:10, 25:20, 45:30, 60:40
+dano_minions=1:10, 25:20, 45:30, 60:40
+nivel_hechizos=1:1
+nivel_hechizos@weapon.staff=1:1, 30:2, 55:3
+nivel_fuego=1:1
+nivel_frio=1:1
+nivel_rayo=1:1
+nivel_caos=1:1
+nivel_fisico=1:1
+nivel_minions=1:1
+nivel_minion=1:1
+nivel_proyectiles=1:1
+nivel_proyectil=1:1
+nivel_cuerpo_a_cuerpo=1:1
+nivel_melee=1:1
+rareza=1:8, 30:12, 55:18
+huecos_runa=1:1
+
+[categorias]
+# Palabras del nombre de la base (inglés) -> categoría. El programa ya trae estas mismas como
+# reserva; añade aquí las bases nuevas de la 1.0 que no casen (p. ej. weapon.onesword = Estoc).
+weapon.warstaff=Quarterstaff
+weapon.staff=Staff
+weapon.crossbow=Crossbow, Arbalest
+weapon.bow=Bow, Shortbow, Longbow
+weapon.spear=Spear, Pike
+weapon.talisman=Talisman
+weapon.sceptre=Sceptre
+weapon.wand=Wand
+weapon.twomace=Greatclub, Greathammer, Greatmace, Maul
+weapon.onemace=Mace, Club, Hammer, Warpick, Morning Star, Cudgel
+weapon.dagger=Dagger, Knife, Shank, Kris, Stiletto, Dirk, Poignard, Sai, Cinquedea, Mail Breaker, Ethereal Blade
+weapon.twosword=Greatsword, Greatblade, Claymore, Zweihander, Bastard Sword, Two-Handed Sword
+weapon.onesword=Sword, Shortsword, Broadsword, Longsword, Sabre, Saber, Rapier, Blade, Falchion, Gladius, Cutlass, Scimitar, Spatha
+weapon.twoaxe=Greataxe, Poleaxe, Labrys, Halberd, Woodsplitter
+weapon.oneaxe=Axe, Hatchet, Cleaver, Tomahawk
+weapon.claw=Claw, Gouger, Paw
+weapon.flail=Flail
+weapon.trap=Trap
+armour.buckler=Buckler
+armour.shield=Shield, Targe, Pavise, Bulwark
+armour.focus=Focus
+armour.quiver=Quiver
+flask.life=Life Flask
+flask.mana=Mana Flask
 
 # ---------------------------------------------------------------- botas
 [preset botas]

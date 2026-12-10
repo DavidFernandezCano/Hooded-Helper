@@ -44,7 +44,9 @@
 
 class Updater {
     static Carpetas := ["consejos", "data", "builds", "assets"]
-    static ExtPermitidas := ",txt,ini,md,csv,png,jpg,jpeg,gif,webp,bmp,ico,wav,mp3,ogg,ttf,otf,"
+    ; v1.1+: manifest2.txt (los .exe v1.0 siguen leyendo manifest.txt, congelado con datos v1.0)
+    static ManifestNombre := "manifest2.txt"
+    static ExtPermitidas := ",txt,ini,md,csv,json,png,jpg,jpeg,gif,webp,bmp,ico,wav,mp3,ogg,ttf,otf,"
     static ExtEjecutables := ",ahk,ah2,ahk2,exe,dll,com,bat,cmd,ps1,psm1,psd1,vbs,vbe,js,jse,wsf,"
         . "wsh,wsc,msi,msp,scr,lnk,url,reg,hta,cpl,pif,jar,py,pyw,sys,drv,ocx,inf,chm,msc,"
         . "application,gadget,sct,xll,"
@@ -78,8 +80,8 @@ class Updater {
         tmp := ""
         try {
             tmp := Updater._TempDir()
-            f := tmp "\manifest.txt"
-            this._Fetch("manifest.txt", f)
+            f := tmp "\" Updater.ManifestNombre
+            this._Fetch(Updater.ManifestNombre, f)
             if FileGetSize(f) > Updater.MaxTamManifest
                 throw Error("El manifest es demasiado grande.")
             m := Updater.ParseManifest(FileRead(f, "UTF-8"))
@@ -374,8 +376,8 @@ class Updater {
             this.errorUrl := "Actualizaciones desactivadas: falta la URL ([actualizacion] url en config.ini)."
             return
         }
-        if RegExMatch(u, "i)/manifest\.txt$")
-            u := SubStr(u, 1, -StrLen("/manifest.txt"))
+        if RegExMatch(u, "i)/manifest2?\.txt$", &mm)
+            u := SubStr(u, 1, -StrLen(mm[0]))
         if RegExMatch(u, "i)^(https?)://([^/:?#]+)", &m) {
             if StrLower(m[1]) = "http" && !RegExMatch(m[2], "i)^(127\.0\.0\.1|localhost)$") {
                 this.errorUrl := "La URL de actualización debe empezar por https://"

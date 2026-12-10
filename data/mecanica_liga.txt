@@ -1,0 +1,103 @@
+# mecanica_liga.txt — Hooded Helper. UTF-8. Recompensa GARANTIZADA de la mecánica de liga en cada zona de campaña.
+# Fuente: Mobalytics, "[0.4] League Mechanic Reward Cheat Sheet" (actualizado 24-may-2026)
+#   https://mobalytics.gg/poe-2/guides/league-mechanic-campaign-reward-cheat-sheet
+# Versión del juego: 0.4 (suelen repetirse cada liga). Solo garantizada una vez por zona; puede cambiar en la 1.0.
+# Formato: idZona|recompensa_es|recompensa_en|icono|valor[|marcas]
+#   idZona: ID del log sin "C_" (ver data/zonas.txt); una línea por variante de ID (G2_3/G2_3a/G2_3s...).
+#   icono: assets/iconos/<icono>.png (32x32) y <icono>_2x.png (64x64).
+#   valor: 3 = muy valioso (exaltado, caos, único, joyero superior, divino); 2 = útil (regio, prisma, artesano,
+#          alquimia, vaal, joyero menor, gemas sin tallar); 1 = el resto.
+#   marcas (opcional): [0.5] = solo 0.5 (interludios); [?] = dato dudoso en la fuente.
+# Zonas sin recompensa en la fuente (None): Path of Mourning, Dreadnought, Dreadnought Vanguard, Halls of the Dead.
+# 77 zonas, 82 IDs.
+# ---- Acto 1
+G1_2|Orbe de transmutación|Orb of Transmutation|orbe_transmutacion|1
+G1_3|Orbe de aumento|Orb of Augmentation|orbe_aumento|1
+G1_4|Orbe de transmutación|Orb of Transmutation|orbe_transmutacion|1
+G1_5|Gema sin tallar nv 2|Uncut Skill Gem (Level 2)|gema_habilidad|2
+G1_6|Gema sin tallar nv 3|Uncut Skill Gem (Level 3)|gema_habilidad|2
+G1_7|Orbe regio|Regal Orb|orbe_regio|2
+G1_9|Amuleto|Amulet|amuleto|1
+G1_8|Runa menor|Lesser Rune|runa|1
+G1_11|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G1_13_1|Gema sin tallar nv 4|Uncut Skill Gem (Level 4)|gema_habilidad|2
+G1_12|Gema de soporte sin tallar|Uncut Support Gem|gema_soporte|2
+G1_13_2|Orbe del artesano|Artificer's Orb|orbe_artesano|2
+G1_14|Gema sin tallar nv 5|Uncut Skill Gem (Level 5)|gema_habilidad|2
+G1_15|Orbe de alquimia|Orb of Alchemy|orbe_alquimia|2
+
+# ---- Acto 2
+G2_1|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G2_10_1|Gema de espíritu sin tallar nv 5|Uncut Spirit Gem (Level 5)|gema_espiritu|2
+G2_10_2|Gema de soporte sin tallar nv 2|Uncut Support Gem (Level 2)|gema_soporte|2
+G2_2|Orbe del artesano|Artificer's Orb|orbe_artesano|2
+G2_3|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G2_3a|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G2_3s|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G2_4_1|Prisma del tallador de gemas|Gemcutter's Prism|prisma_gemas|2
+G2_4_2|Orbe de alquimia|Orb of Alchemy|orbe_alquimia|2
+G2_4_3|Orbe de joyero menor|Lesser Jeweller's Orb|orbe_joyero|2
+G2_5_1|Orbe regio|Regal Orb|orbe_regio|2
+G2_5_2|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G2_6|Único|Unique|unico|3
+G2_7|Esquirla aleatoria|Chance Shard|esquirla_azar|1
+G2_8|Runa menor|Lesser Rune|runa|1
+G2_8a|Runa menor|Lesser Rune|runa|1
+G2_9_2|Prisma del tallador de gemas|Gemcutter's Prism|prisma_gemas|2
+
+# ---- Acto 3
+G3_1|Gema de soporte sin tallar nv 3|Uncut Support Gem (Level 3)|gema_soporte|2
+G3_3|Orbe de alquimia|Orb of Alchemy|orbe_alquimia|2
+G3_4|Anillo mágico|Magic Ring|anillo|1
+G3_2_1|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G3_7|Runa|Rune|runa|1
+G3_5|Gema sin tallar nv 9|Uncut Skill Gem (Level 9)|gema_habilidad|2
+G3_6_1|Orbe del artesano|Artificer's Orb|orbe_artesano|2
+G3_6_2|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G3_2_2|Gema de espíritu sin tallar nv 10|Uncut Spirit Gem (Level 10)|gema_espiritu|2
+G3_8|Gema de soporte sin tallar nv 3|Uncut Support Gem (Level 3)|gema_soporte|2
+G3_9|Único|Unique|unico|3
+G3_11|Orbe vaal|Vaal Orb|orbe_vaal|2
+G3_12|Gema de espíritu sin tallar nv 11|Uncut Spirit Gem (Level 11)|gema_espiritu|2
+G3_14|Joya (puede ser perdida en el tiempo)|Random Jewel (chance for time-lost)|joya|1
+G3_16|Gema sin tallar nv 11|Uncut Skill Gem (Level 11)|gema_habilidad|2
+G3_17|Orbe vaal|Vaal Orb|orbe_vaal|2
+
+# ---- Acto 4
+G4_2_1|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G4_2_2|Orbe de alquimia|Orb of Alchemy|orbe_alquimia|2
+G4_1_1|Prisma del tallador de gemas|Gemcutter's Prism|prisma_gemas|2
+G4_1_2|Gema de soporte sin tallar nv 4|Uncut Support Gem (Level 4)|gema_soporte|2
+G4_3_1|Orbe del artesano|Artificer's Orb|orbe_artesano|2
+G4_3_2|Vial mágico|Magic Charm|vial|1
+G4_5_1|Orbe exaltado|Exalted Orb|orbe_exaltado|3
+G4_5_2|Runa|Rune|runa|1
+G4_7|Gema de soporte sin tallar nv 4|Uncut Support Gem (Level 4)|gema_soporte|2
+G4_4_1|Orbe de caos|Chaos Orb|orbe_caos|3
+G4_8a|Gema sin tallar nv 12|Uncut Skill Gem (Level 12)|gema_habilidad|2
+G4_8b|Gema sin tallar nv 12|Uncut Skill Gem (Level 12)|gema_habilidad|2
+G4_10|Amuleto raro|Rare Amulet|amuleto|1
+G4_11_1a|Orbe de joyero superior|Greater Jeweller's Orb|orbe_joyero|3
+G4_11_1b|Orbe de joyero superior|Greater Jeweller's Orb|orbe_joyero|3
+G4_11_2|Gema de espíritu sin tallar nv 12|Uncut Spirit Gem (Level 12)|gema_espiritu|2
+
+# ---- Interludios [0.5] (la 1.0 los elimina)
+P1_1|Gema de soporte sin tallar nv 4|Uncut Support Gem (Level 4)|gema_soporte|2|[0.5]
+P1_2|Orbe exaltado|Exalted Orb|orbe_exaltado|3|[0.5]
+P1_3|Orbe de transmutación superior|Greater Orb of Transmutation|orbe_transmutacion|1|[0.5]
+P1_4|Runa superior|Greater Rune|runa|1|[0.5]
+P1_5|Orbe de aumento superior|Greater Orb of Augmentation|orbe_aumento|1|[0.5]
+P1_6|Orbe del artesano|Artificer's Orb|orbe_artesano|2|[0.5]
+P2_1|Prisma del tallador de gemas|Gemcutter's Prism|prisma_gemas|2|[0.5]
+P2_2|Orbe de alquimia|Orb of Alchemy|orbe_alquimia|2|[0.5]
+P2_3|Orbe de azar|Orb of Chance|orbe_azar|1|[0.5]
+P2_5|Orbe de aumento superior|Greater Orb of Augmentation|orbe_aumento|1|[0.5]
+P2_6|Orbe exaltado|Exalted Orb|orbe_exaltado|3|[0.5]
+P2_7|Orbe de transmutación superior|Greater Orb of Transmutation|orbe_transmutacion|1|[0.5]
+P3_1|Cinturón raro|Rare Belt|cinturon|1|[0.5][?]
+P3_2|Runa superior|Greater Rune|runa|1|[0.5]
+P3_3|Orbe de aumento superior|Greater Orb of Augmentation|orbe_aumento|1|[0.5]
+P3_4|Orbe de caos|Chaos Orb|orbe_caos|3|[0.5]
+P3_5|Orbe de transmutación superior|Greater Orb of Transmutation|orbe_transmutacion|1|[0.5]
+P3_6|Orbe exaltado|Exalted Orb|orbe_exaltado|3|[0.5]
+P3_7|Orbe vaal|Vaal Orb|orbe_vaal|2|[0.5][?]

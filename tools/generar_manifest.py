@@ -23,7 +23,7 @@ import re
 import sys
 
 CARPETAS = ["consejos", "data", "builds", "assets"]
-EXT_PERMITIDAS = {"txt", "ini", "md", "csv", "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico",
+EXT_PERMITIDAS = {"txt", "ini", "md", "csv", "json", "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico",
                   "wav", "mp3", "ogg", "ttf", "otf"}
 EXT_EJECUTABLES = set(("ahk,ah2,ahk2,exe,dll,com,bat,cmd,ps1,psm1,psd1,vbs,vbe,js,jse,wsf,wsh,wsc,msi,"
                        "msp,scr,lnk,url,reg,hta,cpl,pif,jar,py,pyw,sys,drv,ocx,inf,chm,msc,application,"
@@ -104,13 +104,13 @@ def main():
     ap.add_argument("carpeta", help="carpeta del programa (la raíz del repositorio de actualizaciones)")
     ap.add_argument("--version", help="versión, p. ej. 2026.12.11-1 (por defecto: fecha de hoy)")
     ap.add_argument("--notas", default="", help="notas de la versión (una línea)")
-    ap.add_argument("--salida", help="ruta del manifest (por defecto <carpeta>/manifest.txt)")
+    ap.add_argument("--salida", help="ruta del manifest (por defecto <carpeta>/manifest2.txt; manifest.txt queda congelado para los .exe v1.0)")
     a = ap.parse_args()
 
     raiz = os.path.abspath(a.carpeta)
     if not os.path.isdir(raiz):
         sys.exit(f"No existe la carpeta {raiz}")
-    salida = os.path.abspath(a.salida) if a.salida else os.path.join(raiz, "manifest.txt")
+    salida = os.path.abspath(a.salida) if a.salida else os.path.join(raiz, "manifest2.txt")
     version = a.version or version_por_defecto(salida)
     if not RE_VERSION.match(version):
         sys.exit(f"Versión no válida: {version!r} (usa letras, números, '.', '-' o '_')")
