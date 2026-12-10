@@ -1,0 +1,270 @@
+﻿; =============================================================================
+; Hooded Helper — data/regex.txt — búsquedas con regex para vendedores y alijo
+;
+; Cómo se usa: botón ".*" del overlay. Clic izquierdo = copia el regex activo;
+; clic derecho = menú para elegir otro. En el juego, abre el vendedor o el alijo,
+; pulsa Ctrl+F (o haz clic en la caja de búsqueda), pega con Ctrl+V y los objetos
+; que encajan se resaltan. El programa nunca escribe nada en el juego: solo deja
+; el texto en el portapapeles.
+;
+; IMPORTANTE: estos presets son para el cliente del juego EN INGLÉS (el regex
+; busca el texto en inglés de los mods: "increased Movement Speed", "to Fire
+; Resistance"...). Con el cliente en español los mods salen en español y no
+; encajan: usa los del grupo "Cliente en español" del final.
+;
+; Sintaxis de la caja de búsqueda de PoE 2 (la misma que usan poe2.re / poe.re):
+;   - No distingue mayúsculas: "m life" encaja con "maximum Life".
+;   - Cada bloque entre comillas es una condición; varios bloques separados por un
+;     espacio deben cumplirse TODOS (Y):  "i.+mov" "resi"  = velocidad Y resistencia.
+;   - | dentro de un bloque = O:  "i.+mov|resi"  = velocidad O resistencia.
+;   - ! al principio de un bloque lo niega:  "!quiver"  = oculta los carcajes.
+;   - Regex normal: .  .+  .*  \d  [0-9]  ( | )  y anclas ^ y $ (inicio y fin de
+;     cada línea del objeto).
+;   - Busca en todo el texto del objeto: nombre, base, "Item Class:", "Rarity:",
+;     "Item Level:", "Sockets:", requisitos y mods.
+;   - Máximo 250 caracteres por búsqueda (antes 50). Cuanto más corto, mejor.
+;   - El espacio cuenta como carácter: "ment sp" no es lo mismo que "mentsp".
+;
+; Formato de cada preset:
+;   [preset Nombre visible]
+;   regex=texto EXACTO a pegar en el juego (con sus comillas)
+;   nivel=1-100       tramo de nivel del personaje en el que se propone solo
+;   nota=explicación corta (sale en el menú y en el aviso)
+;   grupo=Nombre      (opcional) submenú del menú del botón
+;   defecto=1         (opcional) candidato a preset activo automático en su tramo
+;                     (si hay varios, gana el de tramo más estrecho)
+; [?] = no comprobado en el juego (sintaxis deducida de poe2.re y de los textos
+; de los mods); si alguno falla, avisa.
+; También puedes añadir los tuyos en config.ini, sección [regex]:
+;   [regex]
+;   Mis botas="i.+mov" "resi"
+; =============================================================================
+
+; ------------------------------------------------------------ botas y velocidad
+[preset Botas con velocidad]
+regex="i.+mov"
+nivel=1-100
+nota=Botas con cualquier % de velocidad de movimiento ("10% increased Movement Speed")
+defecto=1
+
+[preset Botas con 15% o más de velocidad]
+regex="([23]0|[12]5)% i.+mov"
+nivel=12-100
+nota=Velocidad de movimiento 15, 20, 25 o 30 %
+
+[preset Botas con 20% o más de velocidad]
+regex="([23]0|25)% i.+mov"
+nivel=30-100
+nota=Velocidad de movimiento 20, 25 o 30 %
+
+[preset Botas con velocidad + resistencia]
+regex="i.+mov" "resi"
+nivel=12-100
+nota=Las dos cosas a la vez: velocidad de movimiento Y alguna resistencia
+defecto=1
+
+[preset Botas 15%+ con resistencia]
+regex="([23]0|[12]5)% i.+mov" "resi"
+nivel=25-100
+nota=Velocidad de 15 % o más Y alguna resistencia
+defecto=1
+
+[preset Botas 20%+ con resistencia]
+regex="([23]0|25)% i.+mov" "resi"
+nivel=45-100
+nota=Velocidad de 20 % o más Y alguna resistencia
+defecto=1
+
+[preset Velocidad o resistencia]
+regex="i.+mov|resi"
+nivel=1-100
+nota=Resalta todo lo que tenga velocidad de movimiento O alguna resistencia
+
+; ------------------------------------------------------------ resistencias
+[preset Cualquier resistencia]
+regex="resi"
+nivel=1-100
+nota=Cualquier resistencia (fuego, frío, rayo, caos o todas las elementales)
+grupo=Resistencias y vida
+
+[preset Resistencia al fuego]
+regex="re res"
+nivel=1-100
+nota="+25% to Fire Resistance" (incluye la de fuego máxima)
+grupo=Resistencias y vida
+
+[preset Resistencia al frío]
+regex="ld res"
+nivel=1-100
+nota="+25% to Cold Resistance"
+grupo=Resistencias y vida
+
+[preset Resistencia al rayo]
+regex="ng res"
+nivel=1-100
+nota="+25% to Lightning Resistance"
+grupo=Resistencias y vida
+
+[preset Resistencia al caos]
+regex="os res"
+nivel=1-100
+nota="+13% to Chaos Resistance"
+grupo=Resistencias y vida
+
+[preset Resistencias elementales (las tres)]
+regex="(re|ld|ng|al) res"
+nivel=1-100
+nota=Fuego, frío, rayo o "to all Elemental Resistances" [?]
+grupo=Resistencias y vida
+
+; ------------------------------------------------------------ vida y defensas
+[preset Vida máxima]
+regex="\d.+m life"
+nivel=1-100
+nota="+30 to maximum Life" (y "% increased maximum Life")
+grupo=Resistencias y vida
+
+[preset Vida + resistencia]
+regex="\d.+m life" "resi"
+nivel=1-100
+nota=Vida máxima Y alguna resistencia (cascos, guantes, cinturones, anillos...)
+grupo=Resistencias y vida
+
+; ------------------------------------------------------------ armas
+[preset Arma con +nivel a hechizos]
+regex="spell skills"
+nivel=1-100
+nota="+1 to Level of all Spell Skills" y los de un elemento (Fire/Cold/Lightning/Chaos Spell Skills)
+grupo=Armas
+
+[preset Arma con +nivel a todos los hechizos]
+regex="all sp.*ls$"
+nivel=1-100
+nota=Solo "+# to Level of all Spell Skills" (patrón de poe2.re)
+grupo=Armas
+
+[preset Arma con % de daño físico]
+regex="d ph"
+nivel=1-100
+nota="#% increased Physical Damage" (arma de ataque)
+grupo=Armas
+
+[preset Arma con daño físico (plano o %)]
+regex="ds .+ph|d ph"
+nivel=1-100
+nota="Adds # to # Physical Damage" o "#% increased Physical Damage"
+grupo=Armas
+
+[preset Arma con +nivel a ataques cuerpo a cuerpo]
+regex="ee skills"
+nivel=1-100
+nota="+# to Level of all Melee Skills"
+grupo=Armas
+
+[preset Arma con +nivel a proyectiles]
+regex="ile skills"
+nivel=1-100
+nota="+# to Level of all Projectile Skills" (arcos, ballestas, lanzas)
+grupo=Armas
+
+; ------------------------------------------------------------ huecos, rareza, gemas
+[preset Objetos con huecos de runa]
+regex="ts: S"
+nivel=1-100
+nota=Objetos con huecos ("Sockets: S") para runas y núcleos
+grupo=Huecos, rareza y gemas
+
+[preset Objetos mágicos o raros]
+regex="y: (m|r)"
+nivel=1-100
+nota=Rareza mágica o rara ("Rarity: Magic" / "Rarity: Rare")
+grupo=Huecos, rareza y gemas
+
+[preset Objetos raros]
+regex="y: r"
+nivel=1-100
+nota=Solo raros ("Rarity: Rare")
+grupo=Huecos, rareza y gemas
+
+[preset Mágicos o raros, nivel de objeto 15+]
+regex="y: (m|r)" "m level: (1[5-9]|[2-9]\d)\b"
+nivel=15-100
+nota=Mágicos o raros con "Item Level: 15" o más
+grupo=Huecos, rareza y gemas
+
+[preset Mágicos o raros, nivel de objeto 30+]
+regex="y: (m|r)" "m level: ([3-9]\d)\b"
+nivel=30-100
+nota=Mágicos o raros con "Item Level: 30" o más
+grupo=Huecos, rareza y gemas
+
+[preset Mágicos o raros, nivel de objeto 50+]
+regex="y: (m|r)" "m level: ([5-9]\d)\b"
+nivel=50-100
+nota=Mágicos o raros con "Item Level: 50" o más
+grupo=Huecos, rareza y gemas
+
+[preset Gemas sin tallar (Uncut)]
+regex="uncut"
+nivel=1-100
+nota=Cualquier gema sin tallar: Uncut Skill / Support / Spirit Gem
+grupo=Huecos, rareza y gemas
+
+[preset Gemas de habilidad sin tallar]
+regex="uncut sk"
+nivel=1-100
+nota=Solo "Uncut Skill Gem"
+grupo=Huecos, rareza y gemas
+
+[preset Gemas de apoyo sin tallar]
+regex="uncut su"
+nivel=1-100
+nota=Solo "Uncut Support Gem"
+grupo=Huecos, rareza y gemas
+
+[preset Espíritu]
+regex="o sp"
+nivel=1-100
+nota="+# to Spirit" (cetros, armaduras, amuletos) — patrón de poe2.re
+grupo=Huecos, rareza y gemas
+
+; ------------------------------------------------------------ cliente en español
+; Textos comprobados en poe2db (versión española): "Velocidad de movimiento
+; aumentada un 10%", "+25% a la resistencia al fuego / hielo / rayo / caos",
+; "+60 a la vida máxima". Las cabeceras ("Rareza:", "Nivel de objeto:",
+; "Engastes:") no están comprobadas, por eso no hay presets de rareza en español.
+[preset (ES) Botas con velocidad]
+regex="d de mov"
+nivel=1-100
+nota=Cliente en español: "Velocidad de movimiento aumentada un 10%"
+grupo=Cliente en español
+
+[preset (ES) Botas 15%+ de velocidad [?]]
+regex="d de mov.+([23]0|[12]5)%"
+nivel=1-100
+nota=Cliente en español: velocidad 15 % o más (el % va al final de la frase) [?]
+grupo=Cliente en español
+
+[preset (ES) Cualquier resistencia]
+regex="ia al (fu|hi|ra|ca)"
+nivel=1-100
+nota=Cliente en español: "a la resistencia al fuego/hielo/rayo/caos"
+grupo=Cliente en español
+
+[preset (ES) Resistencia al fuego]
+regex="ia al fu"
+nivel=1-100
+nota=Cliente en español: "+25% a la resistencia al fuego"
+grupo=Cliente en español
+
+[preset (ES) Vida máxima]
+regex="a la vida m"
+nivel=1-100
+nota=Cliente en español: "+60 a la vida máxima"
+grupo=Cliente en español
+
+[preset (ES) Botas velocidad + resistencia]
+regex="d de mov" "ia al (fu|hi|ra|ca)"
+nivel=1-100
+nota=Cliente en español: velocidad Y alguna resistencia
+grupo=Cliente en español

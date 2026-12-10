@@ -1,0 +1,43 @@
+# Interludios (0.5). La 1.0 (11-dic-2026) los ELIMINA: todo marcado [0.5].
+# Fuentes: mobalytics.gg (0.5 campaign checklist), RESEARCH.md.
+
+[zona P1_Town, P1_1, P1_2, P1_3, P1_4, P1_5, P1_6, P2_Town, P2_1, P2_2, P2_3, P2_5, P2_6, P2_7, P3_Town, P3_1, P3_2, P3_3, P3_4, P3_5, P3_6, P3_7]
+!VIGILA: [0.5] Resistencias −40% en áreas 54-59 y −50% en 60-64: sobrecapea antes de entrar.
+INFO: [0.5] Los 3 Interludios se hacen en cualquier orden. Al acabarlos, Hooded One da +2 pasivas.
+HAZ: [0.5] Usa los niveles de área del log para elegir el interludio que encaje con tu nivel.
+
+# --- Curse of Holten ---
+[zona P1_5]
+!HAZ: [0.5] Mata a Oswin, The Dread Warden: +2 puntos de pasiva.
+
+[zona P1_Town, P1_1, P1_2, P1_3, P1_4, P1_6]
+INFO: [0.5] Interludio de Holten: la recompensa fija es Oswin en Wolvenhold (+2 pasivas).
+
+# --- Stolen Barya ---
+[zona P2_1]
+!HAZ: [0.5] Mata a Akthi y Anundr: +2 puntos de pasiva.
+!HAZ: [0.5] Skullmaw Stairway: Molten Shrine > Molten One's Gift, +5% vida máxima permanente.
+
+[evento zona P2_1]
+!HAZ: [0.5] Khari Crossing: Akthi y Anundr (+2 pasivas) y Molten One's Gift (+5% vida).
+
+[zona P2_6]
+!HAZ: [0.5] Seven Pillars en un nicho oculto del borde del mapa: bonus permanente (se puede cambiar).
+INFO: [0.5] Opciones: +5% resist elementales, +5 atributos, +3% movimiento, +15% defensas, etc.
+VIGILA: [0.5] La opción +5% EXP tiene una gran desventaja: evítala en leveling.
+
+[zona P2_Town, P2_2, P2_3, P2_5, P2_7]
+INFO: [0.5] Interludio del Barya: lo importante está en Khari Crossing y los Seven Pillars de Qimah.
+
+# --- Doryani's Contingency ---
+[zona P3_2]
+!HAZ: [0.5] Mata a Lythara, The Wayward Spear: +40 de Spirit permanente.
+
+[evento zona P3_2]
+!HAZ: [0.5] Kriar Village: Lythara da +40 Spirit. Activa otro buff/aura después.
+
+[zona P3_4]
+!HAZ: [0.5] Mata al Abominable Yeti: +2 puntos de pasiva.
+
+[zona P3_Town, P3_1, P3_3, P3_5, P3_6, P3_7]
+INFO: [0.5] Interludio de Kriar: Lythara (+40 Spirit) y el Yeti en Howling Caves (+2 pasivas).

@@ -1,0 +1,194 @@
+# PoE2 Consejero - GENERAL tips by level range
+# Base: 0.5.5 (9-Dec-2026). 1.0 releases 11-Dec-2026 (acts 5-6, no Interludes).
+# [0.5] = removed in 1.0 | [1.0] = only in 1.0 | [?] = uncertain data
+# {trade:preset} = link to the trade search (data/comercio.txt); not displayed.
+# Sources: RESEARCH.md, maxroll (leveling), mobalytics, poe2db. Max ~110 characters per tip.
+
+[nivel 1-5]
+HAZ: Pick up and sell everything for gold: it pays for gems, flasks and vendor purchases.
+HAZ: Check vendors on every town visit: a better weapon is worth more than anything else.
+HAZ: Dodge roll (space): early on it is your best defence.
+COMPRA: Vendor weapon if it raises your damage: right now the weapon is almost all your damage.
+COMPRA: Boots with 10% speed: use Orb of Transmutation on every boot base that drops. {trade:botas10}
+COMPRA: Level 4: Medium Life flask (the cauldron in the hut in The Grelwood gives one free).
+VIGILA: You have 2 support sockets per gem: use supports that share tags with your skill.
+INFO: Gems only level up with Uncut Skill Gems: use them on your main skill first.
+
+[nivel 6-10]
+HAZ: Transmute normal items freely; Augment only if the magic item already has 1 good mod.
+HAZ: Save Regals for magic items with 2 good mods that you will wear for a while.
+COMPRA: Level 10: Greater Life/Mana flasks from the vendor in Clearfell Encampment.
+COMPRA: Rings with resistance or life from vendors; start stacking cold resistance. {trade:anillo_res}
+VIGILA: Don't spend Exalted or Chaos on level 1-15 gear: you will replace it soon.
+VIGILA: If you run out of mana after levelling gems, add a mana flask or mana on rings.
+INFO: Gamble at Finn with spare gold if you are looking for a specific base.
+
+[nivel 11-15]
+!HAZ: Free the King in the Mists (Freythorn): +30 spirit. Activate your first persistent buff.
+HAZ: Pick up Renly's Smithing Tools (Ogham Village): unlocks the Salvage Bench.
+HAZ: Don't skip Crowbell or Una's Lute (2 passive points each) or Candlemass (+20 life).
+COMPRA: Sapphire ring (cold) for Count Geonor: arrive with 30-40% cold resistance. {trade:anillo_frio}
+COMPRA: Attacks: weapon with more physical damage. Spells: weapon or focus with +spell level. {trade:arma}
+VIGILA: 15% boots can drop from Ogham Manor: if you still have no speed, craft boots now.
+INFO: Act 1 final boss at level ~15; you are on track if you arrive at 14-16.
+
+[nivel 16-20]
+!VIGILA: Act 2: resistances -10%. Check the character panel and top up what is missing.
+HAZ: Free Balbala in Traitor's Passage: her Balbala's Barya opens the Trial of the Sekhemas.
+COMPRA: Level 16: Grand Life/Mana flasks in Ardura Caravan (act 1 ones cap at ilvl 15).
+COMPRA: Boots with 15% speed and Topaz ring (lightning) from vendors or by crafting. {trade:botas15}
+COMPRA: Supports are scarce in acts 2-3: buy the ones you lack on the trade site. {trade:soporte}
+VIGILA: Rudja (Mawdun Mine) hits with fire: raise fire resistance first with runes or a Ruby ring.
+INFO: Trade site useful from ~20: filter by Instant Buyout, not by online/in person.
+INFO: Lesser Jeweller's Orb adds the 3rd support socket: use it on your main skill.
+
+[nivel 21-25]
+!HAZ: Do the Trial of the Sekhemas (AL 22) for your 1st ascendancy: ideal at level 22-25.
+HAZ: Kabala in Keth gives 2 passive points; collect the relics from Keth and Bone Pits.
+HAZ: Valley of the Titans: place the relics on the altar for +1 charm slot.
+COMPRA: Level 23: Giant Life/Mana flasks (act 2 vendors after their stock refreshes).
+COMPRA: Swap weapons every 5-10 levels: it is the cheapest damage upgrade. {trade:arma}
+VIGILA: Equip relics before the Sekhemas: they raise defence and honour in the trial.
+INFO: Artificer's Orb adds rune sockets (body/2H: 2; 1H/helmet/gloves/boots: 1).
+
+[nivel 26-30]
+HAZ: Deliver the Final Letter to Shambrin (Deshar): 2 passive points.
+HAZ: Sisters of Garukhan shrine (Spires of Deshar): permanent +10% lightning resistance.
+COMPRA: Level 30: Colossal Life/Mana flasks (Zarka, act 2 camp).
+COMPRA: 20% boots can appear at vendors in Spires of Deshar and act 3: check them. {trade:botas20}
+COMPRA: Solar Amulet allows an extra support on spirit skills [?]. {trade:amuleto_solar}
+VIGILA: Attacks: add quality to your weapon with Blacksmith's Whetstone (raises flat physical).
+INFO: End of act 2 (Jamanra) at level ~30.
+
+[nivel 31-35]
+!VIGILA: Act 3: resistances -20%. You need ~95% on gear to reach the cap.
+HAZ: Kill Mighty Silverfist (Jungle Ruins): 2 passive points.
+HAZ: Venom Crypts: pick the Venom Draught that helps you most (stun, ailments or mana regen).
+COMPRA: 20% movement speed boots: Regal them if they roll with life or resistance. {trade:botas20}
+COMPRA: Prismatic ring (all resistances) or one with two resistances: fill the gaps. {trade:anillo_prismatico}
+VIGILA: Spending gold at vendors pays off now: Gwendolyn and Sebastian sell better gear [?].
+INFO: From ilvl 36, staves with +3/+4 to spells drop: casters should look for them.
+
+[nivel 36-40]
+!HAZ: Trial of Chaos (Temple of Chaos) with the Chimeral Inscribed Ultimatum: 2nd ascendancy.
+HAZ: Ignagduk (The Azak Bog): +30 spirit. Activate another buff or a minion.
+HAZ: Blackjaw (Jiquani's Machinarium): permanent +10% fire resistance.
+COMPRA: Level 40: Gargantuan Life/Mana flasks; look for a charges suffix (of the Foliage/Verdant).
+COMPRA: Casters: staff or focus with +3/+4 to spell level (ilvl 36+), best via trade. {trade:baston_hechizos}
+VIGILA: Act 3 bosses use a lot of fire: raise fire resistance.
+INFO: Xyclucian in Chimeral Wetlands drops the Ultimatum; don't sell it.
+
+[nivel 41-45]
+HAZ: Kill Mektul (The Molten Vault): unlocks the Reforging Bench.
+HAZ: Place the Sacrificial Heart on Aggorat's altar: 2 passive points.
+COMPRA: Rare upgrades via trade with Instant Buyout: now cheaper than crafting. {trade:amuleto}
+COMPRA: Resistance runes in armour, damage runes in the weapon.
+VIGILA: Reach act 4 with enough resistances to handle -30%: about 105% on gear.
+INFO: Reforging Bench: 3 items of the same type and rarity give 1 new random one.
+INFO: End of act 3 (Doryani) at level ~43-45.
+
+[nivel 46-50]
+!VIGILA: Act 4: resistances -30%. Check all three elemental ones when entering Kingsmarch.
+HAZ: Open your hideout and use the Currency Exchange to trade spare orbs.
+HAZ: Islands: Omniphobia, Kaom/Rakiata (Whakapanu) and Abandoned Prison give permanent bonuses.
+HAZ: Halls of the Dead: tattoos of +5% to one resistance or +5 to an attribute; take what you lack.
+COMPRA: 25% movement speed boots: best until ~65. A Regal on good ones is worth it. {trade:botas25}
+COMPRA: Level 50: Transcendent Life/Mana flasks.
+INFO: From act 4, Greater Orb of Transmutation/Augmentation drop: they give higher-level mods.
+
+[nivel 51-55]
+HAZ: Yama/Tattoo of Hinekora (Trial of the Ancestors): 2 passive points.
+HAZ: Greater Jeweller's Orb: 4th support socket on your main skill.
+VIGILA: Interludes from AL 54: resistances -40% [0.5].
+VIGILA: Start going over 75% resistances: it prepares you for the maps penalty.
+INFO: End of act 4 (Tavakai) at level ~52.
+INFO: After act 4 come acts 5 and 6, from Kingsmarch [1.0].
+INFO: Resistance penalty in acts 5-6: probably -40/-50% [1.0] [?].
+
+[nivel 56-60]
+HAZ: Lythara (Kriar Village): +40 spirit [0.5]. In 1.0 she moves elsewhere [?].
+HAZ: Interludes: Oswin, Akthi & Anundr and the Yeti give passive points [0.5].
+COMPRA: Level 60: Ultimate Life/Mana flasks; reroll until charges and recovery are good.
+COMPRA: Rings and belt with life and resistances: cheap rare gear goes a long way now. {trade:anillo_res}
+VIGILA: From AL 60: resistances -50% [0.5]. You need 125% on gear.
+INFO: 3rd ascendancy: Sekhemas with Djinn Barya (AL 60-74) or Trial of Chaos AL 75+.
+
+[nivel 61-65]
+!VIGILA: Maps (AL 65+): resistances -60%. You need 135% on gear for the 75% cap.
+HAZ: Prep for maps: 75% elemental, 25-30% boots, decent weapon and some Lesser Jeweller's Orbs.
+COMPRA: Chaos resistance: no penalty but you feel it in maps; get some on rings. {trade:anillo_caos}
+COMPRA: Buy what you lack via trade (Instant Buyout): faster than farming. {trade:cinturon}
+VIGILA: Life: aim for 1500+ when entering maps [?]; prioritise life on armour and belt.
+INFO: Waystones: tier = area level - 64. Start with T1-T3 and go up according to your XP band.
+
+[nivel 66-100]
+HAZ: Raise the Waystone tier to stay in your XP band (66-72: T9-15; 72+: T15-16).
+HAZ: 4th ascendancy at AL 75+ (Trialmaster or Zarokh); try it at ~78-85.
+COMPRA: Perfect Jeweller's Orb: 5th support socket on your main skill.
+COMPRA: Use Exalted/Divine only on your best pieces; the rest via trade with Instant Buyout.
+VIGILA: Dying in maps costs 10% of the level's XP: don't push tiers if you die a lot.
+VIGILA: Keep levelling gems with Uncut Skill Gems (16 at level 66, 17 at 72, 18 at 78).
+INFO: Gem quality with Gemcutter's Prism only on gems you will keep.
+
+# ---- Level-up alerts: gem level unlocks ----
+[evento subida nivel 3]
+HAZ: You can now level gems to 2: use Uncut Skill Gems.
+
+[evento subida nivel 6]
+HAZ: You can now level gems to 3: use Uncut Skill Gems.
+
+[evento subida nivel 10]
+HAZ: You can now level gems to 4: use Uncut Skill Gems.
+
+[evento subida nivel 14]
+HAZ: You can now level gems to 5: use Uncut Skill Gems.
+
+[evento subida nivel 18]
+HAZ: You can now level gems to 6: use Uncut Skill Gems.
+
+[evento subida nivel 22]
+HAZ: You can now level gems to 7: use Uncut Skill Gems.
+
+[evento subida nivel 26]
+HAZ: You can now level gems to 8: use Uncut Skill Gems.
+
+[evento subida nivel 31]
+HAZ: You can now level gems to 9: use Uncut Skill Gems.
+
+[evento subida nivel 36]
+HAZ: You can now level gems to 10: use Uncut Skill Gems.
+
+[evento subida nivel 41]
+HAZ: You can now level gems to 11: use Uncut Skill Gems.
+
+[evento subida nivel 46]
+HAZ: You can now level gems to 12: use Uncut Skill Gems.
+COMPRA: Boots with 25% movement speed are now available: buy or craft a pair. {trade:botas25}
+
+[evento subida nivel 52]
+HAZ: You can now level gems to 13: use Uncut Skill Gems.
+
+[evento subida nivel 58]
+HAZ: You can now level gems to 14: use Uncut Skill Gems.
+
+[evento subida nivel 64]
+HAZ: You can now level gems to 15: use Uncut Skill Gems.
+
+# ---- Level-up alerts: boots ----
+[evento subida nivel 16]
+COMPRA: Boots with 15% movement speed are now available: buy or craft a pair. {trade:botas15}
+
+[evento subida nivel 33]
+COMPRA: Boots with 20% movement speed are now available: buy or craft a pair. {trade:botas20}
+
+[evento subida nivel 65]
+COMPRA: 30% movement speed boots now available [?]: buy via trade with Instant Buyout. {trade:botas30}
+
+# ---- Death alert ----
+[evento muerte]
+VIGILA: Check resistances: with the current penalty, are they at 75%? Fill gaps with rings/runes.
+HAZ: Raise life: +max life on armour, belt and rings; take nearby life passives.
+HAZ: Upgrade life flasks to the current tier's base and dodge roll telegraphed hits.
+
+[evento muerte nivel 65-100]
+VIGILA: In maps each death costs 10% of the level's XP: drop a tier if you die often.

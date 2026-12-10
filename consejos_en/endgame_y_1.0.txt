@@ -1,0 +1,39 @@
+# Acts 5-6 (1.0 only, Dec 11, 2026) and endgame entry.
+# As of Dec 9, 2026 no IDs, levels or rewards for Acts 5 and 6 have been published: generic tips.
+# Act 5 zones seen (Oriath): Ruined Slums, Sewers, Noble Estates, Temple District, Grand Arena, Harbor Defenses.
+
+[acto 5]
+INFO: [1.0] Act 5 in Oriath. Zones and rewards not documented yet: follow the quest markers.
+HAZ: [1.0] Talk to every NPC and do the side quests: they usually give passives or bonuses.
+!VIGILA: [1.0] Likely extra resistance penalty [?]: keep fire/cold/lightning at 75%.
+INFO: [1.0] The program logs unknown zone IDs to zonas_desconocidas.txt.
+VIGILA: [1.0] New bosses: go in with full flasks and learn their attacks before taking risks.
+COMPRA: [1.0] Check the vendors in every new town: weapon and boots first.
+
+[acto 6]
+INFO: [1.0] Act 6: content not revealed before launch. Follow the quest markers.
+!VIGILA: [1.0] End of Act 6 is expected to bring −60% resistances [?]: aim for 135% on gear.
+HAZ: [1.0] Do your 3rd ascendancy if you feel strong (Sekhemas with Djinn Barya or Trial of Chaos) [?].
+INFO: [1.0] Zones with unknown IDs are saved to zonas_desconocidas.txt to add them to zonas.txt.
+HAZ: [1.0] Before endgame: overcapped res, high life/ES and an upgraded weapon.
+
+[zona G_Endgame_Town]
+INFO: Ziggurat Refuge: the Atlas starts here. Use the Map Device with a Waystone to open maps.
+!VIGILA: −60% resistances in maps: you need 135% of each elemental res on gear to hit 75%.
+HAZ: Pick the Waystone tier for your level (area level = tier + 64) to stay in the XP range.
+INFO: Dying in endgame costs 10% of your current level's XP [?]: don't take risks without defences.
+HAZ: Completing maps opens the Atlas and gives Atlas Passive Points: start near the Fortress [?].
+COMPRA: Only use Regal/Exalted on Waystones when you have spares: more mods = more loot, more risk.
+INFO: 1.0 changes the Atlas tree: Atlas tips may not apply [?].
+
+[evento zona G_Endgame_Town]
+!VIGILA: Endgame: −60% resistances. Make sure you have 75% fire, cold and lightning.
+
+[nivel 60-70]
+HAZ: Waystones: level 60-66 T1-T9 and 66-70 T9-T13 roughly, depending on how you hold up [?].
+!VIGILA: Res at 75% with −60%: 135% of each elemental on gear. Chaos has no penalty.
+HAZ: 3rd ascendancy (6 pts): Sekhemas with Djinn Barya (AL 60-74) or Trial of Chaos (AL 75+).
+COMPRA: 30% movement speed boots from ~level 65.
+INFO: Level 15 gems from char level 64, level 16 from 66: save high-level Uncut Skill Gems.
+HAZ: Upgrade rare gear via trade (Instant Buyout): it pays off more than crafting at this point.
+VIGILA: If you die often in a tier, drop one: XP lost on death costs more than going slow.

@@ -1,0 +1,143 @@
+# ACT 3 tips (PoE2 0.5.5). 0.5 route order (reordered from 0.4):
+# Sandswept Marsh > Ziggurat > Jungle Ruins (+Venom Crypts) > Infested Barrens > Chimeral Wetlands
+# (+Temple of Chaos) > Machinarium > Sanctum > Jungle Ruins (altar) > Matlan Waterways > Azak Bog
+# > Ziggurat > Drowned City (+Molten Vault) > Apex of Filth > Temple of Kopec > Utzaal > Aggorat > Black Chambers.
+# Sources: poe2db.tw (IDs/connections), domistae poe2-leveling (0.5.5 route), mobalytics 0.5 checklist, maxroll.
+# 1.0 (Dec 11, 2026) may change routes and rewards: review.
+
+[acto 3]
+!HAZ: Fixed rewards: Silverfist, Venom Crypts, Blackjaw, Ignagduk, Molten Vault, Sacrificial Heart
+!HAZ: 2nd ascendancy: Xyclucian drops the Chimeral Inscribed Ultimatum -> Trial of Chaos (Temple of Chaos)
+VIGILA: Stack fire res: Ignagduk, Mektul, Ketzuli and Doryani all hit hard with fire
+COMPRA: 20% movement speed boots from ~level 33; casters: ilvl 36+ staves with +level to spell skills
+INFO: Light all 6 Vaal Beacons: the 6th (Waterways) opens a portal to the Vaal Ruins; go in fast [?]
+
+[zona G3_1]
+HAZ: Talk to The Hooded One and cross the marsh to the Ziggurat (town)
+INFO: Rootdredge (optional) drops a level 9 Uncut Skill Gem; Orok Campsite basket: Lesser Jeweller's Orb
+INFO: Hanging tree corpse: magic ring. Rootdredge swings slowly: dodge and punish
+
+[zona G3_town]
+HAZ: Talk to Alva, Oswald and The Hooded One. Exit to Jungle Ruins is above the town
+COMPRA: Servi sells the level 30 flask upgrade. Check vendors every visit
+COMPRA: Casters: look for ilvl 36+ staves with +3/+4 to spells; 20% movement speed boots (~level 33)
+INFO: Oswald buys golden idols (Priceless Idols) for 3000-6000 gold: don't sell them to anyone else
+
+[zona G3_3]
+!HAZ: Kill Mighty Silverfist: +2 passive points. Dodge his slams sideways, not backwards
+HAZ: Jungle Grave: summon Servi -> rare belt of your choice. Troubled Camp: rare gloves
+HAZ: Enter Venom Crypts (near the waypoint), then move on to Infested Barrens
+!HAZ: When you return with the Large Soul Core: use it on the Stone Altar here to open Matlan Waterways
+
+[evento zona G3_3]
+!HAZ: Mighty Silverfist = +2 passives. If you already have the Large Soul Core: stone altar -> Waterways
+
+[zona G3_4]
+!HAZ: Grab the Venom Vial (Orok Poison) from the corpse and bring it to Servi in town
+!INFO: Permanent choice: +25% stun threshold (most useful), +30% ailment threshold or +25% mana regen
+INFO: No waypoint. Optional sarcophagus: guaranteed level 3 support. Servi also gives an Artificer's Orb
+
+[evento zona G3_4]
+!HAZ: Don't leave without the Venom Vial: Servi gives a permanent bonus (irreversible choice)
+
+[zona G3_2_1]
+HAZ: Hug the edge, talk to Alva and grab the waypoint; continue to Chimeral Wetlands
+INFO: Troubled Camp: guaranteed rare boots. Mystic Refuge (Expedition) is optional [?]
+
+[zona ExpeditionSubArea_Kalguur_Act3]
+INFO: Mystic Refuge: optional Expedition area from Infested Barrens (Scrying Pool). Skippable [?]
+
+[zona G3_5]
+!HAZ: Kill Xyclucian (Chimera): drops the Chimeral Inscribed Ultimatum for your 2nd ascendancy
+INFO: Fire, cold, lightning and chaos boss; at the pillars break the platform under it to stun it
+HAZ: Grab the Temple of Chaos waypoint (north); the Machinarium entrance is past the boss
+INFO: Ravaged Camp: Lost Temple Logbook (reveals the temple) + rare armour. Toxic Bloom: amulet
+
+[evento zona G3_5]
+!HAZ: Xyclucian drops the Chimeral Inscribed Ultimatum: it's the key to your 2nd ascendancy, don't miss it
+
+[zona G3_10_Airlock]
+!HAZ: Use the Chimeral Inscribed Ultimatum at the Trial of Chaos entrance: 2nd ascendancy (+2 points)
+VIGILA: Pick manageable modifiers; avoid lightning runes if you're low on lightning res
+INFO: Recommended level 36-40; if it's too hard, come back after Utzaal (Chaos Statue gives another Ultimatum)
+
+[evento zona G3_10_Airlock]
+!HAZ: Trial of Chaos = 2nd ascendancy. Do it before Act 4
+
+[zona G3_6_1]
+HAZ: Summon Alva; use a Small Soul Core on the altar next to her. There are 4 Small Soul Cores in total
+!HAZ: Use 2 cores on Blackjaw's door and kill him: Flame Core = permanent +10% fire resistance
+INFO: Missing cores? Respawn at the checkpoint and check the map: new ones appear. Other door: Sanctum
+
+[evento zona G3_6_1]
+!HAZ: Blackjaw gives permanent +10% fire resistance. Save 2 Small Soul Cores for his door
+
+[zona G3_6_2]
+HAZ: Put 2 Medium Soul Cores in the generators, go back to the start and activate the Large Soul Core
+INFO: Zicoatl (physical/lightning): stand on the triangle's corners to dodge his expanding slam
+!HAZ: Take the Large Soul Core to the Stone Altar in Jungle Ruins (in 0.5, not Infested Barrens) [?]
+INFO: Paquate's Mechanism: optional corruption altar
+
+[evento zona G3_6_2]
+!VIGILA: The Large Soul Core goes on the Jungle Ruins altar to open Matlan Waterways
+
+[zona G3_2_2]
+HAZ: Step on every pressure plate (6-8); the last channel is already drained
+HAZ: By the Azak Bog entrance: corpse -> summon Servi -> rare belt (only at the entrance)
+INFO: Narag's Hut: Narag of the Vile Word drops a rare weapon. No waypoint
+INFO: After Azak Bog go back to town and talk to Alva downstairs to reach the Drowned City
+
+[zona G3_7]
+!HAZ: Kill Ignagduk (Bog Witch) and use her Gemrot Skull: +30 Spirit + level 10 Uncut Spirit Gem
+VIGILA: Fire damage: activate the Flameskin rituals (effigies) for Ignagduk's Harvest (+fire res)
+HAZ: Return the Ghastly Spear to Servi in town: magic charm of your choice
+INFO: In 0.5 you enter from Matlan Waterways (side area), not from Infested Barrens [?]
+
+[evento zona G3_7]
+!HAZ: Ignagduk = +30 Spirit (Gemrot Skull). Bring fire res and activate the effigies
+
+[zona G3_8]
+HAZ: Find Apex of Filth and Molten Vault (grab both waypoints). Entrance is below the town
+VIGILA: Green drowning orbs block vision and kill you if you stay inside: keep moving
+INFO: Crawler ambush after the bridge; volatile enemies explode on death
+
+[zona G3_9]
+!HAZ: Kill Mektul: drops the Hammer of Kamasa; give it to Oswald to unlock the Reforging Bench
+VIGILA: ~4 minutes before molten gold floods the aqueduct. Bring fire res
+INFO: Mektul also drops a level 10 Uncut Skill Gem and an Artificer's Orb. Alts: bench already unlocked [?]
+
+[evento zona G3_9]
+!HAZ: Mektul -> Hammer of Kamasa -> Oswald = permanent Reforging Bench. Hurry: the gold is on a timer
+
+[zona G3_11]
+HAZ: Kill the Queen of Filth and grab the Temple Door Idol; then talk to Alva in town
+VIGILA: Stay close to her: if you back off she does her rolling attack. Avoid the cursed ground
+INFO: Cauldron Keeper: 3 mushrooms in the cauldron = quality flasks; sells caster gear
+
+[zona G3_12]
+VIGILA: Sunlight inside stacks burning: move through the shade between packs
+INFO: Ketzuli (fire): fireballs, black hole orb and lasers; you get a window after his charge
+HAZ: After the boss talk to Alva: portal to the past. Then the town Gateway to Utzaal
+
+[zona G3_14]
+!HAZ: Kill Vaal Goliaths (pot on shoulder) until a Sacrificial Heart drops: it's for Aggorat
+INFO: Viper Napuatzi is tough (poison, spears, meteors): level up/upgrade gear if you're stuck
+INFO: Chaos Statue: another Inscribed Ultimatum. Side doors: idols to sell to Oswald
+
+[evento zona G3_14]
+!HAZ: Get a Sacrificial Heart (Vaal Goliaths) before leaving: gives +2 passives in Aggorat
+
+[zona G3_16]
+!HAZ: Sacrificial altar (top right): place the Sacrificial Heart and stab it = +2 passives
+HAZ: The Black Chambers entrance is top left, up the long staircase
+
+[evento zona G3_16]
+!HAZ: Sacrificial Heart on the altar + Sacrificial Dagger = +2 passives. Don't move on without it
+
+[zona G3_17]
+VIGILA: Doryani: phase 1 flamethrower and lightning; <50% he mounts Doryani's Triumph (cold/fire lasers)
+VIGILA: Finishing the act gives -30% to all resistances (was -20%): check your gear
+HAZ: Go back to town, talk to Doryani (twice), Alva and The Hooded One -> Act 4
+
+[evento zona G3_17]
+!VIGILA: Doryani: lots of fire and lightning. Bring full flasks; after the act -30% to resistances

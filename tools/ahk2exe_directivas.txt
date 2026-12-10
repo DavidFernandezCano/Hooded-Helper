@@ -1,0 +1,13 @@
+; Directivas de compilación de Hooded Helper (Ahk2Exe).
+; Pégalas tal cual en HoodedHelper.ahk, justo debajo de "#Requires AutoHotkey v2.0".
+; Para AutoHotkey son comentarios (no cambian nada al ejecutar el .ahk); Ahk2Exe y tools/compilar.sh las leen.
+; Si el script no tiene ninguna, tools/compilar.sh usa las de este archivo.
+; La versión de aquí es la del programa (.exe); la de los consejos va aparte en data/version.txt (actualizador).
+;@Ahk2Exe-SetName Hooded Helper
+;@Ahk2Exe-SetProductName Hooded Helper
+;@Ahk2Exe-SetDescription Hooded Helper - consejero de leveling para Path of Exile 2
+;@Ahk2Exe-SetVersion 1.0.0
+;@Ahk2Exe-SetCompanyName Hooded Helper
+;@Ahk2Exe-SetCopyright Uso personal. No afiliado a Grinding Gear Games.
+;@Ahk2Exe-SetOrigFilename HoodedHelper.exe
+;@Ahk2Exe-SetMainIcon assets\icono.ico

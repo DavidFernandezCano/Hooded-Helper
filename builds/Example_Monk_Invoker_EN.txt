@@ -1,0 +1,79 @@
+# build: Ice Strike Invoker (example)
+# clase: Monk
+# ascendencia: Invoker
+# version: 0.5
+# autor: Hooded Helper (example)
+# fuente: format example based on public 0.5.5 guides (poe-vault, mmoso); not from a real PoB
+#
+# Tips for THIS build only. Resistances per act, boots, flasks, quest spirit and
+# rewards are already covered by the program. [?] = unconfirmed in the source.
+
+# ---------------------------------------------------------------- 1-13
+[clase Monk nivel 1-13]
+HAZ: Quarterstaff Strike + Tempest Bell on bosses; Falling Thunder to clear packs.
+HAZ: Ice Strike is the skill of the whole build: cut it once you have a worthwhile Uncut Skill Gem [?].
+HAZ: First spirit (Freythorn): Herald of Ice, so frozen enemies explode in a chain.
+COMPRA: Quarterstaff with attack speed and flat cold or physical damage: check vendors every visit.
+COMPRA: Gloves and rings with flat damage to attacks: they boost Ice Strike a lot early on.
+VIGILA: Ice Strike needs Dex: if you can't level the gem, take Dex on passives or rings.
+
+# ---------------------------------------------------------------- 14-25
+[clase Monk nivel 14-25]
+!HAZ: Ice Strike becomes your main skill; Tempest Bell is kept only for bosses and rares.
+HAZ: Every Uncut Skill Gem goes to Ice Strike: gem level 5 at level 14, 6 at 18 and 7 at 22.
+HAZ: Ice Strike supports: Concentrated Effect and Rapid Attacks; on Tempest Bell: Rage [?].
+HAZ: Act 2: cut Elemental Weakness or Freezing Mark and use them on bosses.
+COMPRA: Quarterstaff: attack speed > flat damage > % elemental damage with attacks.
+COMPRA: Flat damage runes in the staff (Artificer's Orb); later, % physical damage runes.
+COMPRA: Missing supports via trade with Instant Buyout: they're cheap and Ice Strike needs them now.
+VIGILA: Dex and Int: each gem level needs more attributes; check before spending the Uncut.
+
+[clase Monk acto 2]
+!HAZ: Sekhemas (1st ascendancy): take "I am the Blizzard…".
+INFO: Ascendancy order: Blizzard > …and I Shall Rage > Lead me through Grace… > Sunder my Enemies….
+
+[evento zona G2_13 clase Monk]
+!HAZ: Ascendancy: choose "I am the Blizzard…" (2 points).
+
+# ---------------------------------------------------------------- 26-40
+[clase Monk nivel 26-40]
+HAZ: Cut Shattering Palm and use it before Ice Strike on big packs: clears much faster [?].
+HAZ: Charged Staff needs a level 9 Uncut Skill Gem (character 31): use it before bosses [?].
+HAZ: Lesser Jeweller's Orb: the 3rd support goes to Ice Strike before any other gem.
+HAZ: Combat Frenzy with a level 8 Uncut Spirit Gem (character 26): builds charges on freeze.
+COMPRA: New quarterstaff around level 30-35 (trade, Instant Buyout): attack speed and flat cold.
+VIGILA: Herald of Ice + Combat Frenzy may not fit in 30 spirit: run both after Azak Bog.
+VIGILA: If you get one-shot in act 3, life and evasion before more damage.
+
+[clase Monk acto 3]
+!HAZ: Trial of Chaos (2nd ascendancy): take "…and I Shall Rage" (unlocks Unbound Avatar).
+
+[evento zona G3_10_Airlock, G3_10 clase Monk]
+!HAZ: Ascendancy: choose "…and I Shall Rage" (Unbound Avatar).
+
+[evento subida clase Monk nivel 31]
+!HAZ: Level 31: Ice Strike can now go to gem level 9; Charged Staff available [?].
+
+# ---------------------------------------------------------------- 41-55
+[clase Invoker nivel 41-55]
+HAZ: Ice Strike to gem level 11 (char 41) and 12 (char 46): still first in line for Uncut gems.
+HAZ: 4th support (Greater Jeweller's Orb) on Ice Strike: attack speed or crit [?].
+HAZ: Unbound Avatar: activate it on bosses and rare packs, not on lone enemies [?].
+COMPRA: Body armour with lots of evasion + energy shield: prepares Lead me through Grace….
+COMPRA: Helmet, gloves, boots: resistances, evasion/ES and life; then attack damage and crit.
+VIGILA: Attributes: Ice Strike 11-12 and supports need more Dex; fill the gap with rings or amulet.
+
+# ---------------------------------------------------------------- 56-65
+[clase Invoker nivel 56-65]
+!HAZ: 3rd ascendancy: "Lead me through Grace…" (spirit based on body armour evasion and ES).
+VIGILA: With Lead me through Grace… gear gives you no spirit [?]: don't pay for spirit on the amulet.
+COMPRA: Best evasion/ES body armour you can afford: it is both defence and spirit.
+COMPRA: Mapping quarterstaff: attack speed, flat cold/physical damage and crit (Instant Buyout).
+INFO: Ice Strike + Tempest Bell carry the build to ~level 70 with almost no gem changes.
+
+# ---------------------------------------------------------------- 66+
+[clase Invoker nivel 66+]
+HAZ: 4th ascendancy: "Sunder my Enemies…" once you have crit on weapon and passives.
+COMPRA: Endgame quarterstaff: attack speed, flat cold/physical, crit and +level to melee skills.
+COMPRA: Rings/amulet with flat damage to attacks, crit and whatever Dex you lack.
+VIGILA: No armour or block: roll away from telegraphed map boss hits.

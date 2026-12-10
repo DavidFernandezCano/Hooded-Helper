@@ -1,0 +1,69 @@
+@echo off
+rem ===========================================================================
+rem  tools\compilar.bat [entrada.ahk]  -  compilar Hooded Helper en Windows con Ahk2Exe oficial
+rem  Equivale a tools/compilar.sh (Linux/Wine). Genera dist\HoodedHelper\ y dist\HoodedHelper_v%ZIPVER%.zip
+rem
+rem  Requisitos: AutoHotkey v2 instalado (https://www.autohotkey.com) y Ahk2Exe (el instalador de AutoHotkey
+rem  lo descarga la primera vez que abres "Compile Script"; o descomprime Ahk2Exe de
+rem  https://github.com/AutoHotkey/Ahk2Exe/releases en "%ProgramFiles%\AutoHotkey\Compiler").
+rem  Si estan en otra carpeta: set AHK2EXE=...\Ahk2Exe.exe  y  set AHKBASE=...\AutoHotkey64.exe
+rem
+rem  Comando de compilacion (lo que hace este .bat, por si quieres lanzarlo a mano desde la carpeta del programa):
+rem    "%ProgramFiles%\AutoHotkey\Compiler\Ahk2Exe.exe" /in HoodedHelper.ahk /out dist\HoodedHelper\HoodedHelper.exe
+rem        /base "%ProgramFiles%\AutoHotkey\v2\AutoHotkey64.exe" /icon assets\icono.ico /silent verbose
+rem  Las directivas ;@Ahk2Exe-Set* (nombre, version...) las lee Ahk2Exe del script. Si el script aun no las
+rem  tiene, este .bat crea un envoltorio temporal con las de tools\ahk2exe_directivas.txt + #Include del script.
+rem ===========================================================================
+setlocal EnableExtensions
+set "HERE=%~dp0"
+pushd "%HERE%.."
+set "SRC=%CD%"
+if "%ZIPVER%"=="" set "ZIPVER=1.0"
+if "%AHK2EXE%"=="" set "AHK2EXE=%ProgramFiles%\AutoHotkey\Compiler\Ahk2Exe.exe"
+if "%AHKBASE%"=="" set "AHKBASE=%ProgramFiles%\AutoHotkey\v2\AutoHotkey64.exe"
+set "ENTRADA=%~1"
+if "%ENTRADA%"=="" set "ENTRADA=HoodedHelper.ahk"
+if not exist "%SRC%\%ENTRADA%" (
+  if exist "%SRC%\PoE2Consejero.ahk" ( echo No existe %ENTRADA%, uso PoE2Consejero.ahk & set "ENTRADA=PoE2Consejero.ahk" ) else ( echo ERROR: no encuentro %ENTRADA% & goto :error )
+)
+if not exist "%AHK2EXE%" ( echo ERROR: no encuentro Ahk2Exe en "%AHK2EXE%" & goto :error )
+if not exist "%AHKBASE%" ( echo ERROR: no encuentro AutoHotkey64.exe v2 en "%AHKBASE%" & goto :error )
+
+set "OUT=%SRC%\dist\HoodedHelper"
+if exist "%OUT%" rmdir /s /q "%OUT%"
+if exist "%SRC%\dist\HoodedHelper_v*.zip" del /q "%SRC%\dist\HoodedHelper_v*.zip"
+mkdir "%OUT%"
+
+rem --- directivas: si el script no tiene ;@Ahk2Exe-SetVersion, envoltorio temporal en la carpeta del programa
+set "IN=%SRC%\%ENTRADA%"
+findstr /b /i /c:";@Ahk2Exe-SetVersion" "%IN%" >nul
+if errorlevel 1 (
+  echo Directivas tomadas de tools\ahk2exe_directivas.txt
+  powershell -NoProfile -Command "$d = Get-Content -Encoding UTF8 '%HERE%ahk2exe_directivas.txt' | Where-Object { $_ -like ';@Ahk2Exe-*' }; $t = @('#Requires AutoHotkey v2.0') + $d + @('#Include %%A_ScriptDir%%\%ENTRADA%'); [IO.File]::WriteAllLines('%SRC%\_compilar_envoltorio.ahk', $t, (New-Object Text.UTF8Encoding $true))"
+  set "IN=%SRC%\_compilar_envoltorio.ahk"
+)
+
+echo Compilando %ENTRADA% ...
+"%AHK2EXE%" /in "%IN%" /out "%OUT%\HoodedHelper.exe" /base "%AHKBASE%" /icon "%SRC%\assets\icono.ico" /silent verbose
+set "RC=%ERRORLEVEL%"
+if exist "%SRC%\_compilar_envoltorio.ahk" del /q "%SRC%\_compilar_envoltorio.ahk"
+if not "%RC%"=="0" ( echo ERROR: Ahk2Exe ha fallado ^(codigo %RC%^) & goto :error )
+if not exist "%OUT%\HoodedHelper.exe" ( echo ERROR: no se ha generado el exe & goto :error )
+
+echo Copiando archivos ...
+copy /y "%SRC%\%ENTRADA%" "%OUT%\HoodedHelper.ahk" >nul
+for %%D in (lib consejos data builds assets) do if exist "%SRC%\%%D" robocopy "%SRC%\%%D" "%OUT%\%%D" /e /njh /njs /nfl /ndl /xf errores.txt zonas_desconocidas.txt frases_desconocidas.txt *.bak >nul
+for %%F in (LEEME.md config.ini mis_notas.txt) do if exist "%SRC%\%%F" copy /y "%SRC%\%%F" "%OUT%\" >nul
+
+echo Comprimiendo ...
+powershell -NoProfile -Command "Compress-Archive -Path '%OUT%' -DestinationPath '%SRC%\dist\HoodedHelper_v%ZIPVER%.zip' -Force"
+if errorlevel 1 ( echo ERROR al crear el zip & goto :error )
+echo.
+echo Hecho: %OUT%\HoodedHelper.exe
+echo        %SRC%\dist\HoodedHelper_v%ZIPVER%.zip
+popd
+exit /b 0
+
+:error
+popd
+exit /b 1

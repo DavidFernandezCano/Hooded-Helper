@@ -1,0 +1,122 @@
+# zonas.txt — PoE2 Consejero. UTF-8. Formato: ID|acto|nombre_en|nombre_es|nivel_area_aprox|notas
+# acto: 1..6, I1..I3 (interludios, se eliminan en 1.0), E (endgame), H (hideout). Map*/Hideout* se tratan por prefijo.
+# IDs: log real FullCampaign.txt (0.4) + repoe-fork/poe2 world_areas.json (0.5.5.10). Nombres ES: poe2db.tw/sp (cliente oficial).
+# nivel_area_aprox: nivel típico en una partida lineal (el real se lee de la línea "Generating level N area").
+G1_town|1|Clearfell Encampment|Campamento de Sierraclara|15|ciudad
+G1_1|1|The Riverbank|La orilla del río|1|
+G1_2|1|Clearfell|Sierraclara|2|Beira: +10% res. frío
+G1_3|1|Mud Burrow|Lodazal|3|
+G1_4|1|The Grelwood|El bosque singular|4|
+G1_5|1|The Red Vale|El valle rojo|5|
+G1_6|1|The Grim Tangle|El enredo sombrío|6|
+G1_7|1|Cemetery of the Eternals|Cementerio de los eternos|7|
+G1_8|1|Mausoleum of the Praetor|Mausoleo del pretor|8|
+G1_9|1|Tomb of the Consort|Tumba de la consorte|9|
+G1_10|1|Root Hollow|Gruta enraizada|15|
+G1_11|1|Hunting Grounds|Terrenos de caza|10|Crowbell: 2 pasivas
+G1_12|1|Freythorn|Villafrey|11|King in the Mists: +30 espíritu
+G1_13_1|1|Ogham Farmlands|Tierras de cultivo de Ogham|12|Una's Lute: 2 pasivas
+G1_13_2|1|Ogham Village|Pueblo de Ogham|13|Renly's Smithing Tools: Salvage Bench
+G1_14|1|The Manor Ramparts|Las murallas de la mansión|14|
+G1_15|1|Ogham Manor|Mansión de Ogham|15|Candlemass: +20 vida; jefe Count Geonor
+ExpeditionSubArea_Kalguur_Act1|1|Lost Catacombs|Catacumbas perdidas|12|0.5 subárea Expedition
+G2_town|2|The Ardura Caravan|La caravana de los ardura|32|ciudad
+G2_1|2|Vastiri Outskirts|Alrededores del Vastiri|16|
+G2_10_1|2|Mawdun Quarry|Cantera Mawdun|17|
+G2_10_2|2|Mawdun Mine|Mina Mawdun|18|
+G2_2|2|Traitor's Passage|El pasaje de la traidora|19|Balbala's Barya (Sekhemas)
+G2_3|2|The Halani Gates|Las puertas de Halani|20|
+G2_3a|2|The Halani Gates|Las puertas de Halani|20|variante (bloqueada)
+G2_3s|2|The Halani Gates|Las puertas de Halani|20|variante 0.5
+G2_4_1|2|Keth|Keth|21|Kabala: 2 pasivas
+G2_4_2|2|The Lost City|La ciudad perdida|22|
+G2_4_3|2|Buried Shrines|Santuarios enterrados|23|
+G2_6|2|Valley of the Titans|Valle de los titanes|24|altar reliquias: +1 charm
+G2_7|2|The Titan Grotto|La gruta del titán|25|
+G2_5_1|2|Mastodon Badlands|Páramo de los mastodontes|26|
+G2_5_2|2|The Bone Pits|La llanura de huesos|27|
+Abyss_Intro|2|Lightless Passage|Pasaje oscuro|22|
+Abyss_Hub|2|The Well of Souls|El pozo de las almas|22|
+Abyss_Depths1|2|Abyssal Depths|Profundidades abisales|22|
+Abyss_Depths2|2|Abyssal Depths|Profundidades abisales|22|
+Abyss_Depths3|2|Abyssal Depths|Profundidades abisales|22|
+G2_13|2|Trial of the Sekhemas|Prueba de las sekhemas|22|1ª ascendencia
+G2_8|2|Deshar|Deshar|28|Final Letter: 2 pasivas
+G2_8a|2|Deshar|Deshar|28|variante 0.5
+G2_9_1|2|Path of Mourning|Camino del luto|29|
+G2_9_2|2|The Spires of Deshar|Las torres de Deshar|30|Sisters of Garukhan: +10% res. rayo
+G2_11|2|The Dreadnought's Wake|La huella del acorazado|30|
+G2_12|2|Dreadnought|El Acorazado|31|jefe Jamanra (0.5)
+G2_12_1|2|The Dreadnought||31|ID 0.4 (en 0.5: G2_12)
+G2_12_2|2|Dreadnought Vanguard||32|ID 0.4; jefe Jamanra
+ExpeditionSubArea_Kalguur_Act2|2|Skull of the Titan|Calavera del titán|28|0.5 subárea Expedition
+G3_town|3|Ziggurat Encampment|Campamento del zigurat|44|ciudad
+G3_1|3|Sandswept Marsh|Ciénaga de arena|33|
+G3_3|3|Jungle Ruins|Ruinas de la jungla|34|Mighty Silverfist: 2 pasivas
+G3_2_1|3|Infested Barrens|Yermo infestado|35|
+G3_4|3|The Venom Crypts|Las criptas venenosas|35|Venom Draught: elegir bonus
+G3_7|3|The Azak Bog|El pantano de los azak|36|Ignagduk: +30 espíritu
+G3_5|3|Chimeral Wetlands|Humedales de las quimerinas|36|Xyclucian: Chimeral Inscribed Ultimatum
+G3_10_Airlock|3|The Temple of Chaos|El templo de Caos|38|2ª ascendencia
+G3_10|3|The Trial of Chaos|La Prueba de Caos|38|2ª ascendencia
+G3_6_1|3|Jiquani's Machinarium|Taller de máquinas de Jiquani|37|Blackjaw: +10% res. fuego
+G3_6_2|3|Jiquani's Sanctum|Santuario de Jiquani|38|
+G3_2_2|3|The Matlan Waterways|Los canales de Matlan|39|
+G3_8|3|The Drowned City|La ciudad sumergida|40|
+G3_9|3|The Molten Vault|La cámara fundida|41|Mektul: Reforging Bench
+G3_11|3|Apex of Filth|Ápice de la inmundicia|41|
+G3_12|3|Temple of Kopec|Templo de Kopec|42|
+G3_14|3|Utzaal|Utzaal|43|
+G3_15|3|Library of Kamasa|Biblioteca de Kamasa|43|
+G3_16|3|Aggorat|Aggorat|44|Sacrificial Heart: 2 pasivas
+G3_17|3|The Black Chambers|Las cámaras negras|45|jefe Doryani
+ExpeditionSubArea_Kalguur_Act3|3|Mystic Refuge|Refugio de los místicos|35|0.5 subárea Expedition
+G4_town|4|Kingsmarch|Marca del rey|53|ciudad
+G4_5_1|4|Abandoned Prison|Prisión abandonada|46|elegir +30% recuperación frasco
+G4_5_2|4|Solitary Confinement|Confinamiento solitario|47|
+G4_2_1|4|Kedge Bay|Bahía de las anclas|47|
+G4_2_2|4|Journey's End|El final del viaje|48|Omniphobia: 2 pasivas
+G4_7|4|Shrike Island|Isla de los alcaudones|48|
+G4_3_1|4|Whakapanu Island|Isla Whakapanu|49|Kaom's o Rakiata's Lesson
+G4_3_2|4|Singing Caverns|Cavernas melodiosas|50|
+G4_4_1|4|Eye of Hinekora|El ojo de Hinekora|49|Silent Hall: +5% maná
+G4_4_2|4|Halls of the Dead|Salones de los muertos|50|tatuajes: +5 atributo o +5% res.
+G4_1_1|4|Isle of Kin|Isla del clan|50|
+G4_4_3|4|Trial of the Ancestors|La prueba de los ancestros|51|Yama: 2 pasivas
+G4_1_2|4|Volcanic Warrens|Madrigueras volcánicas|51|
+G4_8a|4|Arastas|Arastas|52|
+G4_8b|4|Arastas|Arastas|52|
+G4_9_|4|Isle of Decay|Isla de putrefacción|53|
+G4_10|4|The Excavation|La excavación|52|
+G4_11_1a|4|Ngakanu|Ngakanu|53|
+G4_11_1b|4|Ngakanu|Ngakanu|53|
+G4_11_2|4|Heart of the Tribe|El corazón de la tribu|53|jefe Tavakai
+G4_13|4|Plunder's Point|Punta del botín|53|
+G4_14|4|Brinerot Cove|Cueva salmuera|53|
+ExpeditionSubArea_Kalguur_Act4|4|Deserted Post|Puesto abandonado|53|0.5 subárea Expedition
+P1_Town|I1|The Refuge|El refugio|64|ciudad [0.5] interludio
+P1_1|I1|Scorched Farmlands|Tierras de cultivo calcinadas|54|[0.5] interludio
+P1_2|I1|Stones of Serle|Las piedras de Serle|54|[0.5] interludio
+P1_3|I1|The Blackwood|El bosque negro|55|[0.5] interludio
+P1_4|I1|Holten|Holten|55|[0.5] interludio
+P1_5|I1|Wolvenhold|Fuerte de los lobos|56|[0.5] interludio; Oswin: 2 pasivas
+P1_6|I1|Holten Estate|Finca de Holten|56|[0.5] interludio
+P2_Town|I2|The Khari Bazaar|El bazar de Khari|64|ciudad [0.5] interludio
+P2_1|I2|The Khari Crossing|El cruce de Khari|58|[0.5] interludio; Akthi & Anundr: 2 pasivas; +5% vida
+P2_2|I2|Pools of Khatal|Estanques de Khatal|59|[0.5] interludio
+P2_3|I2|Sel Khari Sanctuary|Santuario de Sel Khari|59|[0.5] interludio
+P2_5|I2|The Galai Gates|Las puertas de Galai|60|[0.5] interludio
+P2_6|I2|Qimah|Qimah|60|[0.5] interludio; Seven Pillars
+P2_7|I2|Qimah Reservoir|Reservorio de Qimah|60|[0.5] interludio
+P3_Town|I3|The Glade|El claro|64|ciudad [0.5] interludio
+P3_1|I3|Ashen Forest|Bosque ceniciento|62|[0.5] interludio
+P3_2|I3|Kriar Village|Aldea de Kriar|62|[0.5] interludio; Lythara: +40 espíritu
+P3_3|I3|Glacial Tarn|Lago glacial|63|[0.5] interludio
+P3_4|I3|Howling Caves|Cavernas aulladoras|63|[0.5] interludio; Abominable Yeti: 2 pasivas
+P3_5|I3|Kriar Peaks|Las cumbres de Kriar|64|[0.5] interludio
+P3_6|I3|Etched Ravine|Desfiladero erosionado|64|[0.5] interludio
+P3_7|I3|The Cuachic Vault|La cámara Cuachic|64|[0.5] interludio
+G_Endgame_Town|E|The Ziggurat Refuge|El refugio del zigurat|65|ciudad
+Abyss_Boss1|E|Lightless Void|Vacío oscuro|79|
+Abyss_Boss2|E|Dark Domain|Dominio oscuro|79|
+Abyss_Pinnacle|E|The Well of Souls||79|pináculo Abyss
