@@ -3,12 +3,14 @@
 #Include %A_LineFile%\..\Tips.ahk
 #Include %A_LineFile%\..\GamePaths.ahk
 #Include %A_LineFile%\..\I18n.ahk
+#Include %A_LineFile%\..\BuildData.ahk
 ; =============================================================================
-; SettingsWindow.ahk — ventana "Ajustes y notas" de Hooded Helper (maqueta F)
+; SettingsWindow.ahk — ventana "Ajustes y notas" de Hooded Helper (v1.1: centrado en la build)
 ;
-;   sw := SettingsWindow(Map("misNotas", dir "\mis_notas.txt", "carpetaConsejos", dir "\consejos",
-;                            "configIni", dir "\config.ini", "clientLog", rutaDetectada), cfg)
-;   sw.OnSave := () => tips.Load()                 ; tras "Guardar y recargar"
+;   sw := SettingsWindow(Map("misNotas", dir "\mis_notas.txt", "configIni", dir "\config.ini",
+;                            "clientLog", rutaDetectada, "carpetaBuilds", dir "\builds"), cfg)
+;   (rutas["carpetaConsejos"] se acepta por compatibilidad y no se usa)
+;   sw.OnSave := () => tips.Load()                 ; tras "Guardar y recargar" (Mis notas)
 ;   sw.OnConfigSave := (cfg) => AplicarAjustes(cfg) ; tras "Guardar ajustes" (cfg ya escrito en config.ini)
 ;   sw.OnOpacityPreview := (panelPct, avisosPct) => ...   ; en vivo al mover los deslizadores de opacidad
 ;       (con "Atenuado" manda su valor como panelPct mientras se arrastra; al ocultar la ventana
@@ -21,7 +23,7 @@
 ;       (opcional; también se deshace al ocultar sin guardar)
 ;   Tarjetas de mascota: carpetas assets\mascota\<id>\ con info.ini ([general] nombre=) e icono.png;
 ;       sin ninguna, "Encapuchado" y "Pícaro". rutas["carpetaMascotas"] opcional (defecto <carpeta>\assets\mascota).
-;   Botones (callbacks sin argumentos; si no están asignados el botón solo avisa, nunca falla):
+;   Botones (callbacks; si no están asignados el botón solo avisa en el pie, nunca falla):
 ;   sw.OnCheckUpdates := () => ...   ; "Buscar actualizaciones ahora" (pestaña Más). Si la URL o la casilla
 ;       de [actualizacion] tienen cambios sin guardar, se guardan antes (solo esa sección) y se llama
 ;       a OnConfigSave. Con la URL vacía no se llama: se avisa de que están desactivadas.
@@ -31,42 +33,60 @@
 ;   sw.OnWizard := () => ...         ; "Volver a abrir el asistente de inicio" (Más)
 ;   sw.OnImportBuild := () => ...    ; "Importar build…" (pestaña Build). Tras importar, llama a
 ;       sw.RefreshBuilds() (o sw.SelectBuild(archivo) para dejarla elegida).
+;   sw.OnPreviewBuild := (ruta) => ...   ; "Vista previa" (Build): ruta completa del .json elegido en el
+;       desplegable (si no hay ninguna elegida no se llama: se avisa en el pie)
 ;   sw.OnAutostart := (activar) => ...   ; al guardar, si general.conWindows cambió (1 = crear el acceso
 ;       directo en la carpeta Inicio, 0 = quitarlo). Si lanza un error, conWindows vuelve al valor anterior.
 ;   sw.OnRegexChanged := () => ...  ; tras Añadir/Editar/Borrar en la pestaña Regex (se guarda al momento
 ;       solo la sección [regex] y antes se llama a OnConfigSave(cfg))
+;   --- pestaña Avisos ([avisos] de config.ini; límites de Config.RangosAvisos) ---
+;   sw.OnPlaceToasts := () => ...    ; "Colocar avisos…": el programa pone los avisos en modo arrastrar
+;   sw.OnToastPreset := (nombre) => ...  ; posiciones rápidas: "arriba-derecha" | "arriba-centro" |
+;       "derecha-centro" | "abajo-derecha" | "izquierda". Antes se manda OnToastPreview con la dirección
+;       que le toca (abajo-derecha -> "arriba"; las demás -> "abajo") y, si cambia la guardada, se guarda
+;       al momento solo avisos.direccion (+ OnConfigSave), porque la posición la guarda el programa ya.
+;   sw.OnToastPreview := (c) => ...  ; en vivo al tocar ancho / máximo / dirección / duraciones:
+;       c = Map("x", "y", "ancho", "maxVisibles", "direccion", "duracion", "duracionImportante")
+;       (x, y = los de cfg["avisos"], "" = automático). Al ocultar sin guardar, otra vez con lo guardado.
+;   sw.SetToastPos(x, y)  ; el programa avisa de que los avisos se movieron (arrastre / preset): actualiza
+;       avisos.x/y guardados y en edición SIN tocar el resto de cambios sin guardar
+;   --- pestaña Atajos: los de [atajos] + atajos.ocultarCon (teclas del juego separadas por comas, "M") ---
 ;   sw.RefreshRegex()    ; vuelve a leer data\regex.txt (Show lo hace solo). rutas["regexPresets"] opcional
 ;       (por defecto <carpeta de mis_notas.txt>\data\regex.txt)
-;   sw.Show("Ajustes")   ; "Mis notas" | "Ajustes" | "Build" | "Regex" | "Más" (o "mas") | "Estado"
+;   sw.Show("Ajustes")   ; "Mis notas" | "Ajustes" | "Atajos" | "Avisos" | "Build" | "Regex" | "Más" (o "mas") | "Estado"
 ;   sw.SetStatus(texto)  ; diagnóstico de la pestaña Estado
-;   sw.SetClientLog(ruta), sw.SetConfig(cfg), sw.Hide(), sw.IsVisible()
+;   sw.SetClientLog(ruta), sw.Hide(), sw.IsVisible()
+;   sw.SetConfig(cfg)    ; cfg nuevo desde el programa. Los cambios sin guardar de la ventana se conservan
+;       (solo se toman del cfg nuevo las claves que no se están editando)
 ;   sw.SetActiveBuild(archivo, auto)  ; build que el programa tiene activa ("" = ninguna; auto = elegida sola)
 ;   sw.RefreshBuilds()   ; vuelve a leer la carpeta de builds (Show lo hace solo)
+;   sw.SelectBuild(archivo)   ; elige en el desplegable (como el usuario; queda pendiente de guardar)
 ;
-; Pestaña Ajustes: Client.txt, atajos (incl. comercio), transparencia, Tamaño (general.escala con
-; botones Auto/100/125/150/200 y general.tamanoLetra con barra) y Mascota (general.mascota, mascotaAlto).
-; Ajustes también: Idioma (general.idioma) y tarjetas de mascota (general.mascotaPersonaje).
-; Más también: Arranque (general.conWindows, esperarJuego, cerrarConJuego).
-; Pestaña Regex: presets de data\regex.txt + [regex] del usuario, Copiar por fila, Añadir/Editar/Borrar,
-; casilla general.botonRegex.
-; Pestaña Más: Comercio (comercio.liga), Actualizaciones (actualizacion.url, actualizacion.auto),
-; Diagnóstico y asistente de inicio.
-; Pestaña Build: desplegable con "(ninguna)" + Tips.ListBuilds(rutas["carpetaBuilds"]) -> cfg general.build
-; (nombre de archivo), casilla general.buildAuto, "Abrir carpeta de builds" y "¿Cómo crear una build?"
-; (abre builds\COMO_CREAR_UNA_BUILD.md). Se guarda con "Guardar ajustes" -> OnConfigSave(cfg).
+; Pestaña Ajustes: Client.txt, Mascota (general.mascota, mascotaAlto, tarjetas mascotaPersonaje), Idioma
+; (general.idioma), transparencia, posición del panel y Tamaño (general.escala con Auto/100/125/150/200 y
+; general.tamanoLetra). Atajos: [atajos] con captura de teclas + ocultarCon. Avisos: general.avisos,
+; colocar / posiciones rápidas, ancho, máximo visibles, dirección y duraciones ([avisos]).
+; Pestaña Build: desplegable con "(ninguna)" + BuildData.ListBuilds(rutas["carpetaBuilds"]) (builds\*.json)
+; -> general.build (nombre de archivo), ficha (nombre, clase/ascendencia, autor, versión, fuente con enlace,
+; error en rojo si no es válida), casilla general.buildAuto, Importar build…, Vista previa, Abrir carpeta,
+; Actualizar lista y ¿Cómo crear una build? (builds\COMO_CREAR_UNA_BUILD.md o HOW_TO_CREATE_A_BUILD.md
+; según el idioma). Se guarda con "Guardar ajustes" -> OnConfigSave(cfg).
 ; rutas["carpetaBuilds"] es opcional: por defecto, la carpeta de mis_notas.txt + "\builds".
+; Regex: presets de data\regex.txt + [regex] del usuario. Más: comercio.liga, actualizaciones,
+; arranque (general.conWindows, esperarJuego, cerrarConJuego), diagnóstico y asistente.
 ;
 ; Ventana normal de Windows (no overlay): tema oscuro, barra de título oscura (DWM),
 ; pestañas dibujadas con Text, botones planos (Text con borde). Ctrl+S guarda la
 ; pestaña actual, Ctrl+Tab cambia de pestaña, Esc cierra. cfg = Map de Maps de Config.ahk.
 ; Los callbacks se guardan como propiedades: se llaman como función, sin "this".
+; Textos: lang\<idioma>_ajustes.ini y lang\<idioma>_settings2.ini (claves "ajustes.*").
 ; =============================================================================
 
 class SettingsWindow {
     static C := {bg: "101012", barra: "16161a", campo: "0b0b0d", borde: "2c2c30", btn: "1c1c20",
         btnBorde: "3a3a40", txt: "e8e6e3", txt2: "b8b4ad", txt3: "a9a59e", tenue: "8f8a83",
         oro: "e0b56a", verde: "7cc47f", naranja: "f0a35e", rojo: "ff7a6b", azul: "9fb4c8", lila: "c9a8ff"}
-    static Pestanas := ["Mis notas", "Ajustes", "Build", "Regex", "Más", "Estado"]
+    static Pestanas := ["Mis notas", "Ajustes", "Atajos", "Avisos", "Build", "Regex", "Más", "Estado"]
     static W := 900
     static H := 680
     static AtajosInfo := [
@@ -76,13 +96,20 @@ class SettingsWindow {
         ["ajustes", "Abrir esta ventana", "Esta ventana"],
         ["masOpaco", "Panel más opaco (+5 %)", "Más opaco"],
         ["menosOpaco", "Panel menos opaco (−5 %)", "Menos opaco"],
-        ["comercio", "Comercio del consejo de COMPRA", "Comercio"]]
-    static TabClaves := Map("Mis notas", "notas", "Ajustes", "ajustes", "Build", "build", "Regex", "regex",
-        "Más", "mas", "Estado", "estado")
+        ["comercio", "Comercio de la siguiente base de la build", "Comercio"]]
+    static TabClaves := Map("Mis notas", "notas", "Ajustes", "ajustes", "Atajos", "atajos", "Avisos", "avisos",
+        "Build", "build", "Regex", "regex", "Más", "mas", "Estado", "estado")
+    ; Posiciones rápidas de los avisos (nombre que recibe OnToastPreset) y dónde se dibujan en la
+    ; miniatura de la pantalla (fracciones 0-1 del hueco libre: x, y)
+    static PresetsAvisos := [["arriba-derecha", 1, 0], ["arriba-centro", 0.5, 0], ["derecha-centro", 1, 0.5],
+        ["abajo-derecha", 1, 1], ["izquierda", 0, 0.5]]
+    static AvisosDef := Map("x", "", "y", "", "ancho", 340, "maxVisibles", 3, "direccion", "abajo",
+        "duracion", 8, "duracionImportante", 15)
     ; Textos: I18n.T("ajustes.<clave>") (lang\es_ajustes.ini, lang\en_ajustes.ini)
     static L(k, args*) => I18n.T("ajustes." k, args*)
     _L(k, args*) => I18n.T("ajustes." k, args*)
-    static Callbacks := ["OnCheckUpdates", "OnDiagnostico", "OnWizard", "OnImportBuild", "OnAutostart", "OnRegexChanged"]
+    static Callbacks := ["OnCheckUpdates", "OnDiagnostico", "OnWizard", "OnImportBuild", "OnAutostart", "OnRegexChanged",
+        "OnPreviewBuild", "OnPlaceToasts", "OnToastPreset", "OnToastPreview"]
 
     __New(rutas, cfg) {
         this.rutas := rutas
@@ -101,11 +128,15 @@ class SettingsWindow {
             this.rutas["regexPresets"] := dirBase "\data\regex.txt"
         this.rxPresets := Config.LeerPresetsRegex(this.rutas["regexPresets"])
         this.rxFilas := [], this.rxSel := 0, this.rxOff := 0
-        this.builds := []                 ; Tips.ListBuilds de la carpeta de builds
+        this.builds := []                 ; BuildData.ListBuilds de la carpeta de builds (*.json)
+        this.bdResumenCache := Map()      ; ruta -> [fecha, texto del resumen]
         this.ddItems := []                ; builds en el orden del desplegable (sin "(ninguna)")
         this.buildActiva := "", this.buildActivaAuto := false
-        this.cfg := Config.Normalize(Config.Clone(cfg))
+        this.cfg := SettingsWindow._Completar(Config.Normalize(Config.Clone(cfg)))
         this.edit := Config.Clone(this.cfg)          ; ajustes en edición (pestaña Ajustes)
+        this.ultimoAvisos := ""                       ; última vista previa de avisos enviada
+        this.avPreset := ""                           ; última posición rápida pulsada (se resalta)
+        this._enPreset := false
         this.OnSave := (*) => 0
         this.OnConfigSave := (*) => 0
         this.OnOpacityPreview := (*) => 0
@@ -132,7 +163,7 @@ class SettingsWindow {
         this._valFn := ObjBindMethod(this, "_ValidarAhora")
         this.lang := I18n.Lang                ; idioma con el que se construyó la ventana
         OnMessage(0x020A, ObjBindMethod(this, "_RxRueda"))     ; WM_MOUSEWHEEL (lista de regex)
-        this.builds := Tips.ListBuilds(this.rutas["carpetaBuilds"])
+        this.builds := BuildData.ListBuilds(this.rutas["carpetaBuilds"])
         this._Construir()
         this._CargarNotas()
         this._CargarAjustesEnControles()
@@ -174,6 +205,9 @@ class SettingsWindow {
             this._PreviewMascota(this.cfg)
         if (this.ultimoPersonaje != "" && this.ultimoPersonaje != g["mascotaPersonaje"])
             this._PreviewPersonaje(g["mascotaPersonaje"])
+        ; avisos: si se previsualizó un formato sin guardar, volver al guardado
+        if (this.ultimoAvisos != "" && this.ultimoAvisos != SettingsWindow._ClaveAvisos(this.cfg["avisos"]))
+            this._PreviewAvisos(this.cfg)
         this.g.Hide()
     }
 
@@ -260,17 +294,47 @@ class SettingsWindow {
         this._ActualizarEstadoLog()
     }
 
+    ; cfg nuevo desde el programa. Lo que el usuario está cambiando en la ventana (clave distinta de la
+    ; guardada) se conserva; el resto se toma del cfg nuevo. [regex] se guarda al momento: se toma entero.
     SetConfig(cfg) {
-        this.cfg := Config.Normalize(Config.Clone(cfg))
-        this.edit := Config.Clone(this.cfg)
+        this._CancelarCaptura()
+        nuevo := SettingsWindow._Completar(Config.Normalize(Config.Clone(cfg)))
+        this._LeerControlesAjustes()
+        edit := Config.Clone(nuevo)
+        for sec, m in this.edit {
+            if (sec = "regex" || !IsObject(m) || !this.cfg.Has(sec) || !edit.Has(sec))
+                continue
+            for k, v in m
+                if (!this.cfg[sec].Has(k) || String(this.cfg[sec][k]) !== String(v))
+                    edit[sec][k] := v
+        }
+        if (!this._enPreset && (String(nuevo["avisos"]["x"]) != String(this.cfg["avisos"]["x"])
+                || String(nuevo["avisos"]["y"]) != String(this.cfg["avisos"]["y"])))
+            this.avPreset := ""                     ; movidos a mano: ya no están en una posición rápida
+        this.cfg := nuevo
+        this.edit := edit
         this._CargarAjustesEnControles()
         this._RxCargar()
         this._ActualizarResumen()
     }
 
+    ; El programa movió los avisos (arrastre o posición rápida) y ya guardó x, y: se apuntan como
+    ; guardados y en edición sin tocar el resto de cambios pendientes.
+    SetToastPos(x, y) {
+        f(v) => RegExMatch(Trim(String(v)), "^-?\d+$") ? Integer(Trim(String(v))) : ""
+        x := f(x), y := f(y)
+        if (!this._enPreset && (String(x) != String(this.cfg["avisos"]["x"]) || String(y) != String(this.cfg["avisos"]["y"])))
+            this.avPreset := ""
+        for c in [this.cfg, this.edit]
+            c["avisos"]["x"] := x, c["avisos"]["y"] := y
+        this._PintarAvisos()
+        this._MarcarAjustes()
+    }
+
     ; Vuelve a leer la carpeta de builds y rellena el desplegable (conserva la elección en edición)
     RefreshBuilds() {
-        this.builds := Tips.ListBuilds(this.rutas["carpetaBuilds"])
+        this.builds := BuildData.ListBuilds(this.rutas["carpetaBuilds"])
+        this.bdResumenCache := Map()
         this._CargarBuilds()
     }
 
@@ -328,7 +392,14 @@ class SettingsWindow {
             }
             vistos[StrLower(hk)] := this._L("atajoCorto." info[1])
         }
-        nuevo := Config.Normalize(Config.Clone(this.edit))
+        mal := SettingsWindow.TeclasOcultarInvalidas(this.edit["atajos"]["ocultarCon"])
+        if (mal != "") {
+            this._MsgAjustes(this._L("msg.ocultarMal", mal), SettingsWindow.C.rojo)
+            this._PintarOcultar()
+            return false
+        }
+        this.edit["atajos"]["ocultarCon"] := SettingsWindow.NormTeclasOcultar(this.edit["atajos"]["ocultarCon"])
+        nuevo := SettingsWindow._Completar(Config.Normalize(Config.Clone(this.edit)))
         if (this.rutas["configIni"] != "" && !Config.Save(this.rutas["configIni"], nuevo)) {
             this._MsgAjustes(this._L("msg.noIni"), SettingsWindow.C.rojo)
             return false
@@ -351,6 +422,10 @@ class SettingsWindow {
         this.cfg := nuevo
         this.edit := Config.Clone(nuevo)
         this._PintarCasillas()
+        this._PintarAvisos()
+        this._PintarOcultar()
+        this.edOcultar.Value := nuevo["atajos"]["ocultarCon"]
+        this.ultimoAvisos := SettingsWindow._ClaveAvisos(nuevo["avisos"])   ; el programa aplica lo guardado
         cb := this.OnConfigSave
         try cb(Config.Clone(nuevo))
         catch as e {
@@ -400,6 +475,72 @@ class SettingsWindow {
         else if RegExMatch(hk, "i)^numpad(.+)$", &m)
             hk := "Num " m[1]
         return mods hk
+    }
+
+    ; atajos.ocultarCon: "m, i ,m" -> "M,I" (como Config.Normalize; sin vacíos ni repetidas)
+    static NormTeclasOcultar(t) {
+        out := "", vistas := Map()
+        vistas.CaseSense := false
+        for k in StrSplit(String(t), ",", " `t") {
+            if (k = "" || vistas.Has(k))
+                continue
+            vistas[k] := 1
+            out .= (out = "" ? "" : ",") (StrLen(k) = 1 ? StrUpper(k) : k)
+        }
+        return out
+    }
+
+    ; Teclas de atajos.ocultarCon que AutoHotkey no reconoce, separadas por ", " ("" = todas bien).
+    ; Se admiten modificadores delante (^ ! + # < > *), aunque lo normal es una tecla sola.
+    static TeclasOcultarInvalidas(t) {
+        mal := ""
+        for k in StrSplit(String(t), ",", " `t") {
+            if (k = "")
+                continue
+            base := RegExReplace(k, "^[\^!+#<>*~$]+")
+            if (base = "" || GetKeyName(base) = "")
+                mal .= (mal = "" ? "" : ", ") k
+        }
+        return mal
+    }
+
+    ; Añade lo que pueda faltar a un cfg (versiones de Config sin [avisos] u ocultarCon) y pasa las
+    ; claves antiguas posicion.avisosX/avisosY a avisos.x/y si estas están vacías
+    static _Completar(cfg) {
+        if !cfg.Has("atajos") || !IsObject(cfg["atajos"])
+            cfg["atajos"] := Map()
+        if !cfg["atajos"].Has("ocultarCon")
+            cfg["atajos"]["ocultarCon"] := "M"
+        if !cfg.Has("avisos") || !IsObject(cfg["avisos"])
+            cfg["avisos"] := Map()
+        av := cfg["avisos"]
+        for k, v in SettingsWindow.AvisosDef
+            if !av.Has(k)
+                av[k] := v
+        if (cfg.Has("posicion") && IsObject(cfg["posicion"]) && av["x"] = "" && av["y"] = "") {
+            p := cfg["posicion"]
+            if (p.Has("avisosX") && p.Has("avisosY") && p["avisosX"] != "" && p["avisosY"] != "")
+                av["x"] := p["avisosX"], av["y"] := p["avisosY"]
+        }
+        return cfg
+    }
+
+    ; Rango [min, max] de una clave de [avisos] (Config.RangosAvisos)
+    static RangoAvisos(k) {
+        def := Map("ancho", [260, 460], "maxVisibles", [1, 6], "duracion", [3, 60], "duracionImportante", [3, 120])
+        try {
+            if Config.RangosAvisos.Has(k)
+                return Config.RangosAvisos[k]
+        }
+        return def[k]
+    }
+
+    ; Texto que identifica el formato de los avisos (sin la posición): para saber si hay que deshacer
+    static _ClaveAvisos(av) {
+        s := ""
+        for k in ["ancho", "maxVisibles", "direccion", "duracion", "duracionImportante"]
+            s .= k "=" (av.Has(k) ? av[k] : "") ";"
+        return s
     }
 
     ; Valida el texto de mis_notas con el mismo criterio que Tips.ahk
@@ -463,6 +604,8 @@ class SettingsWindow {
 
         this._ConstruirNotas()
         this._ConstruirAjustes()
+        this._ConstruirAtajos()
+        this._ConstruirAvisos()
         this._ConstruirBuild()
         this._ConstruirRegex()
         this._ConstruirMas()
@@ -515,8 +658,8 @@ class SettingsWindow {
             y += 19
         }
         y += 6
-        this._Txt(G, "x" x " y" y " w" w " h32", this._L("notas.comentario"), 12, C.txt3)
-        y += 32
+        this._Txt(G, "x" x " y" y " w" w " h48", this._L("notas.comentario"), 12, C.txt3)
+        y += 50
         this._Txt(G, "x" x " y" y " w" w " h32", this._L("notas.lila"), 12, C.lila)
 
         ; ---- columna 3: resumen de ajustes ----
@@ -569,7 +712,7 @@ class SettingsWindow {
         y0 := 55
         this.sliders := Map()
         this.checks := Map()
-        ; ---- columna izquierda: Client.txt y atajos ----
+        ; ---- columna izquierda: Client.txt, mascota e idioma ----
         x := 14, w := 520
         this._Txt(G, "x" x " y" y0 " w" w " h18", "Client.txt", 13, C.oro, C.bg, 600)
         this._Txt(G, "x" x " y" (y0 + 26) " w" w " h16",
@@ -583,27 +726,8 @@ class SettingsWindow {
         this.ajLogIcono := this._Txt(G, "x" x " y" (y0 + 80) " w16 h18", "✓", 12, C.verde, C.bg, 700, "Segoe UI Symbol")
         this.ajLog := this._Txt(G, "x" (x + 18) " y" (y0 + 80) " w" (w - 18) " h18", "", 12, C.verde)
 
-        y := y0 + 112
-        this._Txt(G, "x" x " y" y " w" w " h18", this._L("atajos"), 13, C.oro, C.bg, 600)
-        y += 23
-        this.ajAyuda := this._Txt(G, "x" x " y" y " w" w " h16",
-            this._L("aj.atajosAyuda"), 12, C.txt3)
-        y += 23
-        this.ajAtajos := Map()
-        d := Config.Defaults()["atajos"]
-        for info in SettingsWindow.AtajosInfo {
-            this._Txt(G, "x" x " y" y " w250 h27 0x200", this._L("atajo." info[1]), 12, C.txt)
-            caja := this._Caja(G, x + 256, y, 150, 27, "", "Consolas")
-            caja.texto.OnEvent("Click", this._Cb("_CapturarAtajo", info[1]))
-            this.ajAtajos[info[1]] := caja
-            this._Txt(G, "x" (x + 414) " y" y " w106 h27 0x200", SettingsWindow.HotkeyTexto(d[info[1]]), 12, C.tenue)
-            y += 30
-        }
-        this._Txt(G, "x" x " y" (y + 4) " w" w " h17",
-            this._L("aj.atajosNota"), 12, C.tenue)
-
-        ; ---- Mascota (debajo de los atajos) ----
-        y += 37
+        ; ---- Mascota ----
+        y := y0 + 118
         this._Txt(G, "x" x " y" y " w" w " h18", this._L("aj.mascota"), 13, C.oro, C.bg, 600)
         y += 23
         ; una tarjeta por mascota (icono + nombre), hasta 4 en la fila
@@ -620,7 +744,21 @@ class SettingsWindow {
         this._Casilla(G, x, y + 2, "mascota", this._L("aj.mostrarla"), 160)
         this._Deslizador(G, x + 200, y, "mascotaAlto", this._L("aj.tamano"), "px", 4, 60, 40)
 
-        ; ---- columna derecha: transparencia y overlay ----
+        ; ---- Idioma ----
+        y += 52
+        this._Txt(G, "x" x " y" y " w" w " h18", this._L("aj.idioma"), 13, C.oro, C.bg, 600)
+        y += 23
+        this._Txt(G, "x" x " y" y " w70 h27 0x200", this._L("aj.textos"), 12, C.txt)
+        this.idiomaSeg := Map()
+        sx := x + 72, sw := (w - 72 - 2 * 3) // 3
+        for i, v in [["auto", this._L("auto")], ["es", "Español"], ["en", "English"]] {
+            this.idiomaSeg[v[1]] := this._Segmento(G, sx, y, (i = 3 ? x + w - sx : sw), 27, v[2], "_ElegirIdioma", v[1])
+            sx += sw + 3
+        }
+        y += 31
+        this.ajIdiomaAyuda := this._Txt(G, "x" (x + 72) " y" y " w" (w - 72) " h17", "", 12, C.tenue)
+
+        ; ---- columna derecha: transparencia, posición del panel y tamaño ----
         this._Rect(G, 552, y0, 1, H - 66 - y0, C.borde)
         x := 567, w := 319
         this._Txt(G, "x" x " y" y0 " w" w " h18", this._L("aj.transparencia"), 13, C.oro, C.bg, 600)
@@ -640,20 +778,18 @@ class SettingsWindow {
         this.ajSegEtq2 := this._Txt(G, "x" (x + 210) " y" y " w" (w - 210) " h26 0x200", this._L("aj.sinEventos"), 12, C.txt3)
         y += 32
         this._Deslizador(G, x, y, "opacidadAtenuada", this._L("aj.atenuado"))
-        y += 40
-        this._Casilla(G, x, y, "avisos", this._L("aj.mostrarAvisos"))
-        y += 24
-        this.ajAvisosAyuda := this._Txt(G, "x" (x + 28) " y" y " w" (w - 28) " h17", "", 12, C.tenue)
 
-        y += 27
-        this._Txt(G, "x" x " y" y " w70 h17", this._L("aj.posicion"), 12, C.txt2)
-        this.ajPos := this._Txt(G, "x" (x + 70) " y" y " w" (w - 70) " h17", "", 12, C.txt3)
+        ; ---- Posición del panel (la de los avisos está en su pestaña) ----
+        y += 44
+        this._Txt(G, "x" x " y" y " w" w " h18", this._L("aj.posPanelTit"), 13, C.oro, C.bg, 600)
+        y += 23
+        this.ajPos := this._Txt(G, "x" x " y" y " w" w " h17", "", 12, C.txt3)
         y += 22
-        this._Boton(G, x, y, 170, 26, this._L("aj.resetPos"), false, "_ResetPos")
-        this.ajPosAyuda := this._Txt(G, "x" (x + 180) " y" (y - 3) " w" (w - 180) " h32", "", 12, C.tenue)
+        this._Boton(G, x, y, 150, 26, this._L("aj.resetPos"), false, "_ResetPos")
+        this.ajPosAyuda := this._Txt(G, "x" (x + 160) " y" (y - 3) " w" (w - 160) " h32", "", 12, C.tenue)
 
         ; ---- Tamaño ----
-        y += 41
+        y += 44
         this._Txt(G, "x" x " y" y " w" w " h18", this._L("aj.tamano"), 13, C.oro, C.bg, 600)
         y += 23
         this._Txt(G, "x" x " y" y " w70 h27 0x200", this._L("aj.escala"), 12, C.txt)
@@ -669,20 +805,6 @@ class SettingsWindow {
         y += 21
         this._Deslizador(G, x, y, "tamanoLetra", this._L("aj.letra"))
 
-        ; ---- Idioma ----
-        y += 43
-        this._Txt(G, "x" x " y" y " w" w " h18", this._L("aj.idioma"), 13, C.oro, C.bg, 600)
-        y += 23
-        this._Txt(G, "x" x " y" y " w70 h27 0x200", this._L("aj.textos"), 12, C.txt)
-        this.idiomaSeg := Map()
-        sx := x + 72, sw := (w - 72 - 2 * 3) // 3
-        for i, v in [["auto", this._L("auto")], ["es", "Español"], ["en", "English"]] {
-            this.idiomaSeg[v[1]] := this._Segmento(G, sx, y, (i = 3 ? x + w - sx : sw), 27, v[2], "_ElegirIdioma", v[1])
-            sx += sw + 3
-        }
-        y += 31
-        this.ajIdiomaAyuda := this._Txt(G, "x" (x + 72) " y" y " w" (w - 72) " h17", "", 12, C.tenue)
-
         ; ---- pie ----
         this.ajStatus := this._Txt(G, "x14 y" (H - 51) " w520 h51 0x200", "", 12, C.txt3, C.barra)
         bx := SettingsWindow.W - 14 - 160
@@ -691,12 +813,140 @@ class SettingsWindow {
         this._Boton(G, bx, H - 41, 170, 30, this._L("aj.defecto"), false, "_ValoresDefecto")
     }
 
-    ; Deslizador oscuro: etiqueta, [−], barra arrastrable, [+] y valor (clave de [general] con rango en
-    ; Config.Rangos). Ancho total = we + 207 + wv (319 con los valores por defecto).
+    ; Pestaña Atajos: los de [atajos] (captura de teclas) y atajos.ocultarCon (teclas del juego)
+    _ConstruirAtajos() {
+        C := SettingsWindow.C, G := "Atajos", H := SettingsWindow.H
+        y0 := 55
+        x := 14, w := 520
+        this._Txt(G, "x" x " y" y0 " w" w " h18", this._L("atajos"), 13, C.oro, C.bg, 600)
+        y := y0 + 23
+        this.ajAyuda := this._Txt(G, "x" x " y" y " w" w " h16",
+            this._L("aj.atajosAyuda"), 12, C.txt3)
+        y += 23
+        this.ajAtajos := Map()
+        d := Config.Defaults()["atajos"]
+        this._Txt(G, "x" (x + 414) " y" (y - 1) " w106 h16", this._L("at.porDefecto"), 11, C.tenue)
+        y += 16
+        for info in SettingsWindow.AtajosInfo {
+            this._Txt(G, "x" x " y" y " w250 h27 0x200", this._L("atajo." info[1]), 12, C.txt)
+            caja := this._Caja(G, x + 256, y, 150, 27, "", "Consolas")
+            caja.texto.OnEvent("Click", this._Cb("_CapturarAtajo", info[1]))
+            this.ajAtajos[info[1]] := caja
+            this._Txt(G, "x" (x + 414) " y" y " w106 h27 0x200", SettingsWindow.HotkeyTexto(d[info[1]]), 12, C.tenue)
+            y += 30
+        }
+        this._Txt(G, "x" x " y" (y + 4) " w" w " h17",
+            this._L("aj.atajosNota"), 12, C.tenue)
+        y += 34
+        this._Txt(G, "x" x " y" y " w" w " h50", this._L("at.donde"), 12, C.txt3)
+
+        ; ---- columna derecha: ocultar al abrir paneles del juego ----
+        this._Rect(G, 552, y0, 1, H - 66 - y0, C.borde)
+        x := 567, w := 319
+        this._Txt(G, "x" x " y" y0 " w" w " h18", this._L("at.ocultarTit"), 13, C.oro, C.bg, 600)
+        y := y0 + 26
+        this._Txt(G, "x" x " y" y " w" w " h16", this._L("at.ocultarEtq"), 12, C.txt2)
+        y += 20
+        this.edOcultar := this._CajaEdit(G, x, y, w, 28, "-Multi", 5, 8)
+        this.edOcultar.OnEvent("Change", (*) => (this._PintarOcultar(), this._MarcarAjustes()))
+        DllCall("SendMessage", "ptr", this.edOcultar.Hwnd, "uint", 0x1501, "ptr", 1, "str", "M")
+        y += 32
+        this.atOcultarEstado := this._Txt(G, "x" x " y" y " w" w " h34", "", 12, C.tenue)
+        y += 40
+        for l in [this._L("at.ocultar1"), this._L("at.ocultar2"), this._L("at.ocultar3")] {
+            this._Txt(G, "x" x " y" y " w12 h17", "·", 12, C.oro, C.bg, 700)
+            this._Txt(G, "x" (x + 12) " y" y " w" (w - 12) " h50", l, 12, C.txt3)
+            y += 54
+        }
+        this._Txt(G, "x" x " y" (y + 2) " w" w " h34", this._L("at.ocultarEj"), 12, C.tenue)
+
+        ; ---- pie ----
+        this.atStatus := this._Txt(G, "x14 y" (H - 51) " w520 h51 0x200", "", 12, C.txt3, C.barra)
+        bx := SettingsWindow.W - 14 - 160
+        this._Boton(G, bx, H - 41, 160, 30, this._L("guardarAjustes"), true, "_BotonGuardarAjustes", 0xE74E)
+    }
+
+    ; Pestaña Avisos: mostrar, formato (ancho, máximo, dirección, duraciones) y posición
+    _ConstruirAvisos() {
+        C := SettingsWindow.C, G := "Avisos", H := SettingsWindow.H
+        y0 := 55
+        ; ---- columna izquierda: mostrar y formato ----
+        x := 14, w := 520
+        this._Txt(G, "x" x " y" y0 " w" w " h18", this._L("av.titulo"), 13, C.oro, C.bg, 600)
+        y := y0 + 25
+        this._Casilla(G, x, y, "avisos", this._L("aj.mostrarAvisos"), 480)
+        y += 24
+        this.ajAvisosAyuda := this._Txt(G, "x" (x + 28) " y" y " w" (w - 28) " h17", "", 12, C.tenue)
+
+        y += 38
+        this._Txt(G, "x" x " y" y " w" w " h18", this._L("av.formato"), 13, C.oro, C.bg, 600)
+        y += 26
+        we := 160, wv := 54
+        this._Deslizador(G, x, y, "avisos.ancho", this._L("av.ancho"), "px", 10, we, wv, SettingsWindow.RangoAvisos("ancho"))
+        y += 34
+        this._Deslizador(G, x, y, "avisos.maxVisibles", this._L("av.max"), "", 1, we, wv, SettingsWindow.RangoAvisos("maxVisibles"))
+        y += 34
+        this._Txt(G, "x" x " y" y " w" we " h27 0x200", this._L("av.direccion"), 12, C.txt)
+        this.dirSeg := Map()
+        sx := x + we + 2, sw := (207 + wv - 2 - 3) // 2
+        for i, v in [["abajo", this._L("av.abajo")], ["arriba", this._L("av.arriba")]] {
+            this.dirSeg[v[1]] := this._Segmento(G, sx, y, sw, 27, v[2], "_ElegirDireccion", v[1])
+            sx += sw + 3
+        }
+        y += 34
+        this._Deslizador(G, x, y, "avisos.duracion", this._L("av.duracion"), " s", 1, we, wv, SettingsWindow.RangoAvisos("duracion"))
+        y += 34
+        this._Deslizador(G, x, y, "avisos.duracionImportante", this._L("av.duracionImp"), " s", 1, we, wv,
+            SettingsWindow.RangoAvisos("duracionImportante"))
+        y += 38
+        this._Txt(G, "x" x " y" y " w" w " h34", this._L("av.vivo"), 12, C.tenue)
+        y += 40
+        this._Txt(G, "x" x " y" y " w" w " h17", this._L("av.opacidad"), 12, C.tenue)
+
+        ; ---- columna derecha: posición ----
+        this._Rect(G, 552, y0, 1, H - 66 - y0, C.borde)
+        x := 567, w := 319
+        this._Txt(G, "x" x " y" y0 " w" w " h18", this._L("av.posicion"), 13, C.oro, C.bg, 600)
+        y := y0 + 26
+        this.btnColocar := this._Boton(G, x, y, w, 30, this._L("av.colocar"), false, "_BotonColocarAvisos", 0xE7C2)
+        y += 34
+        this._Txt(G, "x" x " y" y " w" w " h32", this._L("av.colocarAyuda"), 12, C.tenue)
+        y += 40
+        this._Txt(G, "x" x " y" y " w" w " h17", this._L("av.rapidas"), 12, C.txt2)
+        y += 21
+        ; miniatura de la pantalla con las 5 posiciones rápidas (clic = OnToastPreset)
+        mw := w, mh := 172
+        this._Marco(G, x, y, mw, mh, C.btnBorde)
+        this._Rect(G, x + 1, y + 1, mw - 2, mh - 2, C.campo)
+        this.avSpots := Map()
+        pw := 94, ph := 28, m := 8          ; 94 px: el de arriba-centro y el de arriba-derecha no se tocan
+        for pr in SettingsWindow.PresetsAvisos {
+            px := x + m + Round((mw - 2 * m - pw) * pr[2]), py := y + m + Round((mh - 2 * m - ph) * pr[3])
+            marco := this._Marco(G, px, py, pw, ph, C.btnBorde)
+            t := this._Txt(G, Format("x{} y{} w{} h{} 0x200 Center", px + 1, py + 1, pw - 2, ph - 2),
+                this._L("av.p." pr[1]), 11, C.txt, C.btn, 600)
+            t.OnEvent("Click", this._Cb("_PresetAvisos", pr[1]))
+            this.avSpots[pr[1]] := {texto: t, marco: marco}
+        }
+        y += mh + 8
+        this.avPosTxt := this._Txt(G, "x" x " y" y " w" w " h17", "", 12, C.txt3)
+        y += 22
+        this.avPosAyuda := this._Txt(G, "x" x " y" y " w" w " h32", "", 12, C.tenue)
+
+        ; ---- pie ----
+        this.avStatus := this._Txt(G, "x14 y" (H - 51) " w520 h51 0x200", "", 12, C.txt3, C.barra)
+        bx := SettingsWindow.W - 14 - 160
+        this._Boton(G, bx, H - 41, 160, 30, this._L("guardarAjustes"), true, "_BotonGuardarAjustes", 0xE74E)
+    }
+
+    ; Deslizador oscuro: etiqueta, [−], barra arrastrable, [+] y valor. clave: "x" = general.x (rango en
+    ; Config.Rangos) o "seccion.x" (p. ej. "avisos.ancho", rango en el parámetro rango = [min, max]).
+    ; Ancho total = we + 207 + wv (319 con los valores por defecto).
     ; (el Slider nativo de Windows no admite tema oscuro)
-    _Deslizador(G, x, y, clave, etiqueta, unidad := "%", paso := 5, we := 70, wv := 29) {
+    _Deslizador(G, x, y, clave, etiqueta, unidad := "%", paso := 5, we := 70, wv := 29, rango := "") {
         C := SettingsWindow.C
-        r := Config.Rangos[clave]
+        ref := SettingsWindow._Ref(clave)
+        r := IsObject(rango) ? rango : Config.Rangos[ref[2]]
         this._Txt(G, "x" x " y" y " w" we " h27 0x200", etiqueta, 12, C.txt)
         bx := x + we + 34
         this._Boton(G, bx - 32, y, 26, 27, "−", false, "_SliderPaso", , [clave, -paso])
@@ -706,7 +956,8 @@ class SettingsWindow {
         barra := this._Barra(G, bx, y + 11, 152, 6, r[1], r[2])
         this._Boton(G, bx + 158, y, 26, 27, "+", false, "_SliderPaso", , [clave, paso])
         txt := this._Txt(G, "x" (bx + 186) " y" y " w" wv " h27 0x200 Right", "", 12, C.txt, C.bg, 400, "Consolas")
-        this.sliders[clave] := {barra: barra, zona: zona, txt: txt, min: r[1], max: r[2], unidad: unidad, paso: paso}
+        this.sliders[clave] := {barra: barra, zona: zona, txt: txt, min: r[1], max: r[2], unidad: unidad, paso: paso,
+            sec: ref[1], k: ref[2]}
     }
 
     ; Casilla de verificación plana (caja 18x18 + etiqueta clicable). clave: "x" = general.x,
@@ -817,69 +1068,71 @@ class SettingsWindow {
         this.ddBuild := dd
 
         ; ficha de la build elegida
-        fy := y0 + 90, fh := 142
+        fy := y0 + 90, fh := 176, fx := x + 14, fw := w - 28
         this._Marco(G, x, fy, w, fh, C.borde)
         this._Rect(G, x + 1, fy + 1, w - 2, fh - 2, C.campo)
-        this.bdNombre := this._Txt(G, Format("x{} y{} w{} h22", x + 14, fy + 12, w - 28), "", 14, C.txt, C.campo, 600)
-        this.bdClase := this._Txt(G, Format("x{} y{} w{} h18", x + 14, fy + 38, w - 28), "", 12, C.txt2, C.campo)
-        this.bdAutor := this._Txt(G, Format("x{} y{} w{} h18", x + 14, fy + 60, w - 28), "", 12, C.txt3, C.campo)
-        this.bdFuente := this._Txt(G, Format("x{} y{} w{} h18", x + 14, fy + 82, w - 28), "", 12, C.oro, C.campo)
-        this.bdFuente.OnEvent("Click", (*) => this._AbrirFuenteBuild())
-        this.bdArchivo := this._Txt(G, Format("x{} y{} w{} h18", x + 14, fy + 110, w - 28), "", 12, C.tenue, C.campo, 400, "Consolas")
+        this.bdNombre := this._Txt(G, Format("x{} y{} w{} h22", fx, fy + 10, fw), "", 14, C.txt, C.campo, 600)
+        this.bdClase := this._Txt(G, Format("x{} y{} w{} h18", fx, fy + 36, fw), "", 12, C.txt2, C.campo)
+        this.bdAutor := this._Txt(G, Format("x{} y{} w{} h18", fx, fy + 56, fw), "", 12, C.txt3, C.campo)
+        this.bdFuenteEtq := this._Txt(G, Format("x{} y{} w60 h18", fx, fy + 76), "", 12, C.txt3, C.campo)
+        this.bdFuente := this._Txt(G, Format("x{} y{} w{} h18", fx + 60, fy + 76, fw - 60), "", 12, C.oro, C.campo)
+        this.bdFuente.OnEvent("Click", (*) => this.AbrirFuenteBuild())
+        this.bdArchivo := this._Txt(G, Format("x{} y{} w{} h18", fx, fy + 98, fw), "", 12, C.tenue, C.campo, 400, "Consolas")
+        this.bdValidoIcono := this._Txt(G, Format("x{} y{} w16 h18", fx, fy + 122), "", 12, C.verde, C.campo, 700, "Segoe UI Symbol")
+        this.bdValido := this._Txt(G, Format("x{} y{} w{} h48", fx + 18, fy + 122, fw - 18), "", 12, C.verde, C.campo)
 
         y := fy + fh + 10
         this.bdActivaIcono := this._Txt(G, "x" x " y" y " w16 h18", "●", 12, C.verde, C.bg, 400, "Segoe UI Symbol")
         this.bdActiva := this._Txt(G, "x" (x + 18) " y" y " w" (w - 18) " h18", "", 12, C.verde)
-        y += 30
+        y += 28
         this._Casilla(G, x, y, "buildAuto", this._L("bd.auto"))
         y += 24
         this.bdAutoAyuda := this._Txt(G, "x" (x + 28) " y" y " w" (w - 28) " h32",
             this._L("bd.autoAyuda"), 12, C.tenue)
-        y += 44
-        this._Boton(G, x, y, 214, 30, this._L("bd.abrir"), false, "_AbrirCarpetaBuilds", 0xE8B7)
-        this._Boton(G, x + 224, y, 150, 30, this._L("bd.actualizar"), false, "RefreshBuilds", 0xE72C)
-        this.btnImportar := this._Boton(G, x + 384, y, w - 384, 30, this._L("bd.importar"), false, "_BotonImportar", 0xE8B5)
+        y += 42
+        bw := (w - 20) // 3
+        this.btnImportar := this._Boton(G, x, y, bw, 30, this._L("bd.importar"), false, "_BotonImportar", 0xE8B5)
+        this.btnVistaPrevia := this._Boton(G, x + bw + 10, y, bw, 30, this._L("bd.vistaPrevia"), false, "_BotonVistaPrevia", 0xE890)
+        this._Boton(G, x + 2 * (bw + 10), y, w - 2 * (bw + 10), 30, this._L("bd.actualizar"), false, "RefreshBuilds", 0xE72C)
         y += 38
-        this.bdImportAyuda := this._Txt(G, "x" x " y" y " w" w " h17",
+        bw := (w - 10) // 2
+        this._Boton(G, x, y, bw, 30, this._L("bd.abrir"), false, "_AbrirCarpetaBuilds", 0xE8B7)
+        this.btnGuia := this._Boton(G, x + bw + 10, y, w - bw - 10, 30, this._L("bd.guiaBoton"), false, "AbrirGuiaBuilds", 0xE897)
+        y += 38
+        this.bdImportAyuda := this._Txt(G, "x" x " y" y " w" w " h32",
             this._L("bd.importarAyuda"), 12, C.tenue)
 
         ; ---- columna derecha: cómo es una build ----
         this._Rect(G, 552, y0, 1, H - 66 - y0, C.borde)
         x := 567, w := 319
         this._Txt(G, "x" x " y" y0 " w" w " h18", this._L("bd.como"), 13, C.oro, C.bg, 600)
-        this._Txt(G, "x" x " y" (y0 + 26) " w" w " h16", this._L("bd.cabecera"), 12, C.txt3)
-        y := y0 + 48
-        for l in ["# build: Invoker Tempest Bell", "# clase: Monk", "# ascendencia: Invoker",
-                "# version: 0.5", "# autor: …", "# fuente: https://…"] {
-            this._Txt(G, "x" x " y" y " w" w " h18", l, 12, C.tenue, C.bg, 400, "Consolas")
-            y += 18
+        this._Txt(G, "x" x " y" (y0 + 26) " w" w " h32", this._L("bd.cabecera"), 12, C.txt3)
+        y := y0 + 64
+        for l in ['{', '  "formato": "hooded-helper-build",', '  "version": 1,',
+                '  "build": { "nombre", "clase",', '      "ascendencia", "fuente", … },',
+                '  "tramos": [ { "desde": 1, "hasta": 12,', '      "gemas", "bases", "pasivas",',
+                '      "consejos" }, … ],', '  "equipo_final": [ … ]', '}'] {
+            this._Txt(G, "x" x " y" y " w" w " h17", l, 12, C.tenue, C.bg, 400, "Consolas")
+            y += 17
         }
-        y += 8
-        this._Txt(G, "x" x " y" y " w" w " h16", this._L("bd.debajo"), 12, C.txt3)
-        y += 20
-        for fila in [["[nivel 1-12]", C.txt], ["HAZ: Tempest Bell + Martial Tempo", C.txt],
-                [this._L("bd.ej.compra"), C.verde], ["[evento subida nivel 31]", C.txt],
-                [this._L("bd.ej.info"), C.rojo]] {
-            this._Txt(G, "x" x " y" y " w" w " h18", fila[1], 12, fila[2], C.bg, 400, "Consolas")
-            y += 18
-        }
-        y += 12
+        y += 10
+        this._Txt(G, "x" x " y" y " w" w " h48", this._L("bd.muestra"), 12, C.txt3)
+        y += 54
         this._Txt(G, "x" x " y" y " w60 h18", this._L("bd.prioridad"), 12, C.txt2)
         t1 := this._Txt(G, "x" (x + 66) " y" y " h18", this._L("bd.tusNotas"), 12, C.lila, C.bg, 600)
         t1.Move(, , this._AnchoTexto(t1, this._L("bd.tusNotas")) + 2)
         t1.GetPos(&px, , &pw)
-        t2 := this._Txt(G, "x" (px + pw) " y" y " w14 h18 Center", "›", 12, C.tenue)
-        t3 := this._Txt(G, "x" (px + pw + 14) " y" y " h18", this._L("bd.buildMin"), 12, C.oro, C.bg, 600)
-        t3.Move(, , this._AnchoTexto(t3, this._L("bd.buildMin")) + 2)
-        t3.GetPos(&px, , &pw)
         this._Txt(G, "x" (px + pw) " y" y " w14 h18 Center", "›", 12, C.tenue)
-        this._Txt(G, "x" (px + pw + 14) " y" y " w90 h18", this._L("bd.generales"), 12, C.txt)
-        y += 24
-        this._Txt(G, "x" x " y" y " w" w " h32", this._L("bd.sinClase"), 12, C.tenue)
-        y += 40
-        l := this._Txt(G, "x" x " y" y " w" w " h18", this._L("bd.guia"), 12, C.oro, C.bg, 600)
-        l.OnEvent("Click", (*) => this.AbrirGuiaBuilds())
-        this.bdGuia := l
+        t3 := this._Txt(G, "x" (px + pw + 14) " y" y " h18", this._L("bd.buildMin"), 12, C.oro, C.bg, 600)
+        t3.Move(, , Min(this._AnchoTexto(t3, this._L("bd.buildMin")) + 2, x + w - (px + pw + 14)))
+        y += 26
+        this._Txt(G, "x" x " y" y " w" w " h17", this._L("bd.pasos"), 12, C.txt2)
+        y += 20
+        for i, k in ["bd.paso1", "bd.paso2", "bd.paso3"] {
+            this._Txt(G, "x" x " y" y " w16 h32", i ".", 12, C.oro, C.bg, 600)
+            this._Txt(G, "x" (x + 16) " y" y " w" (w - 16) " h32", this._L(k), 12, C.txt3)
+            y += 34
+        }
 
         ; ---- pie ----
         this.bdStatus := this._Txt(G, "x14 y" (H - 51) " w520 h51 0x200", "", 12, C.txt3, C.barra)
@@ -1258,14 +1511,16 @@ class SettingsWindow {
     _NombrePestana(p) {
         for n in SettingsWindow.Pestanas
             if (StrLower(StrReplace(n, " ")) = StrLower(StrReplace(p, " ")) || (p = "notas" && n = "Mis notas")
-                    || (p = "builds" && n = "Build") || (p = "mas" && n = "Más"))
+                    || (p = "builds" && n = "Build") || (p = "mas" && n = "Más")
+                    || ((p = "hotkeys" || p = "teclas") && n = "Atajos")
+                    || ((p = "toasts" || p = "notificaciones") && n = "Avisos"))
                 return n
         return "Mis notas"
     }
 
     _MostrarPestana(p) {
         C := SettingsWindow.C
-        if (p != "Ajustes")
+        if (p != "Atajos")
             this._CancelarCaptura()
         this.pestana := p
         for n, ctrls in this.grupos
@@ -1298,7 +1553,7 @@ class SettingsWindow {
     _GuardarPestana() {
         if (this.pestana = "Mis notas")
             this.SaveNotes()
-        else if (this.pestana = "Ajustes" || this.pestana = "Build" || this.pestana = "Más" || this.pestana = "Regex")
+        else if (this.pestana != "Estado")
             this.SaveConfig()
     }
 
@@ -1386,6 +1641,9 @@ class SettingsWindow {
         this.edRuta.Value := e["general"]["rutaLog"]
         for k, caja in this.ajAtajos
             caja.texto.Value := SettingsWindow.HotkeyTexto(e["atajos"][k])
+        this.edOcultar.Value := e["atajos"]["ocultarCon"]
+        this._PintarOcultar()
+        this._PintarAvisos()
         this._PintarOpacidad()
         this._PintarCasillas()
         this._PintarPosicion()
@@ -1406,6 +1664,8 @@ class SettingsWindow {
         this.edit["general"]["rutaLog"] := Trim(this.edRuta.Value, " `t`"")
         this.edit["comercio"]["liga"] := Trim(this.edLiga.Value, " `t`"")
         this.edit["actualizacion"]["url"] := RTrim(Trim(this.edUrl.Value, " `t`""), "/")
+        if this.HasOwnProp("edOcultar")
+            this.edit["atajos"]["ocultarCon"] := Trim(this.edOcultar.Value, " `t`",")
     }
 
     static _NombreDiseno(d) => (StrLower(d) = "checklist") ? SettingsWindow.L("disenoChecklist") : d
@@ -1538,8 +1798,11 @@ class SettingsWindow {
     _SliderPaso(a) {
         clave := a[1], d := a[2]
         s := this.sliders[clave]
-        g := this.edit["general"]
-        g[clave] := Max(s.min, Min(s.max, Round((g[clave] + d) / s.paso) * s.paso))
+        g := this.edit[s.sec]
+        v := Max(s.min, Min(s.max, Round((Config._Int(g[s.k], s.min) + d) / s.paso) * s.paso))
+        if (v = g[s.k])
+            return
+        g[s.k] := v
         this._PintarSlider(clave)
         this._PreviewSlider(clave, false)
         this._MarcarAjustes()
@@ -1549,12 +1812,14 @@ class SettingsWindow {
         CoordMode("Mouse", "Client")
         s := this.sliders[clave]
         bx := s.barra.x, bw := s.barra.w
-        g := this.edit["general"]
+        g := this.edit[s.sec]
         Loop {
             MouseGetPos(&mx)
-            v := s.min + Round(Max(0, Min(1, (mx - bx) / bw)) * (s.max - s.min))
-            if (v != g[clave]) {
-                g[clave] := v
+            st := (s.sec = "general") ? 1 : s.paso          ; avisos: a saltos (ancho de 10 en 10)
+            v := s.min + Round(Max(0, Min(1, (mx - bx) / bw)) * (s.max - s.min) / st) * st
+            v := Max(s.min, Min(s.max, v))
+            if (v != g[s.k]) {
+                g[s.k] := v
                 this._PintarSlider(clave)
                 this._PreviewSlider(clave, true)
             }
@@ -1570,6 +1835,8 @@ class SettingsWindow {
     ; previsualiza el panel atenuado mientras se arrastra (o 1,5 s tras un paso).
     _PreviewSlider(clave, arrastrando) {
         g := this.edit["general"]
+        if (this.sliders[clave].sec = "avisos")
+            return this._PreviewAvisos(this.edit)
         if (clave = "tamanoLetra") {
             this._PreviewEscala(this.edit)
             this._PintarEscala()
@@ -1597,8 +1864,8 @@ class SettingsWindow {
     }
 
     _PintarSlider(clave) {
-        v := this.edit["general"][clave]
         s := this.sliders[clave]
+        v := this.edit[s.sec][s.k]
         s.txt.Value := v s.unidad
         s.barra.Value := v
     }
@@ -1659,12 +1926,15 @@ class SettingsWindow {
     _PintarPosicion() {
         p := this.edit["posicion"]
         f(x, y) => (x = "" || y = "") ? this._L("aj.automatica") : x ", " y
-        this.ajPos.Value := this._L("aj.posValor", f(p["panelX"], p["panelY"]), f(p["avisosX"], p["avisosY"]))
+        this.ajPos.Value := this._L("aj.posPanel", f(p["panelX"], p["panelY"]))
         this.ajPosAyuda.Value := this._L("aj.posAyuda", SettingsWindow.HotkeyTexto(this.edit["atajos"]["interactivo"]))
+        if this.HasOwnProp("avPosAyuda")
+            this.avPosAyuda.Value := this._L("av.posAyuda", SettingsWindow.HotkeyTexto(this.edit["atajos"]["interactivo"]))
     }
 
+    ; Restablece la posición del panel (la de los avisos se cambia en la pestaña Avisos)
     _ResetPos() {
-        for k in ["panelX", "panelY", "avisosX", "avisosY"]
+        for k in ["panelX", "panelY"]
             this.edit["posicion"][k] := ""
         this._PintarPosicion()
         this._MarcarAjustes()
@@ -1673,8 +1943,9 @@ class SettingsWindow {
     _ValoresDefecto() {
         this._CancelarCaptura()
         this._LeerControlesAjustes()
-        d := Config.Defaults()
+        d := SettingsWindow._Completar(Config.Defaults())
         d["posicion"] := Config.Clone(this.edit["posicion"])     ; la posición no se toca
+        d["avisos"]["x"] := this.edit["avisos"]["x"], d["avisos"]["y"] := this.edit["avisos"]["y"]
         ; lo de las pestañas Build y Más (y lo interno) tampoco: se cambia allí
         for k in ["rutaLog", "build", "buildAuto", "sonido", "asistenteHecho", "botonRegex", "conWindows",
                 "esperarJuego", "cerrarConJuego"]
@@ -1688,6 +1959,9 @@ class SettingsWindow {
         this._PreviewMascota(this.edit)
         if (this.ultimoPersonaje != "" && this.ultimoPersonaje != this.edit["general"]["mascotaPersonaje"])
             this._PreviewPersonaje(this.edit["general"]["mascotaPersonaje"])
+        if (SettingsWindow._ClaveAvisos(this.edit["avisos"]) != SettingsWindow._ClaveAvisos(this.cfg["avisos"])
+                || this.ultimoAvisos != "")
+            this._PreviewAvisos(this.edit)
         this._MarcarAjustes()
     }
 
@@ -1757,6 +2031,124 @@ class SettingsWindow {
             if (m["id"] = sel)
                 nombre := m["nombre"]
         this.ajMascotaNombre.Value := hay ? "" : this._L("aj.mascotaFalta", nombre)
+    }
+
+    ; ----- pestaña Atajos: ocultarCon -----
+    _PintarOcultar() {
+        C := SettingsWindow.C
+        if !this.HasOwnProp("atOcultarEstado")
+            return
+        t := Trim(this.edOcultar.Value, " `t,")
+        mal := SettingsWindow.TeclasOcultarInvalidas(t)
+        if (mal != "")
+            txt := this._L("at.ocultarMal", mal), col := C.rojo
+        else if (t = "")
+            txt := this._L("at.ocultarVacio"), col := C.naranja
+        else
+            txt := this._L("at.ocultarOk", StrReplace(SettingsWindow.NormTeclasOcultar(t), ",", ", ")), col := C.verde
+        this.atOcultarEstado.Value := txt
+        this._Recolorear(this.atOcultarEstado, col)
+    }
+
+    ; ----- pestaña Avisos -----
+    _PintarAvisos() {
+        C := SettingsWindow.C
+        if !this.HasOwnProp("dirSeg")
+            return
+        av := this.edit["avisos"]
+        for v, seg in this.dirSeg {
+            on := (v = av["direccion"])
+            this._Recolorear(seg.texto, on ? C.bg : C.txt, on ? C.oro : C.btn)
+            for m in seg.marco
+                this._Recolorear(m, , on ? C.oro : C.btnBorde)
+        }
+        for clave in ["avisos.ancho", "avisos.maxVisibles", "avisos.duracion", "avisos.duracionImportante"]
+            if this.sliders.Has(clave)
+                this._PintarSlider(clave)
+        for n, spot in this.avSpots {
+            on := (n = this.avPreset)
+            this._Recolorear(spot.texto, on ? C.bg : C.txt, on ? C.oro : C.btn)
+            for m in spot.marco
+                this._Recolorear(m, , on ? C.oro : C.btnBorde)
+        }
+        x := this.cfg["avisos"]["x"], y := this.cfg["avisos"]["y"]
+        this.avPosTxt.Value := (x = "" || y = "") ? this._L("av.posAuto") : this._L("av.posXY", x, y)
+    }
+
+    ; Vista previa en vivo: OnToastPreview(Map(x, y, ancho, maxVisibles, direccion, duracion, duracionImportante))
+    ; con el formato de cfg y la posición guardada (this.cfg)
+    _PreviewAvisos(cfg) {
+        av := cfg["avisos"]
+        c := Map("x", this.cfg["avisos"]["x"], "y", this.cfg["avisos"]["y"])
+        for k in ["ancho", "maxVisibles", "direccion", "duracion", "duracionImportante"]
+            c[k] := av[k]
+        this.ultimoAvisos := SettingsWindow._ClaveAvisos(av)
+        this._Llamar("OnToastPreview", c)
+        return c
+    }
+
+    _ElegirDireccion(v) {
+        this.edit["avisos"]["direccion"] := Config.NormDireccion(v)
+        this._PintarAvisos()
+        this._PreviewAvisos(this.edit)
+        this._MarcarAjustes()
+    }
+
+    _BotonColocarAvisos() {
+        r := this._Llamar("OnPlaceToasts")
+        if (!r["ok"] && r["error"] = "")
+            this._MsgAjustes(this._L("msg.colocarNo"), SettingsWindow.C.naranja)
+        else if !r["ok"]
+            this._MsgAjustes(this._L("msg.colocarError", r["error"]), SettingsWindow.C.rojo)
+        return r["ok"]
+    }
+
+    ; Posición rápida (público para pruebas): manda la dirección que le toca (abajo-derecha apila hacia
+    ; arriba; las demás hacia abajo) y llama a OnToastPreset(nombre). El programa guarda x, y; si la
+    ; dirección guardada era otra, se guarda al momento solo avisos.direccion.
+    PresetAvisos(nombre) => this._PresetAvisos(nombre)
+
+    _PresetAvisos(nombre) {
+        dir := (nombre = "abajo-derecha") ? "arriba" : "abajo"
+        this.avPreset := nombre
+        if (this.edit["avisos"]["direccion"] != dir) {
+            this.edit["avisos"]["direccion"] := dir
+            this._PreviewAvisos(this.edit)
+        }
+        this._enPreset := true
+        r := this._Llamar("OnToastPreset", nombre)
+        this._enPreset := false
+        if !r["ok"] {
+            this.avPreset := ""
+            this._PintarAvisos()
+            this._MsgAjustes(r["error"] = "" ? this._L("msg.colocarNo") : this._L("msg.colocarError", r["error"]),
+                r["error"] = "" ? SettingsWindow.C.naranja : SettingsWindow.C.rojo)
+            return false
+        }
+        if (this.cfg["avisos"]["direccion"] != dir) {
+            this._GuardarClave("avisos", "direccion", dir)
+            if (SettingsWindow._ClaveAvisos(this.edit["avisos"]) != SettingsWindow._ClaveAvisos(this.cfg["avisos"]))
+                this._PreviewAvisos(this.edit)       ; el programa aplicó lo guardado: volver a lo que se edita
+        }
+        this._PintarAvisos()
+        this._MarcarAjustes()
+        return true
+    }
+
+    ; Guarda al momento solo sec.k = v (lo demás sigue pendiente) y llama a OnConfigSave(cfg)
+    _GuardarClave(sec, k, v) {
+        nuevo := Config.Clone(this.cfg)
+        nuevo[sec][k] := v
+        nuevo := SettingsWindow._Completar(Config.Normalize(nuevo))
+        if (this.rutas["configIni"] != "" && !Config.Save(this.rutas["configIni"], nuevo))
+            return false
+        this.cfg := nuevo
+        this.edit[sec][k] := nuevo[sec][k]
+        if (sec = "avisos")
+            this.ultimoAvisos := SettingsWindow._ClaveAvisos(nuevo["avisos"])
+        cbs := this.OnConfigSave
+        try cbs(Config.Clone(nuevo))
+        return true
     }
 
     _PintarAtajoComercio() {
@@ -1891,7 +2283,8 @@ class SettingsWindow {
     ; El pie de Ajustes y el de Build muestran el mismo estado (comparten "Guardar ajustes")
     _PieAjustes(txt, col) {
         for ctl in [this.ajStatus, this.HasOwnProp("bdStatus") ? this.bdStatus : "",
-                this.HasOwnProp("mrStatus") ? this.mrStatus : "", this.HasOwnProp("rxStatus") ? this.rxStatus : ""]
+                this.HasOwnProp("mrStatus") ? this.mrStatus : "", this.HasOwnProp("rxStatus") ? this.rxStatus : "",
+                this.HasOwnProp("atStatus") ? this.atStatus : "", this.HasOwnProp("avStatus") ? this.avStatus : ""]
             if IsObject(ctl) {
                 ctl.Value := txt
                 this._Recolorear(ctl, col)
@@ -1911,14 +2304,14 @@ class SettingsWindow {
         idx := 1
         for b in this.builds {
             this.ddItems.Push(b)
-            nombres.Push(Tips.BuildLabel(b))
+            nombres.Push(this._EtiquetaBuild(b))
             if (sel != "" && StrLower(b["archivo"]) = StrLower(sel))
                 idx := this.ddItems.Length + 1
         }
         if (sel != "" && idx = 1) {
             ; elegida en config.ini pero el archivo no está: se muestra para no perderla al guardar
             falta := Map("archivo", sel, "ruta", "", "nombre", sel, "clase", "", "ascendencia", "",
-                "version", "", "autor", "", "fuente", "", "falta", true)
+                "version", "", "autor", "", "fuente", "", "idioma", "", "valido", false, "error", "", "falta", true)
             this.ddItems.Push(falta)
             nombres.Push(this._L("bd.noEncontrada", sel))
             idx := this.ddItems.Length + 1
@@ -1951,16 +2344,47 @@ class SettingsWindow {
         return this.ddBuild.Text
     }
 
+    ; Texto del desplegable: "Nombre · Monk/Invoker · v0.5" (+ " (no válida)")
+    _EtiquetaBuild(b) {
+        t := ""
+        try t := BuildData.Etiqueta(b)
+        if (t = "")
+            t := b["nombre"] != "" ? b["nombre"] : b["archivo"]
+        if (b.Has("valido") && !b["valido"])
+            t .= " " this._L("bd.noValidaCorto")
+        return t
+    }
+
+    ; Resumen "3 tramos · 12 gemas · 8 bases · 5 pasivas" de una build válida (en caché por fecha)
+    _ResumenBuild(b) {
+        ruta := b["ruta"]
+        fecha := ""
+        try fecha := FileGetTime(ruta, "M")
+        if (this.bdResumenCache.Has(ruta) && this.bdResumenCache[ruta][1] = fecha)
+            return this.bdResumenCache[ruta][2]
+        txt := ""
+        try {
+            v := BuildData.Validate(FileRead(ruta, "UTF-8"))
+            r := v["resumen"]
+            for k in ["tramos", "gemas", "bases", "pasivas"]
+                if (r.Has(k) && r[k] != "")
+                    txt .= (txt = "" ? "" : " · ") this._L(r[k] = 1 ? "bd.n1." k : "bd.n." k, r[k])
+        }
+        this.bdResumenCache[ruta] := [fecha, txt]
+        return txt
+    }
+
     _PintarBuild() {
         C := SettingsWindow.C
         b := this._BuildElegida()
+        this.bdFuenteEtq.Value := "", this.bdFuente.Value := ""
+        this.bdValido.Value := "", this.bdValidoIcono.Value := ""
         if !IsObject(b) {
             this.bdNombre.Value := this._L("bd.sinBuild")
             this.bdClase.Value := this._L("bd.soloNotas")
             this.bdAutor.Value := this.builds.Length
                 ? (this.builds.Length = 1 ? this._L("bd.hay1") : this._L("bd.hayN", this.builds.Length))
                 : this._L("bd.vacia")
-            this.bdFuente.Value := ""
             this.bdArchivo.Value := this._Recortar(this.bdArchivo, this.rutas["carpetaBuilds"] "\", 490)
             this._Recolorear(this.bdNombre, C.txt2)
             return
@@ -1969,7 +2393,7 @@ class SettingsWindow {
         this.bdNombre.Value := this._Recortar(this.bdNombre, b["nombre"], 490)
         if b.Has("falta") {
             this.bdClase.Value := this._L("bd.noExiste", b["archivo"])
-            this.bdAutor.Value := "", this.bdFuente.Value := "", this.bdArchivo.Value := ""
+            this.bdAutor.Value := "", this.bdArchivo.Value := ""
             return
         }
         partes := []
@@ -1977,22 +2401,34 @@ class SettingsWindow {
             partes.Push(this._L("bd.clase", b["clase"]))
         if (b["ascendencia"] != "")
             partes.Push(this._L("bd.ascendencia", b["ascendencia"]))
-        if (b["version"] != "")
-            partes.Push(this._L("bd.version", b["version"]))
         s := ""
         for p in partes
             s .= (s = "" ? "" : " · ") p
         this.bdClase.Value := s != "" ? s : this._L("bd.sinClaseCab")
-        this.bdAutor.Value := this._Recortar(this.bdAutor, this._L("bd.autor", b["autor"] != "" ? b["autor"] : "—"), 490)
-        this.bdFuente.Value := b["fuente"] != "" ? this._Recortar(this.bdFuente, this._L("bd.fuente", b["fuente"]), 490) : ""
-        n := ""
-        try {
-            v := SettingsWindow.ValidarNotas(FileRead(b["ruta"], "UTF-8"))
-            n := " · " this._L(v["validos"] = 1 ? "bd.consejo1" : "bd.consejos", v["validos"])
-            if v["ignoradas"].Length
-                n .= " · " this._L(v["ignoradas"].Length = 1 ? "notas.ignorada1" : "notas.ignoradas", v["ignoradas"].Length)
+        a := this._L("bd.autor", b["autor"] != "" ? b["autor"] : "—")
+            . " · " this._L("bd.version", b["version"] != "" ? b["version"] : "—")
+        this.bdAutor.Value := this._Recortar(this.bdAutor, a, 490)
+        this.bdFuenteEtq.Value := this._L("bd.fuenteEtq")
+        this.bdFuenteEtq.Move(, , this._AnchoTexto(this.bdFuenteEtq, this.bdFuenteEtq.Value) + 6)
+        this.bdFuenteEtq.GetPos(&fx, , &fw)
+        wf := 28 + 490 - (fx + fw)                  ; hasta el borde derecho del texto de la ficha
+        this.bdFuente.Move(fx + fw, , wf)
+        enlace := RegExMatch(b["fuente"], "i)^https?://\S+$")
+        this.bdFuente.Value := b["fuente"] != "" ? this._Recortar(this.bdFuente, b["fuente"], wf - 12) : "—"
+        this._Recolorear(this.bdFuente, enlace ? C.oro : C.txt3)
+        this.bdArchivo.Value := this._Recortar(this.bdArchivo, "builds\" b["archivo"], 490)
+        if b["valido"] {
+            res := this._ResumenBuild(b)
+            this.bdValidoIcono.Value := "✓", this.bdValido.Value := this._L("bd.valida") (res != "" ? " · " res : "")
+            col := C.verde
+        } else {
+            err := Trim(StrReplace(b["error"], "`r"), " `t`n")
+            this.bdValidoIcono.Value := "✗"
+            this.bdValido.Value := this._L("bd.noValida") (err != "" ? "`n" err : "")
+            col := C.rojo
         }
-        this.bdArchivo.Value := this._Recortar(this.bdArchivo, "builds\" b["archivo"] n, 490)
+        this._Recolorear(this.bdValido, col)
+        this._Recolorear(this.bdValidoIcono, col)
     }
 
     _PintarBuildActiva() {
@@ -2018,10 +2454,15 @@ class SettingsWindow {
         this._Recolorear(this.bdActivaIcono, col)
     }
 
-    _AbrirFuenteBuild() {
+    ; Abre la fuente de la build elegida en el navegador si es una URL http(s). Pública para pruebas:
+    ; devuelve la URL abierta o "".
+    AbrirFuenteBuild(abrir := true) {
         b := this._BuildElegida()
-        if IsObject(b) && RegExMatch(b["fuente"], "i)^https?://\S+$")
+        if !IsObject(b) || !RegExMatch(b["fuente"], "i)^https?://\S+$")
+            return ""
+        if abrir
             try Run(b["fuente"])
+        return b["fuente"]
     }
 
     _AbrirCarpetaBuilds() {
@@ -2030,19 +2471,47 @@ class SettingsWindow {
         try Run('explorer.exe "' dir '"')
     }
 
-    ; Abre builds\COMO_CREAR_UNA_BUILD.md con el programa asociado (o el Bloc de notas).
-    ; Devuelve false (y lo indica en el pie) si no existe.
-    AbrirGuiaBuilds() {
-        f := this.rutas["carpetaBuilds"] "\COMO_CREAR_UNA_BUILD.md"
-        if !FileExist(f) {
-            this._MsgAjustes(this._L("bd.sinGuia"), SettingsWindow.C.naranja)
+    ; "Vista previa": OnPreviewBuild(ruta del .json elegido)
+    _BotonVistaPrevia() {
+        b := this._BuildElegida()
+        if !IsObject(b) || b.Has("falta") || b["ruta"] = "" {
+            this._MsgAjustes(this._L("msg.vistaPreviaElige"), SettingsWindow.C.naranja)
             return false
         }
-        try Run('"' f '"')
-        catch {
-            try Run('notepad.exe "' f '"')
+        r := this._Llamar("OnPreviewBuild", b["ruta"])
+        if (!r["ok"] && r["error"] = "")
+            this._MsgAjustes(this._L("msg.vistaPreviaNo"), SettingsWindow.C.naranja)
+        else if !r["ok"]
+            this._MsgAjustes(this._L("msg.vistaPreviaError", r["error"]), SettingsWindow.C.rojo)
+        return r["ok"]
+    }
+
+    ; Guía para crear una build en el idioma de la interfaz (builds\COMO_CREAR_UNA_BUILD.md o
+    ; builds\HOW_TO_CREATE_A_BUILD.md; si falta, la otra). Devuelve la ruta abierta o "" (y lo indica en el pie).
+    RutaGuiaBuilds() {
+        dir := this.rutas["carpetaBuilds"]
+        orden := I18n.Lang = "en" ? ["HOW_TO_CREATE_A_BUILD.md", "COMO_CREAR_UNA_BUILD.md"]
+            : ["COMO_CREAR_UNA_BUILD.md", "HOW_TO_CREATE_A_BUILD.md"]
+        for f in orden
+            if FileExist(dir "\" f)
+                return dir "\" f
+        return ""
+    }
+
+    AbrirGuiaBuilds(abrir := true) {
+        f := this.RutaGuiaBuilds()
+        if (f = "") {
+            this._MsgAjustes(this._L("bd.sinGuia", I18n.Lang = "en" ? "HOW_TO_CREATE_A_BUILD.md" : "COMO_CREAR_UNA_BUILD.md"),
+                SettingsWindow.C.naranja)
+            return ""
         }
-        return true
+        if abrir {
+            try Run('"' f '"')
+            catch {
+                try Run('notepad.exe "' f '"')
+            }
+        }
+        return f
     }
 
     ; =================================================================== regex ==

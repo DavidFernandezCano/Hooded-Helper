@@ -1,6 +1,6 @@
 ﻿# =============================================================================
-# mis_notas.txt — TUS consejos para PoE2 Consejero
-# Se muestran antes que los de consejos\*.txt y salen en lila con la etiqueta
+# mis_notas.txt — TUS notas para Hooded Helper
+# Se muestran en el panel (antes que los consejos de la build) en lila con la etiqueta
 # TU NOTA. Edítalo desde la ventana de ajustes (Ctrl+F4 > Mis notas) y pulsa
 # «Guardar y recargar»: no hace falta reiniciar el programa.
 #

@@ -92,12 +92,14 @@ rm -rf "$OUT" "$DIST"/HoodedHelper_v*.zip
 mkdir -p "$OUT"
 cp "$TMP/HoodedHelper.exe" "$OUT/"
 cp "$SRC/$ENTRADA" "$OUT/HoodedHelper.ahk"
-for d in lib consejos consejos_en data builds assets lang; do
+for d in lib data builds assets lang; do
   [ -d "$SRC/$d" ] && cp -r "$SRC/$d" "$OUT/"
 done
 for f in LEEME.md README_EN.md config.ini mis_notas.txt mis_notas_en.txt; do
   [ -f "$SRC/$f" ] && cp "$SRC/$f" "$OUT/" || echo "aviso: falta $f"
 done
+# Validador de builds (Python 3) para quien cree builds con IA
+mkdir -p "$OUT/tools" && cp "$SRC/tools/validar_build.py" "$OUT/tools/"
 # Nada de estado del usuario ni restos de desarrollo
 rm -rf "$OUT/estado" "$OUT/backup"
 find "$OUT" \( -name 'errores.txt' -o -name 'zonas_desconocidas.txt' -o -name 'frases_desconocidas.txt' \

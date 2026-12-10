@@ -13,10 +13,11 @@
 ; Formato (secciones y claves):
 ;   [general]  rutaLog (vacío = detectar), opacidadPanel (20-100, 85), opacidadAvisos (20-100, 90),
 ;              atenuar (1/0, 1), atenuarSeg (5-120, 20), opacidadAtenuada (10-100, 35),
-;              avisos (1/0, 1), diseño (checklist),
-;              build (archivo dentro de builds\, vacío = ninguna; se guarda solo el nombre,
-;              ".txt" se añade si falta), buildAuto (1/0, 1: sin build elegida, activar la
-;              primera de builds\ cuya ascendencia o clase case con el personaje; ver Tips.ChooseBuild)
+;              avisos (1/0, 1), diseño (checklist = panel de la build),
+;              build (archivo .json dentro de builds\, vacío = ninguna; se guarda solo el nombre,
+;              ".json" se añade si falta y un ".txt" antiguo pasa a ".json"), buildAuto (1/0, 1: sin
+;              build elegida, activar la primera de builds\ cuya ascendencia o clase case con el
+;              personaje; ver BuildData.FindBuildFor)
 ;              escala ("auto" | 100 | 125 | 150 | 200, "auto" = A_ScreenDPI/96; otro número se
 ;              ajusta al más cercano de la lista), tamanoLetra (80-150 %, 100),
 ;              mascota (1/0, 1), mascotaAlto (60-140 px a escala 1, 84), sonido (1/0, 0, reservado),
@@ -30,9 +31,20 @@
 ;              Compatibilidad: si solo existe la clave vieja "opacidad", vale para panel y avisos
 ;              (Save la sustituye por las dos nuevas).
 ;   [atajos]   mostrar=F2, interactivo=^F2, avisos=F3, ajustes=^F4, masOpaco=^!PgUp, menosOpaco=^!PgDn,
-;              comercio=^F5 (abre la búsqueda de comercio del consejo de COMPRA actual)
+;              comercio=^F5 (abre la búsqueda de comercio de la siguiente base de la build),
+;              ocultarCon=M (teclas del JUEGO, separadas por comas, que abren paneles a pantalla completa,
+;              p. ej. la tienda: el overlay se oculta mientras están abiertos; solo se escuchan, nunca se
+;              envía nada; vacío = no ocultar)
 ;              (^ Ctrl, ! Alt, + Mayús, # Win)
-;   [posicion] panelX, panelY, avisosX, avisosY   (px de pantalla; vacío = automático)
+;   [posicion] panelX, panelY   (px de pantalla; vacío = automático)
+;              avisosX, avisosY: claves ANTIGUAS. Siguen en Defaults() (vacías) para quien las lea, pero
+;              ya no se guardan: si llegan con valor (config.ini viejo o un Map hecho por código antiguo)
+;              Normalize las pasa a [avisos] x, y (ganan ellas) y las deja vacías; Save las borra del archivo.
+;   [avisos]   posición y formato de los avisos emergentes (Toasts):
+;              x, y (px de pantalla de la esquina del primer aviso; vacío = automático; con
+;              direccion=arriba, y es el borde de ABAJO del primer aviso), ancho (260-460 px a escala 1, 340),
+;              maxVisibles (1-6, 3), direccion ("abajo" | "arriba", abajo), duracion (3-60 s, 8),
+;              duracionImportante (3-120 s, 15)
 ;   [comercio] liga (texto, "Standard"; vacío -> "Standard")
 ;   [regex]    entradas del usuario "nombre=expresión" (vacía por defecto). Se leen tal cual (sin
 ;              quitar comillas ni ";"): cfg["regex"] es un Map nombre -> expresión. Save borra del
@@ -56,8 +68,9 @@ class Config {
             "opacidadAtenuada", "avisos", "diseño", "build", "buildAuto", "escala", "tamanoLetra",
             "mascota", "mascotaAlto", "sonido", "asistenteHecho", "idioma", "conWindows", "esperarJuego",
             "cerrarConJuego", "botonRegex", "mascotaPersonaje"]],
-        ["atajos", ["mostrar", "interactivo", "avisos", "ajustes", "masOpaco", "menosOpaco", "comercio"]],
-        ["posicion", ["panelX", "panelY", "avisosX", "avisosY"]],
+        ["atajos", ["mostrar", "interactivo", "avisos", "ajustes", "masOpaco", "menosOpaco", "comercio", "ocultarCon"]],
+        ["posicion", ["panelX", "panelY"]],
+        ["avisos", ["x", "y", "ancho", "maxVisibles", "direccion", "duracion", "duracionImportante"]],
         ["comercio", ["liga"]],
         ["actualizacion", ["url", "auto"]],
         ["regex", []]]                       ; claves libres (nombre=expresión)
@@ -78,8 +91,10 @@ class Config {
                 "mascotaAlto", 84, "sonido", 0, "asistenteHecho", 0, "idioma", "auto", "conWindows", 0,
                 "esperarJuego", 1, "cerrarConJuego", 0, "botonRegex", 1, "mascotaPersonaje", "encapuchado"),
             "atajos", Map("mostrar", "F2", "interactivo", "^F2", "avisos", "F3", "ajustes", "^F4",
-                "masOpaco", "^!PgUp", "menosOpaco", "^!PgDn", "comercio", "^F5"),
+                "masOpaco", "^!PgUp", "menosOpaco", "^!PgDn", "comercio", "^F5", "ocultarCon", "M"),
             "posicion", Map("panelX", "", "panelY", "", "avisosX", "", "avisosY", ""),
+            "avisos", Map("x", "", "y", "", "ancho", 340, "maxVisibles", 3, "direccion", "abajo",
+                "duracion", 8, "duracionImportante", 15),
             "comercio", Map("liga", "auto"),
             "actualizacion", Map("url", Config.UrlOficial, "auto", 1),
             "regex", Map())
@@ -145,6 +160,10 @@ class Config {
                 Config._EscribirUtf16(ruta, FileRead(ruta, "UTF-8"))
             try Config._AnadirClavesQueFaltan(ruta)         ; claves nuevas con su comentario
             try IniDelete(ruta, "general", "opacidad")      ; clave antigua
+            for k in ["avisosX", "avisosY"] {                ; claves antiguas: ahora [avisos] x, y
+                try IniDelete(ruta, "posicion", k)
+                cfg["posicion"].Delete(k)
+            }
             try Config._BorrarRegexQuitadas(ruta, cfg["regex"])
             for nombre, claves in cfg {
                 if !IsObject(claves)
@@ -196,10 +215,28 @@ class Config {
         g["build"] := Config.NormBuild(g["build"])
         for k, v in cfg["atajos"]
             cfg["atajos"][k] := Trim(String(v))
+        oc := ""                                    ; "m, i ,," -> "m,i"
+        for t in StrSplit(cfg["atajos"]["ocultarCon"], ",", " `t")
+            if (t != "")
+                oc .= (oc = "" ? "" : ",") t
+        cfg["atajos"]["ocultarCon"] := oc
         for k, v in cfg["posicion"] {
             s := Trim(String(v))
             cfg["posicion"][k] := RegExMatch(s, "^-?\d+$") ? Integer(s) : ""
         }
+        av := cfg["avisos"]
+        for k in ["x", "y"] {
+            s := Trim(String(av[k]))
+            av[k] := RegExMatch(s, "^-?\d+$") ? Integer(s) : ""
+        }
+        ; claves antiguas [posicion] avisosX/avisosY: si traen valor, pasan a [avisos] x, y
+        p := cfg["posicion"]
+        if (p["avisosX"] != "" && p["avisosY"] != "")
+            av["x"] := p["avisosX"], av["y"] := p["avisosY"]
+        p["avisosX"] := "", p["avisosY"] := ""
+        for k, r in Config.RangosAvisos
+            av[k] := Max(r[1], Min(r[2], Config._Int(av[k], d["avisos"][k])))
+        av["direccion"] := Config.NormDireccion(av["direccion"])
         liga := Trim(String(cfg["comercio"]["liga"]), " `t`"")
         cfg["comercio"]["liga"] := (liga = "") ? d["comercio"]["liga"] : liga
         u := cfg["actualizacion"]
@@ -296,7 +333,8 @@ class Config {
         return Round(base * letra) / 100      ; Float limpio (1.8, no "1.80")
     }
 
-    ; "builds\Mi build" -> "Mi build.txt"; "(ninguna)", "ninguna" o "" -> ""
+    ; "builds\Mi build" -> "Mi build.json"; "Vieja.txt" (formato antiguo) -> "Vieja.json";
+    ; "(ninguna)", "ninguna" o "" -> ""
     static NormBuild(v) {
         s := Trim(String(v), " `t`"")
         if (s = "")
@@ -305,15 +343,26 @@ class Config {
         s := Trim(s)
         if (s = "" || RegExMatch(s, "i)^\(?(ninguna|none)\)?$"))
             return ""
-        if !RegExMatch(s, "i)\.txt$")
-            s .= ".txt"
+        s := RegExReplace(s, "i)\.txt$")
+        if !RegExMatch(s, "i)\.json$")
+            s .= ".json"
         return s
+    }
+
+    ; Dirección de apilado de los avisos: "arriba" (arriba, up, ↑) o "abajo" (todo lo demás)
+    static NormDireccion(v) {
+        s := StrLower(Trim(String(v), " `t`""))
+        return (s = "arriba" || s = "up" || s = "↑" || s = "hacia arriba") ? "arriba" : "abajo"
     }
 
     ; Rangos válidos de los valores numéricos de [general]
     static Rangos := Map("opacidadPanel", [20, 100], "opacidadAvisos", [20, 100],
         "atenuarSeg", [5, 120], "opacidadAtenuada", [10, 100], "tamanoLetra", [80, 150],
         "mascotaAlto", [60, 140])
+
+    ; Rangos de [avisos] (ancho en px a escala 1, duraciones en segundos)
+    static RangosAvisos := Map("ancho", [260, 460], "maxVisibles", [1, 6], "duracion", [3, 60],
+        "duracionImportante", [3, 120])
 
     ; % de la clave indicada (opacidadPanel, opacidadAvisos, opacidadAtenuada) -> 0-255
     static Alpha(cfg, clave := "opacidadPanel") {
@@ -345,25 +394,26 @@ class Config {
 ; rutaLog=C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt
 rutaLog=
 ; Opacidad en %: 100 = opaco; cuanto más bajo, más translúcido.
-; Panel (checklist), de 20 a 100:
+; Panel de la build, de 20 a 100:
 opacidadPanel=85
 ; Avisos emergentes, de 20 a 100:
 opacidadAvisos=90
 ; Atenuar el panel cuando no pasa nada: 1 = sí, 0 = no. Tras atenuarSeg segundos
-; sin eventos (zona, nivel, muerte...) el panel baja a opacidadAtenuada y vuelve
-; a su opacidad normal en cuanto pasa algo.
+; sin eventos (subida de nivel, muerte, vuelta a la ciudad...) el panel baja a
+; opacidadAtenuada y vuelve a su opacidad normal en cuanto pasa algo.
 atenuar=1
 ; Segundos sin eventos antes de atenuar (5 a 120)
 atenuarSeg=20
 ; Opacidad del panel atenuado en % (10 a 100)
 opacidadAtenuada=35
-; Avisos emergentes (zona nueva, subida de nivel, muerte...): 1 = sí, 0 = no.
+; Avisos emergentes (subida de nivel, gemas y bases nuevas de la build, muerte...):
+; 1 = sí, 0 = no. Su posición y formato están en la sección [avisos].
 avisos=1
-; Diseño del overlay. De momento solo existe "checklist" (Checklist del acto).
+; Diseño del overlay. De momento solo existe "checklist" (el panel de la build).
 diseño=checklist
-; Build activa: nombre del archivo dentro de la carpeta builds\ (p. ej.
-; build=Invoker Tempest Bell.txt). Sus consejos salen después de mis_notas.txt y
-; antes que los generales. Vacío = ninguna (o la automática, ver buildAuto).
+; Build activa: nombre del archivo .json dentro de la carpeta builds\ (p. ej.
+; build=Ice Strike Invoker.json). Mejor elígela en Ajustes → Build.
+; Vacío = ninguna (o la automática, ver buildAuto).
 build=
 ; Si build está vacío: 1 = activar sola la primera build de builds\ cuya
 ; ascendencia o clase coincida con la del personaje detectado; 0 = ninguna.
@@ -404,7 +454,7 @@ asistenteHecho=0
 ; las ventanas del programa: nunca se envía nada al juego.
 ; Mostrar u ocultar el overlay
 mostrar=F2
-; Modo interactivo: mover el panel y marcar casillas (vuelve a pulsar para salir)
+; Modo interactivo: mover el panel y los avisos (vuelve a pulsar para salir)
 interactivo=^F2
 ; Volver a ver los últimos avisos
 avisos=F3
@@ -413,25 +463,45 @@ ajustes=^F4
 ; Panel más opaco / menos opaco (pasos de 5 %). PgUp = RePág, PgDn = AvPág
 masOpaco=^!PgUp
 menosOpaco=^!PgDn
-; Abrir en el navegador la búsqueda de comercio del consejo de COMPRA actual
+; Abrir en el navegador la búsqueda de comercio de la siguiente base de la build
 comercio=^F5
+; Ocultar el overlay al abrir paneles del juego a pantalla completa (la tienda...):
+; teclas del juego separadas por comas (p. ej. M o M,I). Solo se escucha la tecla
+; (nunca se envía nada al juego); vuelve con la misma tecla, Esc o al cambiar de zona.
+; Vacío = no ocultar.
+ocultarCon=M
 
 [posicion]
-; Posición en píxeles de pantalla (esquina superior izquierda). Vacío = automática.
-; Se guardan solas al arrastrar las ventanas en modo interactivo.
+; Posición del panel en píxeles de pantalla (esquina superior izquierda).
+; Vacío = automática. Se guarda sola al arrastrarlo en modo interactivo.
 panelX=
 panelY=
-avisosX=
-avisosY=
+
+[avisos]
+; Posición de los avisos emergentes en píxeles de pantalla: esquina superior
+; izquierda del primer aviso (con direccion=arriba, y es su borde de abajo).
+; Vacío = automática (arriba a la derecha). Mejor colócalos desde Ajustes → Avisos
+; → «Colocar avisos…» o arrastrándolos en modo interactivo.
+x=
+y=
+; Ancho de cada aviso en píxeles a escala 100 %, de 260 a 460.
+ancho=340
+; Cuántos avisos se ven a la vez como máximo, de 1 a 6.
+maxVisibles=3
+; Hacia dónde se apilan: abajo (el primero arriba) o arriba (el primero abajo).
+direccion=abajo
+; Segundos que se ve cada aviso (3 a 60) y los importantes (3 a 120).
+duracion=8
+duracionImportante=15
 
 [comercio]
 ; Liga de las búsquedas de comercio (pathofexile.com/trade2), siempre con compra
-; instantánea. IMPORTANTE: tras la salida de la 1.0 pon aquí el nombre de la liga
-; nueva, tal como aparece en la web del comercio (si no, se busca en Standard).
-liga=Standard
+; instantánea. auto = Standard hasta la salida de la 1.0 (11-dic-2026) y después la liga
+; nueva "Conquerors of Wraeclast" (data\comercio.txt). También puedes escribir el nombre exacto.
+liga=auto
 
 [actualizacion]
-; Dirección base (GitHub) de donde descargar consejos y datos nuevos: se lee
+; Dirección base (GitHub) de donde descargar datos y builds nuevos: se lee
 ; <url>/manifest.txt. Vacío = actualizaciones desactivadas.
 ; Proyecto: https://github.com/DavidFernandezCano/Hooded-Helper
 url=https://raw.githubusercontent.com/DavidFernandezCano/Hooded-Helper/main

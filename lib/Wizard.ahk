@@ -2,19 +2,25 @@
 #Include %A_LineFile%\..\Config.ahk
 #Include %A_LineFile%\..\GamePaths.ahk
 #Include %A_LineFile%\..\I18n.ahk
+#Include %A_LineFile%\..\BuildData.ahk
+#Include %A_LineFile%\..\BuildPreview.ahk
 ; =============================================================================
 ; Wizard.ahk — asistente de primer arranque de Hooded Helper
 ;
 ;   wiz := Wizard(dir, cfg)                    ; dir = carpeta del programa, cfg = Config.Load(...)
 ;   wiz.OnFinish := (cfgNueva) => ...          ; al pulsar Terminar o Saltar (o cerrar la ventana)
 ;   wiz.OnTestToast := () => ...               ; botón "Lanzar aviso de prueba" (paso 4)
+;   wiz.OnImport := () => ...                  ; opcional: enlace "Importar una build…" del paso 5
+;                                              ;   (tras importar, llamar a wiz.RefreshBuilds(archivo))
 ;   wiz.Show()
 ;
 ; Pasos: 1 bienvenida (qué lee y qué no; sustituye al MsgBox del primer arranque),
 ;        2 Client.txt (FindClientLog, Buscar…, estado ✓/✗), 3 posición del panel y de los
 ;        avisos + tamaño, 4 aviso de prueba, 5 build, 6 resumen y atajos.
 ; cfgNueva = el Map cfg completo (copia) con: general.rutaLog, general.escala ("auto" | 100 |
-; 125 | 150 | 200), general.build, general.buildAuto, posicion.panelX/panelY/avisosX/avisosY
+; 125 | 150 | 200), general.build, general.buildAuto, posicion.panelX/panelY y avisos.x/avisos.y
+; (con avisos.direccion = "arriba", avisos.y es el borde de abajo del primer aviso; también se rellenan
+; las claves antiguas posicion.avisosX/avisosY con la esquina de arriba, que Config.Normalize pasa a [avisos])
 ; (px de pantalla del monitor principal, calculados con el tamaño elegido). El resto de claves
 ; se conservan tal cual. El asistente NO escribe config.ini: lo guarda quien recibe OnFinish.
 ;
@@ -27,10 +33,13 @@
 ;   wiz.SetPanelPos("izquierda" | "derecha" | "arribaDerecha")
 ;   wiz.SetToastPos("arribaDerecha" | "arribaCentro" | "izquierda")
 ;   wiz.SetScale("auto" | 100 | 125 | 150 | 200)
-;   wiz.SelectBuild("" | "auto" | "Archivo.txt")   "" = ninguna, "auto" = elegir sola
+;   wiz.SelectBuild("" | "auto" | "Archivo.json")  "" = ninguna, "auto" = elegir sola (con o sin .json)
+;   wiz.RefreshBuilds(selec := "")  vuelve a leer builds\ (y elige selec si se da)
+;   wiz.PreviewBuild()         vista previa (BuildPreview, solo ver) de la build elegida; wiz.vista
 ;   wiz.TestToast()            igual que el botón de prueba
-;   Wizard.ListBuilds(carpeta) Array de Map(archivo, ruta, nombre, clase, ascendencia)
-;                              (*.txt; cabecera # build: / # clase: / # ascendencia: en las 6 primeras líneas)
+;   Wizard.ListBuilds(carpeta) = BuildData.ListBuilds(carpeta) (builds\*.json) ordenada por archivo:
+;                              Array de Map(archivo, ruta, nombre, clase, ascendencia, version, autor, fuente,
+;                              valido, error); las no válidas salen marcadas "con errores" en el paso 5
 ;
 ; Textos: I18n.T("wizard.*") (lang\es.ini / lang\en.ini); el idioma se fija con I18n.SetLang antes de crear
 ; el asistente. Pasos, PosPanel y PosAvisos guardan el texto en español; se muestra traducido por id.
@@ -61,6 +70,7 @@ class Wizard {
         this.cfgOriginal := Config.Normalize(Config.Clone(cfg))
         this.OnFinish := (*) => 0
         this.OnTestToast := ""
+        this.OnImport := ""
         this.Detector := () => FindClientLog()
         this.Paso := 1
         this.Saltado := false
@@ -89,10 +99,11 @@ class Wizard {
         this.carpetaBuilds := this.dir "\builds"
         this.builds := Wizard.ListBuilds(this.carpetaBuilds)
         this.selBuild := g["buildAuto"] ? "auto" : ""
-        if (g["build"] != "")
-            for b in this.builds
-                if (StrLower(b["archivo"]) = StrLower(g["build"]))
-                    this.selBuild := b["archivo"]
+        if (g["build"] != "") {
+            a := this._BuscarBuild(g["build"])
+            if (a != "")
+                this.selBuild := a
+        }
         this.scroll := 0
 
         this._Construir()
@@ -161,6 +172,12 @@ class Wizard {
         pos := cfg["posicion"]
         pos["panelX"] := r.panel[1], pos["panelY"] := r.panel[2]
         pos["avisosX"] := r.avisos[1], pos["avisosY"] := r.avisos[2]
+        if (cfg.Has("avisos") && cfg["avisos"] is Map) {
+            av := cfg["avisos"]
+            av["x"] := r.avisos[1]
+            av["y"] := this._AvisosArriba() ? r.avisos[2] + r.avisos[4] : r.avisos[2]
+            pos["avisosX"] := "", pos["avisosY"] := ""     ; ya van en [avisos]
+        }
         return cfg
     }
 
@@ -208,9 +225,9 @@ class Wizard {
         if (archivo = "" || archivo = "auto") {
             this.selBuild := archivo
         } else {
-            for b in this.builds
-                if (StrLower(b["archivo"]) = StrLower(archivo))
-                    this.selBuild := b["archivo"]
+            a := this._BuscarBuild(archivo)
+            if (a != "")
+                this.selBuild := a
         }
         ; que la fila elegida quede visible
         filas := this._FilasBuild()
@@ -240,41 +257,56 @@ class Wizard {
         return true
     }
 
-    ; Builds de la carpeta: *.txt ordenados por nombre; cabecera en las 6 primeras líneas
+    ; Vuelve a leer la carpeta de builds (p. ej. tras importar una) y elige selec si se da
+    RefreshBuilds(selec := "") {
+        this.builds := Wizard.ListBuilds(this.carpetaBuilds)
+        if (this.selBuild != "" && this.selBuild != "auto" && this._BuscarBuild(this.selBuild) = "")
+            this.selBuild := ""
+        if (selec != "")
+            this.SelectBuild(selec)
+        else
+            this._PintarBuilds()
+        return this.builds.Length
+    }
+
+    ; archivo de la lista que corresponde a nombre (con o sin extensión, sin carpeta) o ""
+    _BuscarBuild(nombre) {
+        nombre := Trim(String(nombre), " `t`"")
+        SplitPath(StrReplace(nombre, "/", "\"), &nombre)
+        base := RegExReplace(nombre, "i)\.(json|txt)$")
+        for b in this.builds
+            if (StrLower(b["archivo"]) = StrLower(nombre))
+                return b["archivo"]
+        for b in this.builds
+            if (StrLower(RegExReplace(b["archivo"], "i)\.json$")) = StrLower(base))
+                return b["archivo"]
+        return ""
+    }
+
+    ; Builds de la carpeta (builds\*.json, con BuildData.ListBuilds), ordenadas por nombre de archivo
     static ListBuilds(carpeta) {
         out := []
         carpeta := RTrim(String(carpeta), "\/")
         if (carpeta = "" || !DirExist(carpeta))
             return out
-        lista := ""
-        Loop Files carpeta "\*.txt", "F"
-            if RegExMatch(A_LoopFileName, "i)\.txt$")
-                lista .= A_LoopFileFullPath "`n"
-        lista := Trim(lista, "`n")
-        if (lista = "")
+        lista := []
+        try lista := BuildData.ListBuilds(carpeta)
+        if !(lista is Array)
             return out
-        for ruta in StrSplit(Sort(lista, "CL"), "`n") {
-            SplitPath(ruta, &archivo, , , &sinExt)
-            b := Map("archivo", archivo, "ruta", ruta, "nombre", "", "clase", "", "ascendencia", "")
-            try {
-                f := FileOpen(ruta, "r", "UTF-8")
-                Loop 6 {
-                    if f.AtEOF
-                        break
-                    l := Trim(f.ReadLine(), " `t`r`n" Chr(0xFEFF))
-                    if RegExMatch(l, "i)^#+\s*(build|nombre|clase|class|ascendencia|ascendancy)\s*[:=]\s*(.*)$", &m) {
-                        k := StrLower(m[1])
-                        k := (k = "build") ? "nombre" : (k = "class") ? "clase" : (k = "ascendancy") ? "ascendencia" : k
-                        if (b[k] = "")
-                            b[k] := Trim(m[2])
-                    }
-                }
-                f.Close()
-            }
+        orden := Map()
+        orden.CaseSense := false
+        for b in lista {
+            if !(b is Map) || !b.Has("archivo")
+                continue
+            for k in ["ruta", "nombre", "clase", "ascendencia", "version", "autor", "fuente", "error"]
+                if !b.Has(k)
+                    b[k] := ""
             if (b["nombre"] = "")
-                b["nombre"] := sinExt
-            out.Push(b)
+                b["nombre"] := RegExReplace(b["archivo"], "i)\.json$")
+            orden[b["archivo"]] := b
         }
+        for k, b in orden            ; un Map se recorre en orden alfabético de clave
+            out.Push(b)
         return out
     }
 
@@ -474,7 +506,7 @@ class Wizard {
         this._Marco(n, x, y, w, h, Pal.borde)
         this._Rect(n, x + 1, y + 1, w - 2, h - 2, Pal.bg)
         this._Rect(n, x + 1, y + 1, 3, h - 2, Pal.azul)
-        this._Txt(n, Format("x{} y{} w{} h16", x + 16, y + 10, w - 30), I18n.T("wizard.p4.mqZona"), 12, Pal.tenue)
+        this._Txt(n, Format("x{} y{} w{} h16", x + 16, y + 10, w - 30), I18n.T("wizard.p4.mqCab"), 12, Pal.tenue)
         this._Txt(n, Format("x{} y{} w{} h22", x + 16, y + 28, w - 30), I18n.T("wizard.p4.mqTitulo"), 15, Pal.txt, Pal.bg, 600)
         this._Txt(n, Format("x{} y{} w70 h18", x + 16, y + 58), I18n.T("wizard.p4.mqHaz"), 12, Pal.txt, Pal.bg, 700)
         this._Txt(n, Format("x{} y{} w{} h18", x + 76, y + 58, w - 92), I18n.T("wizard.p4.mqHazTxt"), 12, Pal.txt2)
@@ -533,10 +565,20 @@ class Wizard {
             I18n.T("wizard.p5.queEsTxt"), 12, Pal.txt2)
         this._Txt(n, Format("x{} y{} w{} h56", x, y + 122, w),
             I18n.T("wizard.p5.sola"), 12, Pal.tenue)
-        l := this._Txt(n, Format("x{} y{} w{} h20", x, y + 190, w), I18n.T("wizard.p5.abrir"), 12, Pal.oro, Pal.bg, 600)
-        l.OnEvent("Click", (*) => this._AbrirCarpetaBuilds())
-        this._Txt(n, Format("x{} y{} w{} h40", x, y + 218, w), I18n.T("wizard.p5.luego"), 12, Pal.tenue)
+        ; "Importar una build…" solo si el programa conecta OnImport (se enseña en _MostrarPaso)
+        this.lnkImportar := this._Txt("", Format("x{} y{} w{} h20", x, y + 190, w), I18n.T("wizard.p5.importar"), 12, Pal.oro, Pal.bg, 600)
+        this.lnkImportar.OnEvent("Click", (*) => this._Importar())
+        this.lnkImportar.Visible := false
+        this.lnkAbrir := this._Txt(n, Format("x{} y{} w{} h20", x, y + 190, w), I18n.T("wizard.p5.abrir"), 12, Pal.oro, Pal.bg, 600)
+        this.lnkAbrir.OnEvent("Click", (*) => this._AbrirCarpetaBuilds())
+        this.txLuego := this._Txt(n, Format("x{} y{} w{} h40", x, y + 218, w), I18n.T("wizard.p5.luego"), 12, Pal.tenue)
+        this.yLinks := y + 190
         this.bdVacia := this._Txt(n, "x24 y440 w470 h20", "", 12, Pal.tenue)
+        ; "Vista previa de la elegida": solo con una build concreta elegida (se enseña en _PintarBuilds)
+        this.lnkVista := this._Txt("", "x24 y440 w470 h20", I18n.T("wizard.p5.vista"), 12, Pal.oro, Pal.bg, 600)
+        this.lnkVista.OnEvent("Click", (*) => this.PreviewBuild())
+        this.lnkVista.Visible := false
+        this.vista := ""
     }
 
     ; ---- 6 · resumen ----
@@ -614,8 +656,14 @@ class Wizard {
         this._BotonVisible(this.btSaltar, n < Wizard.Pasos.Length)
         if (n = 4)
             this.prDonde.Value := I18n.T("wizard.p4.salen", this._NombreAvisosLargo())
-        if (n = 5)
+        if (n = 5) {
+            imp := IsObject(this.OnImport)
+            this.lnkImportar.Visible := imp
+            this.lnkAbrir.Move(, this.yLinks + (imp ? 26 : 0))
+            this.txLuego.Move(, this.yLinks + (imp ? 54 : 28))
             this._PintarBuilds()
+        } else
+            this.lnkImportar.Visible := false, this.lnkVista.Visible := false
         this._Redibujar()
     }
 
@@ -733,6 +781,7 @@ class Wizard {
         }
         this.bdVacia.Value := (this.builds.Length = 0)
             ? I18n.T("wizard.p5.vacia") : ""
+        this.lnkVista.Visible := (this.Paso = 5 && this.selBuild != "" && this.selBuild != "auto")
     }
 
     ; Filas de la lista: ninguna, automática y una por build
@@ -743,6 +792,10 @@ class Wizard {
         for b in this.builds {
             cl := b["clase"], asc := b["ascendencia"]
             det := (cl != "" && asc != "") ? cl " · " asc : ((cl asc) != "") ? cl asc : I18n.T("wizard.p5.sinClase")
+            if (b["version"] != "")
+                det .= " · " I18n.T("wizard.p5.version", b["version"])
+            if (b.Has("valido") && !b["valido"])
+                det := I18n.T("wizard.p5.invalida") " · " det
             filas.Push({id: b["archivo"], nombre: b["nombre"], detalle: det " · " b["archivo"]})
         }
         return filas
@@ -798,7 +851,7 @@ class Wizard {
     _Rects() {
         f := this._Factor(), m := this.mon
         pw := Round(Wizard.PanelW * f), ph := Min(Round(Wizard.PanelH * f), m.h - 100)
-        aw := Round(Wizard.AvisosW * f), ah := Round(Wizard.AvisosH * f)
+        aw := Round(this._AnchoAvisos() * f), ah := Round(Wizard.AvisosH * f)
         switch this.selPanel {
             case "derecha": px := m.x + m.w - 20 - pw, py := m.y + Round(m.h * 0.28)
             case "arribaDerecha": px := m.x + m.w - 20 - pw, py := m.y + 20
@@ -822,12 +875,31 @@ class Wizard {
 
     _LadoAvisosDeCfg() {
         p := this.cfgOriginal["posicion"], m := this.mon
-        if (p["avisosX"] = "")
+        x := p.Has("avisosX") ? p["avisosX"] : ""
+        if (this.cfgOriginal.Has("avisos") && this.cfgOriginal["avisos"] is Map && this.cfgOriginal["avisos"].Has("x")
+                && this.cfgOriginal["avisos"]["x"] != "")
+            x := this.cfgOriginal["avisos"]["x"]
+        if (x = "")
             return "arribaDerecha"
-        cx := p["avisosX"] + Wizard.AvisosW // 2
+        cx := x + this._AnchoAvisos() // 2
         if (cx < m.x + m.w // 3)
             return "izquierda"
         return (cx < m.x + m.w * 2 // 3) ? "arribaCentro" : "arribaDerecha"
+    }
+
+    ; ancho de los avisos (px a escala 1): [avisos] ancho de config.ini o el de serie
+    _AnchoAvisos() {
+        try {
+            a := this.cfgOriginal["avisos"]["ancho"]
+            if (IsNumber(a) && a >= 200 && a <= 600)
+                return Integer(a)
+        }
+        return Wizard.AvisosW
+    }
+
+    _AvisosArriba() {
+        try return (this.cfgOriginal["avisos"]["direccion"] = "arriba")
+        return false
     }
 
     _Nombre(lista, id, largo := false) {
@@ -909,6 +981,21 @@ class Wizard {
         sel := FileSelect(1, ini, I18n.T("wizard.fs.titulo"), I18n.T("wizard.fs.filtro"))
         if (sel != "")
             this.SetLogPath(sel)
+    }
+
+    ; Vista previa (solo ver) de la build elegida en el paso 5
+    PreviewBuild() {
+        if (this.selBuild = "" || this.selBuild = "auto")
+            return false
+        if !IsObject(this.vista)
+            this.vista := BuildPreview()
+        return this.vista.Show(this.carpetaBuilds "\" this.selBuild, Map("soloVer", true, "owner", this.g.Hwnd))
+    }
+
+    _Importar() {
+        cb := this.OnImport
+        if IsObject(cb)
+            try cb()
     }
 
     _AbrirCarpetaBuilds() {

@@ -1,19 +1,18 @@
 ﻿#Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\I18n.ahk
 ; =============================================================================
-; Toasts.ahk — avisos emergentes (maqueta E · Avisos.dc.html) de PoE2 Consejero
+; Toasts.ahk — avisos emergentes (maqueta E · Avisos.dc.html) de Hooded Helper
 ;
 ; Cada aviso es su propia ventana overlay: siempre encima, sin barra, sin botón
 ; en la barra de tareas, NOACTIVATE (nunca roba el foco al juego) y
-; click-through. Se apilan hacia abajo desde (x, y), el más antiguo arriba, y
-; se recolocan cuando se cierra uno. Barra de tiempo restante que se vacía.
+; click-through. Se apilan desde el origen (x, y), el más antiguo en el origen,
+; y se recolocan cuando se cierra uno. Barra de tiempo restante que se vacía.
 ;
 ; Uso:
 ;   ts := Toasts(Map("x", 900, "y", 120, "ancho", 340, "opacidad", 224,
 ;                    "maxVisibles", 3, "duracionMs", 8000, "duracionImportanteMs", 15000))
-;   ts.Push(Map("tipo", "zona", "titulo", "Has entrado en Deshar",
-;               "cabecera", "ZONA · ACTO 2 · NV ÁREA 28",
-;               "lineas", [Map("tipo", "HAZ", "texto", "Entrega la Final Letter a Shambrin: +2 pasivas.")]))
+;   ts.Push(Map("tipo", "nivel", "titulo", "¡Nivel 27!",
+;               "lineas", [Map("tipo", "HAZ", "texto", "Ya puedes usar **Tempest Bell**.")]))
 ;   ts.ReShowLast(3), ts.ClearAll(), ts.History()
 ;
 ; Aviso (Map): tipo "zona"|"nivel"|"importante"|"muerte"|"info", titulo, cabecera
@@ -31,14 +30,33 @@
 ; todas las medidas en px: fuentes, ancho, márgenes, icono, etiquetas, barra de tiempo
 ; y separación (ancho y separacion se dan a escala 1: 340 → 680 px a 2.0). Los
 ; bordes finos miden Floor(escala) px. x, y siguen en px de pantalla.
-; "separacion" (8) px entre avisos.
+; "separacion" (8) px entre avisos. "direccion" ("abajo" | "arriba").
 ; SetScale(f) cambia la escala al momento: rehace los avisos visibles (mismo tiempo
 ; restante) y los siguientes salen ya a la nueva escala.
-; Extras: SetOrigin(x, y), SetOpacity(n), Count(), Hwnds(), AnchoPx(), GetScale().
+; Extras: SetOrigin(x, y), GetOrigin() (origen efectivo {x, y}), SetOpacity(n), Count(), Hwnds(),
+; AnchoPx(), GetScale().
 ; Medidas en px reales (ventanas -DPIScale y fuentes creadas por altura en px).
 ; Idioma: las cabeceras por tipo, las etiquetas de línea (HAZ → DO...) y el reloj ("8 s") salen de
 ; I18n.T("toast.*"/"etq.*") (lang\es_panel.ini, lang\en_panel.ini) al construir cada aviso; los tipos
 ; siguen siendo HAZ|COMPRA|VIGILA|INFO. SetLang(lang) cambia el idioma y rehace los avisos visibles.
+;
+; Posición y formato (v3):
+;   Origen (x, y): con direccion "abajo" (por defecto) es la esquina superior izquierda del primer
+;   aviso (el más antiguo) y los siguientes salen debajo; con "arriba" es la esquina INFERIOR
+;   izquierda del primer aviso y los siguientes salen encima. El origen guardado no se toca, pero al
+;   colocar los avisos se ajusta para que el primero quede entero dentro de su monitor (GetOrigin()).
+;   SetDirection("abajo"|"arriba"), SetWidth(px) (260-460 a escala 1, rehace los visibles),
+;   SetMaxVisibles(n) (1-6; cierra los que sobren), SetDuration(ms, msImportante := "") (los siguientes).
+;   SetInteractive(bool): en modo interactivo (Ctrl+F2) los avisos visibles dejan de ser click-through,
+;   llevan borde dorado, no caducan mientras dure y se pueden arrastrar: al soltar uno se recalcula el
+;   origen (dentro del monitor), se recoloca la pila y se llama a OnMoved(x, y).
+;   BeginPlace(): oculta los avisos y muestra un aviso fantasma arrastrable (NO click-through solo
+;   mientras dura la colocación; se activa para recibir el teclado) con las coordenadas y, detrás, un
+;   recuadro con el hueco de la pila de maxVisibles avisos. Intro o clic derecho = EndPlace() (acepta:
+;   OnMoved(x, y)); Esc = EndPlace(true) (cancela: vuelve el origen de antes). Mientras se coloca, los
+;   Set* de arriba y SetOrigin actualizan el fantasma y el recuadro. IsPlacing().
+;   Callbacks (propiedades, se llaman como función): OnMoved := (x, y) => ...   (origen nuevo, ya
+;   ajustado al monitor); OnPlaceEnd := (aceptado) => ...   (opcional, al terminar de colocar).
 ; =============================================================================
 
 class Toasts {
@@ -54,7 +72,10 @@ class Toasts {
     static C_FONDO := "101012", C_BORDE := "2c2c30", C_TEXTO := "e8e6e3", C_TENUE := "8f8a84"
     static C_PISTA := "26262a", C_IMP := "ff7a6b", C_IMP_BORDE := "7a3a33"
     static C_NOTA := "c9a8ff", C_NOTA_BORDE := "5c4d75"
+    static C_ORO := "e0b56a", C_ORO_TENUE := "8a6d3b", C_CLAVE := "0a0b0c"
     static MAX_LINEAS := 4, MAX_HISTORIA := 20, DUP_MS := 5000, TICK_MS := 100
+    static ANCHO_MIN := 260, ANCHO_MAX := 460, MAX_VIS := 6
+    static TITULO_GUI := "PoE2Consejero aviso", TITULO_FANTASMA := "Hooded Helper colocar avisos"
 
     static _fuentes := Map()
     static _hayFuente := Map()
@@ -70,6 +91,11 @@ class Toasts {
         this.duracionMs := Max(500, Round(get("duracionMs", 8000) + 0))
         this.duracionImportanteMs := Max(500, Round(get("duracionImportanteMs", 15000) + 0))
         this.separacion := get("separacion", 8) + 0
+        this.direccion := Toasts._Dir(get("direccion", "abajo"))
+        this.interactivo := false
+        this.colocando := false
+        this.OnMoved := ""
+        this.OnPlaceEnd := ""
         this._vis := []          ; avisos visibles, del más antiguo al más nuevo
         this._hist := []         ; últimos 20 avisos recibidos (copias)
         this._ultClave := ""
@@ -77,6 +103,15 @@ class Toasts {
         this._sigId := 0
         this._timer := ObjBindMethod(this, "_Tick")
         this._timerOn := false
+        this._tickPrev := A_TickCount
+        this._fantasma := ""     ; {gui, hwnd, w, h, coords} mientras se colocan los avisos
+        this._pila := ""         ; Gui del recuadro de la pila
+        this._antes := ""        ; [x, y] al empezar a colocar (para cancelar)
+        ; mensajes: arrastrar avisos / fantasma, teclado y clic derecho del fantasma
+        for msg, metodo in Map(0x0201, "_OnLButtonDown", 0x0232, "_OnExitSizeMove", 0x0003, "_OnMove",
+                0x0205, "_OnRButtonUp", 0x0100, "_OnKeyDown", 0x0020, "_OnSetCursor") {
+            OnMessage(msg, ObjBindMethod(this, metodo))
+        }
     }
 
     ; --- API pública --------------------------------------------------------
@@ -135,13 +170,77 @@ class Toasts {
     SetOrigin(x, y) {
         this.x := Round(x), this.y := Round(y)
         this._Recolocar()
+        if this.colocando
+            this._ColocarRehacer()
     }
+
+    ; Origen efectivo {x, y}: el guardado, ajustado para que el primer aviso quepa en su monitor
+    GetOrigin() => this._Origen()
 
     SetOpacity(n) {
         this.opacidad := Max(30, Min(255, Round(n)))
         for _, a in this._vis
             try WinSetTransparent(this.opacidad, a.hwnd)
     }
+
+    ; "abajo" (el primero arriba, los siguientes debajo) | "arriba" (el primero abajo, los siguientes encima)
+    SetDirection(d) {
+        d := Toasts._Dir(d)
+        if (d = this.direccion)
+            return d
+        this.direccion := d
+        this._Recolocar(true)
+        if this.colocando
+            this._ColocarRehacer()
+        return d
+    }
+
+    GetDirection() => this.direccion
+
+    ; Ancho de los avisos en px a escala 1 (260-460). Rehace los visibles (mismo tiempo restante).
+    SetWidth(px) {
+        px := IsNumber(px) ? Max(Toasts.ANCHO_MIN, Min(Toasts.ANCHO_MAX, Round(px))) : 340
+        if (px = this.ancho)
+            return px
+        this.ancho := px
+        this._Rehacer()
+        if this.colocando
+            this._ColocarRehacer()
+        return px
+    }
+
+    ; Máximo de avisos a la vez (1-6). Si hay más visibles, se cierran los más antiguos no importantes.
+    SetMaxVisibles(n) {
+        n := IsNumber(n) ? Max(1, Min(Toasts.MAX_VIS, Round(n))) : 3
+        this.maxVisibles := n
+        cerrados := false
+        while (this._vis.Length > n)
+            this._Cerrar(this._Victima(), false), cerrados := true
+        if cerrados
+            this._Recolocar()
+        if this.colocando
+            this._ColocarRehacer()
+        return n
+    }
+
+    ; Duración de los avisos siguientes en ms (normal e importantes; "" = sin cambiar)
+    SetDuration(ms, msImportante := "") {
+        if IsNumber(ms)
+            this.duracionMs := Max(500, Round(ms))
+        if IsNumber(msImportante)
+            this.duracionImportanteMs := Max(500, Round(msImportante))
+    }
+
+    ; Modo interactivo: avisos arrastrables (sin click-through), borde dorado y sin caducar mientras dure.
+    SetInteractive(on) {
+        this.interactivo := on ? true : false
+        for _, a in this._vis
+            this._PintarInteractivo(a)
+        return this.interactivo
+    }
+
+    IsInteractive() => this.interactivo
+    IsPlacing() => this.colocando
 
     ; Cambia la escala (1.0 = 100 %). Los avisos visibles se rehacen a la nueva
     ; escala conservando su id, su orden y el tiempo que les queda.
@@ -150,34 +249,9 @@ class Toasts {
         if (f = this.escala)
             return
         this.escala := f
-        prev := A_IsCritical
-        Critical("On")                             ; que _Tick no cierre avisos a medio rehacer
-        try this._Reescalar()
-        finally Critical(prev)
-    }
-
-    _Reescalar() {
-        nuevos := []
-        for _, v in this._vis {
-            a := this._Construir(v.t)
-            this._sigId -= 1                       ; _Construir no consume id aquí
-            a.id := v.id, a.dur := v.dur, a.expira := v.expira
-            a.x := "", a.y := ""
-            nuevos.Push([v, a])
-        }
-        y := this.y
-        this._vis := []
-        for _, par in nuevos {
-            v := par[1], a := par[2]
-            a.x := this.x, a.y := y
-            this._vis.Push(a)
-            a.gui.Show(Format("NoActivate x{} y{} w{} h{}", a.x, a.y, a.w, a.h))
-            try WinSetTransparent(this.opacidad, a.hwnd)
-            try WinSetExStyle("+0x20", a.hwnd)
-            try v.gui.Destroy()
-            y += a.h + this._S(this.separacion)
-        }
-        this._Tick()                               ; barra y segundos al día
+        this._Rehacer()
+        if this.colocando
+            this._ColocarRehacer()
     }
 
     GetScale() => this.escala
@@ -187,35 +261,401 @@ class Toasts {
     SetLang(lang := "") {
         if (lang != "")
             I18n.SetLang(lang)
-        if this._vis.Length {
-            prev := A_IsCritical
-            Critical("On")
-            try this._Reescalar()
-            finally Critical(prev)
-        }
+        if this._vis.Length
+            this._Rehacer()
+        if this.colocando
+            this._ColocarRehacer()
         return I18n.Lang
     }
 
     ; Ancho real de cada aviso en px de pantalla (ancho × escala).
     AnchoPx() => this._S(this.ancho)
 
-    ; --- interno ------------------------------------------------------------
+    ; --- colocar los avisos con un aviso fantasma ------------------------------
+
+    ; Muestra el aviso fantasma en la posición actual (oculta los avisos de verdad hasta terminar).
+    BeginPlace() {
+        if this.colocando {
+            try WinActivate("ahk_id " this._fantasma.hwnd)
+            return false
+        }
+        this.colocando := true
+        this._antes := [this.x, this.y]
+        for _, a in this._vis
+            try a.gui.Hide()
+        this._ColocarRehacer()
+        try WinActivate("ahk_id " this._fantasma.hwnd)
+        return true
+    }
+
+    ; Termina de colocar. cancelar = true: vuelve el origen de antes y no llama a OnMoved.
+    EndPlace(cancelar := false) {
+        if !this.colocando
+            return false
+        if !cancelar
+            this._FantasmaMovido(false)
+        else
+            this.x := this._antes[1], this.y := this._antes[2]
+        this.colocando := false
+        try this._fantasma.gui.Destroy()
+        try this._pila.Destroy()
+        this._fantasma := "", this._pila := ""
+        this._Recolocar(true)
+        for _, a in this._vis
+            this._Aplicar(a)
+        if !cancelar {
+            o := this._Origen()
+            this.x := o.x, this.y := o.y
+            this._Llamar(this.OnMoved, this.x, this.y)
+        }
+        this._Llamar(this.OnPlaceEnd, !cancelar)
+        return true
+    }
+
+    ; Ventanas del modo colocar (para pruebas): {fantasma, caja} (hwnd o 0)
+    PlaceHwnds() => {fantasma: this.colocando ? this._fantasma.hwnd : 0, caja: this.colocando ? this._pila.Hwnd : 0}
+
+    ; Texto de las coordenadas del fantasma (para pruebas)
+    PlaceText() => this.colocando ? this._fantasma.coords.Value : ""
+
+    ; --- interno: posición -----------------------------------------------------
+
+    static _Dir(d) {
+        d := StrLower(Trim(String(d)))
+        return (d = "arriba" || d = "up" || d = "↑") ? "arriba" : "abajo"
+    }
+
+    ; Alto del primer aviso (o una estimación si no hay ninguno)
+    _AltoAncla() => this._vis.Length ? this._vis[1].h : this._S(72)
+
+    _Origen(h1 := "") => this._Ajustar(this.x, this.y, h1 = "" ? this._AltoAncla() : h1)
+
+    ; Ajusta el origen (x, y) para que el primer aviso (alto h1) quede entero en su monitor
+    _Ajustar(x, y, h1) {
+        W := this.AnchoPx()
+        cy := (this.direccion = "arriba") ? y - h1 // 2 : y + h1 // 2
+        m := Toasts._Monitor(x + W // 2, cy)
+        x := Max(m.l, Min(m.r - W, x))
+        if (this.direccion = "arriba")
+            y := Max(m.t + h1, Min(m.b, y))
+        else
+            y := Max(m.t, Min(m.b - h1, y))
+        return {x: Round(x), y: Round(y)}
+    }
+
+    ; Rectángulo del monitor que contiene el punto (o el más cercano) -> {l, t, r, b}
+    static _Monitor(x, y) {
+        try {
+            hm := DllCall("MonitorFromPoint", "int64", (Round(y) << 32) | (Round(x) & 0xFFFFFFFF), "uint", 2, "ptr")
+            mi := Buffer(40, 0)
+            NumPut("uint", 40, mi)
+            if (hm && DllCall("GetMonitorInfoW", "ptr", hm, "ptr", mi))
+                return {l: NumGet(mi, 4, "int"), t: NumGet(mi, 8, "int"), r: NumGet(mi, 12, "int"), b: NumGet(mi, 16, "int")}
+        }
+        try {
+            MonitorGet(MonitorGetPrimary(), &l, &t, &r, &b)
+            return {l: l, t: t, r: r, b: b}
+        }
+        return {l: 0, t: 0, r: A_ScreenWidth, b: A_ScreenHeight}
+    }
+
+    ; Calcula la posición de cada aviso visible (a.nx, a.ny) desde el origen efectivo
+    _Layout() {
+        o := this._Origen()
+        sep := this._S(this.separacion)
+        if (this.direccion = "arriba") {
+            yb := o.y
+            for _, a in this._vis
+                a.nx := o.x, a.ny := yb - a.h, yb := a.ny - sep
+        } else {
+            y := o.y
+            for _, a in this._vis
+                a.nx := o.x, a.ny := y, y += a.h + sep
+        }
+    }
+
+    _Recolocar(forzar := false) {
+        this._Layout()
+        for _, a in this._vis {
+            if (forzar || a.x != a.nx || a.y != a.ny) {
+                a.x := a.nx, a.y := a.ny
+                ; SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE
+                DllCall("SetWindowPos", "ptr", a.hwnd, "ptr", 0, "int", a.x, "int", a.y,
+                    "int", 0, "int", 0, "uint", 0x0001 | 0x0004 | 0x0010)
+            }
+        }
+    }
+
+    ; Muestra la ventana del aviso en a.x, a.y (salvo mientras se colocan los avisos)
+    _Aplicar(a) {
+        if this.colocando
+            return
+        a.gui.Show(Format("NoActivate x{} y{} w{} h{}", a.x, a.y, a.w, a.h))
+        try WinSetTransparent(this.opacidad, a.hwnd)
+        try WinSetExStyle(this.interactivo ? "-0x20" : "+0x20", a.hwnd)    ; WS_EX_TRANSPARENT: click-through
+    }
+
+    _PintarInteractivo(a) {
+        try WinSetExStyle(this.interactivo ? "-0x20" : "+0x20", a.hwnd)
+        c := this.interactivo ? Toasts.C_ORO : a.cBorde
+        for _, b in a.bordes
+            try {
+                b.Opt("Background" c)
+                b.Redraw()
+            }
+    }
+
+    ; Rehace los visibles (escala, ancho o idioma nuevos) con su id, orden y tiempo restante
+    _Rehacer() {
+        if !this._vis.Length
+            return
+        prev := A_IsCritical
+        Critical("On")                             ; que _Tick no cierre avisos a medio rehacer
+        try this._Reescalar()
+        finally Critical(prev)
+    }
+
+    _Reescalar() {
+        viejos := this._vis, nuevos := []
+        for _, v in viejos {
+            a := this._Construir(v.t)
+            this._sigId -= 1                       ; _Construir no consume id aquí
+            a.id := v.id, a.dur := v.dur, a.expira := v.expira
+            nuevos.Push(a)
+        }
+        this._vis := nuevos
+        this._Layout()
+        for i, a in nuevos {
+            a.x := a.nx, a.y := a.ny
+            this._Aplicar(a)
+            try viejos[i].gui.Destroy()
+        }
+        this._Tick()                               ; barra y segundos al día
+    }
+
+    ; --- interno: mensajes (arrastrar, teclado) ---------------------------------
+
+    _AvisoDe(hwnd) {
+        for i, a in this._vis
+            if (a.hwnd = hwnd)
+                return i
+        return 0
+    }
+
+    _EsFantasma(hwnd) {
+        if !this.colocando || !IsObject(this._fantasma)
+            return false
+        return hwnd = this._fantasma.hwnd || DllCall("GetAncestor", "ptr", hwnd, "uint", 2, "ptr") = this._fantasma.hwnd
+    }
+
+    _OnLButtonDown(wParam, lParam, msg, hwnd) {
+        if this._EsFantasma(hwnd) || (this.interactivo && this._AvisoDe(hwnd)) {
+            PostMessage(0xA1, 2, 0, , "ahk_id " (this._EsFantasma(hwnd) ? this._fantasma.hwnd : hwnd))  ; WM_NCLBUTTONDOWN, HTCAPTION
+            return 0
+        }
+    }
+
+    _OnExitSizeMove(wParam, lParam, msg, hwnd) {
+        if this._EsFantasma(hwnd) {
+            this._FantasmaMovido(true)
+            return
+        }
+        if (this.interactivo && (i := this._AvisoDe(hwnd)))
+            this.AvisoMovido(i)
+    }
+
+    ; El aviso i (1 = primero) se ha arrastrado: nuevo origen a partir de su posición. Pública para pruebas.
+    AvisoMovido(i) {
+        if (i < 1 || i > this._vis.Length)
+            return false
+        a := this._vis[i]
+        WinGetPos(&wx, &wy, , , "ahk_id " a.hwnd)
+        sep := this._S(this.separacion), d := 0
+        Loop i - 1
+            d += this._vis[A_Index].h + sep
+        oy := (this.direccion = "arriba") ? wy + a.h + d : wy - d
+        o := this._Ajustar(wx, oy, this._vis[1].h)
+        this.x := o.x, this.y := o.y
+        this._Recolocar(true)
+        this._Llamar(this.OnMoved, this.x, this.y)
+        return true
+    }
+
+    _OnMove(wParam, lParam, msg, hwnd) {
+        if (this.colocando && IsObject(this._fantasma) && hwnd = this._fantasma.hwnd)
+            this._FantasmaMovido(false)
+    }
+
+    _OnRButtonUp(wParam, lParam, msg, hwnd) {
+        if this._EsFantasma(hwnd) {
+            SetTimer(ObjBindMethod(this, "EndPlace", false), -1)
+            return 0
+        }
+    }
+
+    _OnKeyDown(wParam, lParam, msg, hwnd) {
+        if !this._EsFantasma(hwnd)
+            return
+        if (wParam = 0x0D) {                    ; Intro
+            SetTimer(ObjBindMethod(this, "EndPlace", false), -1)
+            return 0
+        }
+        if (wParam = 0x1B) {                    ; Esc
+            SetTimer(ObjBindMethod(this, "EndPlace", true), -1)
+            return 0
+        }
+    }
+
+    _OnSetCursor(wParam, lParam, msg, hwnd) {
+        if (this._EsFantasma(wParam) || (this.interactivo && this._AvisoDe(wParam))) && (lParam & 0xFFFF) = 1 {
+            DllCall("SetCursor", "ptr", DllCall("LoadCursor", "ptr", 0, "ptr", 32646, "ptr"))   ; IDC_SIZEALL
+            return 1
+        }
+    }
+
+    _Llamar(cb, args*) {
+        if HasMethod(cb)
+            try cb(args*)
+    }
+
+    ; --- interno: fantasma y recuadro de la pila --------------------------------
+
+    ; (Re)construye el fantasma y el recuadro en el origen actual
+    _ColocarRehacer() {
+        activo := IsObject(this._fantasma) && WinActive("ahk_id " this._fantasma.hwnd)
+        viejoF := this._fantasma, viejaP := this._pila
+        f := this._ConstruirFantasma()
+        this._fantasma := f
+        o := this._Origen(f.h)
+        gx := o.x, gy := (this.direccion = "arriba") ? o.y - f.h : o.y
+        this._pila := this._ConstruirPila(f.h)
+        this._pila.Show(Format("NoActivate x{} y{} w{} h{}", o.x,
+            (this.direccion = "arriba") ? o.y - this._pilaH : o.y, f.w, this._pilaH))
+        try WinSetTransColor(Toasts.C_CLAVE " 210", this._pila.Hwnd)
+        f.gui.Show(Format("x{} y{} w{} h{}", gx, gy, f.w, f.h))
+        try WinSetTransparent(240, f.hwnd)
+        this._PintarCoords(o)
+        if IsObject(viejoF)
+            try viejoF.gui.Destroy()
+        if IsObject(viejaP)
+            try viejaP.Destroy()
+        if activo
+            try WinActivate("ahk_id " f.hwnd)
+    }
+
+    ; Lee la posición del fantasma; final = true: la ajusta al monitor y lo recoloca si se salió
+    _FantasmaMovido(final) {
+        f := this._fantasma
+        if !IsObject(f)
+            return
+        try WinGetPos(&gx, &gy, , &gh, "ahk_id " f.hwnd)
+        catch
+            return
+        oy := (this.direccion = "arriba") ? gy + gh : gy
+        o := this._Ajustar(gx, oy, f.h)
+        this.x := o.x, this.y := o.y
+        this._PosPila(o)
+        this._PintarCoords(o)
+        ny := (this.direccion = "arriba") ? o.y - f.h : o.y
+        if (final && (gx != o.x || gy != ny))
+            DllCall("SetWindowPos", "ptr", f.hwnd, "ptr", 0, "int", o.x, "int", ny, "int", 0, "int", 0,
+                "uint", 0x0001 | 0x0004 | 0x0010)
+    }
+
+    _PosPila(o) {
+        if !IsObject(this._pila)
+            return
+        y := (this.direccion = "arriba") ? o.y - this._pilaH : o.y
+        DllCall("SetWindowPos", "ptr", this._pila.Hwnd, "ptr", 0, "int", o.x, "int", y, "int", this.AnchoPx(),
+            "int", this._pilaH, "uint", 0x0004 | 0x0010)
+    }
+
+    _PintarCoords(o) {
+        try this._fantasma.coords.Value := I18n.T("toast.colocar.pos", o.x, o.y, this.AnchoPx(),
+            I18n.T(this.direccion = "arriba" ? "toast.dir.arriba" : "toast.dir.abajo"))
+    }
+
+    _ConstruirFantasma() {
+        S := this._S.Bind(this)
+        W := this.AnchoPx()
+        bL := Max(1, S(3)), b := Max(this._B(), S(2))
+        padT := S(9), padL := S(12), padR := S(12), padB := S(12)
+        icoW := S(22)
+        colX := bL + padL + icoW + S(10)
+        colW := W - b - padR - colX
+        g := Gui("+AlwaysOnTop -Caption +ToolWindow -DPIScale", Toasts.TITULO_FANTASMA)
+        g.BackColor := Toasts.C_FONDO
+        g.MarginX := 0, g.MarginY := 0
+        g.OnEvent("Escape", (*) => SetTimer(ObjBindMethod(this, "EndPlace", true), -1))
+        fCab := Toasts._Fuente(this._F(12), 600)
+        fTit := Toasts._Fuente(this._F(15), 600)
+        fTxt := Toasts._Fuente(this._F(13), 400)
+        fPos := Toasts._Fuente(this._F(13), 600)
+        mdl := Toasts._TieneFuente("Segoe Fluent Icons") ? "Segoe Fluent Icons"
+            : Toasts._TieneFuente("Segoe MDL2 Assets") ? "Segoe MDL2 Assets" : ""
+        ico := mdl != "" ? [Chr(0xE7C2), mdl] : [Chr(0x2725), "Segoe UI Symbol"]     ; Move / ✥
+        this._Txt(g, bL + padL, b + padT + S(1), icoW, icoW, ico[1], Toasts.C_ORO,
+            Toasts._Fuente(this._F(19), 400, ico[2]), "Center")
+        y := b + padT
+        this._Txt(g, colX, y, colW, S(16), I18n.T("toast.colocar.cab"), Toasts.C_ORO, fCab, "+0x4000")
+        y += S(16)
+        y := this._Fluir(g, [{t: I18n.T("toast.colocar.titulo"), c: Toasts.C_TEXTO, f: fTit}], colX, colW, y, S(20), 0)
+        y += S(3)
+        y := this._Fluir(g, [{t: I18n.T("toast.colocar.ayuda"), c: Toasts.C_TENUE, f: fTxt}], colX, colW, y, S(18), 0)
+        y += S(3)
+        coords := this._Txt(g, colX, y, colW, S(18), "", Toasts.C_ORO, fPos, "+0x4000")
+        y += S(18)
+        H := Max(y, b + padT + S(1) + icoW) + padB + b
+        this._Caja(g, 0, 0, W, b, Toasts.C_ORO)
+        this._Caja(g, 0, H - b, W, b, Toasts.C_ORO)
+        this._Caja(g, W - b, b, b, H - 2 * b, Toasts.C_ORO)
+        this._Caja(g, 0, 0, bL, H, Toasts.C_ORO)
+        return {gui: g, hwnd: g.Hwnd, w: W, h: H, coords: coords}
+    }
+
+    ; Recuadro de la pila: maxVisibles huecos del alto del fantasma, click-through y medio transparente
+    _ConstruirPila(hSlot) {
+        S := this._S.Bind(this)
+        W := this.AnchoPx(), n := this.maxVisibles, sep := S(this.separacion)
+        H := n * hSlot + (n - 1) * sep
+        this._pilaH := H
+        g := Gui("+AlwaysOnTop -Caption +ToolWindow -DPIScale +E0x08000000 +E0x20", Toasts.TITULO_FANTASMA " pila")
+        g.BackColor := Toasts.C_CLAVE
+        g.MarginX := 0, g.MarginY := 0
+        b := Max(1, S(2)), c := Toasts.C_ORO_TENUE
+        this._Caja(g, 0, 0, W, b, c), this._Caja(g, 0, H - b, W, b, c)
+        this._Caja(g, 0, b, b, H - 2 * b, c), this._Caja(g, W - b, b, b, H - 2 * b, c)
+        ; huecos de cada aviso (el primero queda debajo del fantasma)
+        Loop n - 1 {
+            k := A_Index      ; separación k (entre el hueco k y el k+1, contando desde el origen)
+            yy := (this.direccion = "arriba") ? H - k * (hSlot + sep) : k * hSlot + (k - 1) * sep
+            this._Caja(g, b, yy, W - 2 * b, Max(1, sep), c)
+        }
+        if (n > 1) {
+            ; etiqueta en el hueco más lejano
+            fL := Toasts._Fuente(this._F(13), 600)
+            txt := I18n.T(n = 1 ? "toast.colocar.pila1" : "toast.colocar.pila", n)
+            tw := Toasts._Medir(fL, txt) + S(16)
+            ly := (this.direccion = "arriba") ? (hSlot - S(24)) // 2 : H - hSlot + (hSlot - S(24)) // 2
+            c2 := g.Add("Text", Format("x{} y{} w{} h{} c{} Background{} +0x200 Center", (W - tw) // 2, ly, tw, S(24),
+                Toasts.C_ORO, Toasts.C_FONDO), txt)
+            DllCall("SendMessageW", "ptr", c2.Hwnd, "uint", 0x30, "ptr", fL, "ptr", 0)
+        }
+        return g
+    }
+
+    ; --- interno: mostrar / cerrar ---------------------------------------------
 
     _Mostrar(t) {
         while (this._vis.Length >= this.maxVisibles)
             this._Cerrar(this._Victima(), false)
-        this._Recolocar()
         a := this._Construir(t)
-        ; posición: debajo del último visible
-        y := this.y
-        for _, v in this._vis
-            y += v.h + this._S(this.separacion)
-        a.x := this.x, a.y := y
         this._vis.Push(a)
-        a.gui.Show(Format("NoActivate x{} y{} w{} h{}", a.x, a.y, a.w, a.h))
-        WinSetTransparent(this.opacidad, a.hwnd)
-        WinSetExStyle("+0x20", a.hwnd)            ; WS_EX_TRANSPARENT: click-through
+        this._Recolocar()
+        a.x := a.nx, a.y := a.ny
+        this._Aplicar(a)
         if !this._timerOn {
+            this._tickPrev := A_TickCount
             SetTimer(this._timer, Toasts.TICK_MS)
             this._timerOn := true
         }
@@ -243,19 +683,6 @@ class Toasts {
             this._PararTimer()
     }
 
-    _Recolocar() {
-        y := this.y
-        for _, a in this._vis {
-            if (a.x != this.x || a.y != y) {
-                a.x := this.x, a.y := y
-                ; SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE
-                DllCall("SetWindowPos", "ptr", a.hwnd, "ptr", 0, "int", a.x, "int", a.y,
-                    "int", 0, "int", 0, "uint", 0x0001 | 0x0004 | 0x0010)
-            }
-            y += a.h + this._S(this.separacion)
-        }
-    }
-
     ; Barra de tiempo: v = 0..1000 (fracción restante)
     _Barra(a, v) {
         fw := Round(a.barW * v / 1000)
@@ -280,6 +707,11 @@ class Toasts {
 
     _Tick() {
         ahora := A_TickCount
+        dt := ahora - this._tickPrev
+        this._tickPrev := ahora
+        if ((this.interactivo || this.colocando) && dt > 0)    ; en pausa: no caducan
+            for _, a in this._vis
+                a.expira += dt
         caducados := []
         for _, a in this._vis {
             resta := a.expira - ahora
@@ -340,7 +772,7 @@ class Toasts {
         this._sigId += 1
         a := {id: this._sigId, tipo: tipo, dur: dur, expira: A_TickCount + dur, pv: 1000, ps: 0,
               titulo: Toasts._Str(t, "titulo", ""), x: "", y: "", t: t}
-        g := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x08000000 -DPIScale", "PoE2Consejero aviso")
+        g := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x08000000 -DPIScale", Toasts.TITULO_GUI)
         g.BackColor := Toasts.C_FONDO
         g.MarginX := 0, g.MarginY := 0
         a.gui := g, a.hwnd := g.Hwnd
@@ -410,9 +842,11 @@ class Toasts {
 
         ; bordes (controles sin solapes)
         cb := imp ? Toasts.C_IMP : Toasts.C_BORDE
-        this._Caja(g, 0, 0, W, b, cb)                  ; arriba
-        this._Caja(g, 0, H - b, W, b, cb)              ; abajo
-        this._Caja(g, W - b, 0, b, H, cb)              ; derecha
+        a.cBorde := cb
+        cb := this.interactivo ? Toasts.C_ORO : cb     ; modo interactivo: borde dorado
+        a.bordes := [this._Caja(g, 0, 0, W, b, cb),    ; arriba
+            this._Caja(g, 0, H - b, W, b, cb),         ; abajo
+            this._Caja(g, W - b, 0, b, H, cb)]         ; derecha
         this._Caja(g, 0, 0, bL, H, col)                ; izquierda (color del tipo)
 
         ; barra de tiempo restante (se vacía), pegada al borde inferior: dos Text
@@ -426,6 +860,7 @@ class Toasts {
         a.pista.Visible := false
         return a
     }
+
 
     ; Etiqueta con borde de 1 px (4 tiras + texto). Devuelve su ancho.
     _Etiqueta(g, x, y, lh, txt, cTxt, cBorde, fuente) {

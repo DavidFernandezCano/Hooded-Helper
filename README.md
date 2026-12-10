@@ -1,41 +1,43 @@
 # Hooded Helper
 
-**Overlay de leveling para Path of Exile 2** · [English version](README_EN.md)
+**El asistente de tu build en Path of Exile 2** · [English version](README_EN.md)
 
-Hooded Helper lee el archivo de registro del juego (`Client.txt`) en **solo lectura** y te va diciendo qué hacer, qué comprar y de qué estar pendiente según tu nivel, tu clase y la zona en la que estás.
+Hooded Helper lee el archivo de registro del juego (`Client.txt`) en **solo lectura** para saber tu nivel y tu clase, y con la build que importes te dice qué gemas usar, qué bases de objeto buscar, qué pasivas coger y de qué estar pendiente.
+
+La guía de la campaña (zonas, misiones, recompensas de cada acto) no está incluida: para eso recomendamos **Exile-UI**, que funciona a la vez sin problemas.
 
 ![Hooded Helper en partida](docs/img/partida.png)
 
-## Qué hace
+## Qué hace (v1.1)
 
-- **Checklist del acto**: recompensas permanentes (resistencias, espíritu, vida, puntos de pasiva de misión, ascendencias) que se marcan solas al detectarlas en el log, con la de tu zona resaltada.
-- **Avisos emergentes** al entrar en una zona, subir de nivel, morir, conseguir una recompensa o volver a la ciudad tras subir de nivel (revisar vendedores).
-- **Consejos** de qué hacer / comprar / vigilar por zona, acto, nivel y clase (más de 580), en español e inglés.
-- **Builds**: carpeta `builds/` con consejos específicos de una build; se generan con cualquier IA a partir de un código de Path of Building ([guía](builds/COMO_CREAR_UNA_BUILD.md)) y se importan desde la app.
-- **Comercio**: un atajo abre la búsqueda del trade del consejo de compra actual, siempre con **Instant Buyout**.
-- **Botón de regex** para buscar en vendedores y alijo (copia al portapapeles).
-- **Mascota animada** (Encapuchado o Pícaro): fuego al recibir un aviso importante, salto con cartel **GOD** al subir de nivel.
-- Transparencia ajustable, atenuado automático, escala para pantallas grandes, asistente de primer arranque, arranque/cierre con el juego, actualización automática de consejos desde este repositorio y botón de diagnóstico.
+- **Panel de la build** según tu nivel: gemas y soportes del tramo actual, las 2 siguientes bases de objeto que buscar (tipo de base, ilvl, nivel requerido y stats mínimos), pasivas clave y hasta 3 notas (las tuyas primero, luego los consejos importantes de la build).
+- **Comercio**: `Ctrl+F5` o el botón *Comercio* abren el trade oficial con esa base, siempre con **Compra instantánea** (Instant Buyout).
+- **Liga → recompensa**: en las zonas de campaña con recompensa garantizada de la mecánica de liga, una fila fija con su icono (datos de la 0.4; pueden cambiar en la 1.0 y se actualizan solos).
+- **Avisos emergentes** al subir de nivel (gema nueva, nueva base, nuevo tramo de la build), al volver a la ciudad (bases pendientes en vendedores), al morir y con tus propias notas. Se colocan y ajustan cuando quieras en *Ajustes → Avisos*.
+- **Se oculta al abrir la tienda** (`M`, configurable) y vuelve al cerrarla.
+- **Builds en JSON** que se crean con cualquier IA a partir de un código de Path of Building ([guía](builds/COMO_CREAR_UNA_BUILD.md) · [guide](builds/HOW_TO_CREATE_A_BUILD.md)) y se importan con validación y **vista previa** completa. Incluye una build de Shadow para la 1.0 basada en la guía de GuyThatDies (Mobalytics).
+- **Botón de regex** para buscar en vendedores y alijo, **mascota animada** (Encapuchado o Pícaro, con cartel **GOD** al subir de nivel), transparencia, escala, español/inglés, asistente de primer arranque, arranque/cierre con el juego, actualización de datos desde este repositorio y botón de diagnóstico.
 
 ## Instalación
 
 1. Descarga el zip de la última [Release](../../releases) y descomprímelo fuera de `Program Files`.
 2. Abre **`HoodedHelper.exe`** (o `HoodedHelper.ahk` si tienes [AutoHotkey v2](https://www.autohotkey.com/)).
 3. Pon el juego en **Ventana sin bordes**. El asistente te guía el resto.
+4. Importa tu build en *Ajustes → Build → Importar build…*.
 
 Más detalles, atajos y solución de problemas en el [LEEME](LEEME.md).
 
 ## ¿Me pueden banear?
 
-Hooded Helper solo **lee** `Client.txt` (como Exile-UI y otras herramientas conocidas). No lee la memoria del juego, no lee la pantalla, no envía teclas ni clics al juego y no modifica archivos del juego. Los atajos solo controlan sus propias ventanas. Cumple la [política de herramientas de terceros de GGG](https://www.pathofexile.com/developer/docs), aunque GGG nunca garantiza ninguna herramienta de terceros.
+Hooded Helper solo **lee** `Client.txt` (como Exile-UI y otras herramientas conocidas). No lee la memoria del juego, no lee la pantalla ni la red, no envía teclas ni clics al juego y no modifica archivos del juego. Para ocultarse con la tienda escucha `M`, `Intro` y `Esc` sin bloquearlas: el juego las recibe igual y no se le envía nada. Sus atajos solo controlan sus propias ventanas. Cumple la [política de herramientas de terceros de GGG](https://www.pathofexile.com/developer/docs), aunque GGG nunca garantiza ninguna herramienta de terceros.
 
 *No afiliado a Grinding Gear Games. Path of Exile es una marca de Grinding Gear Games.*
 
 ## Contribuir
 
-- **Consejos**: archivos de texto en `consejos/` (español) y `consejos_en/` (inglés). Formato en [SPEC](LEEME.md#4-mis-notas-mis_notastxt).
-- **Builds**: añade tu `.txt` a `builds/` con un pull request.
-- **Fallos**: abre un issue y adjunta el zip de *Ajustes → Más → Crear diagnóstico* (no incluye chat).
-- Publicar actualizaciones de consejos: ver [ACTUALIZAR.md](ACTUALIZAR.md).
+- **Builds**: añade tu `.json` a `builds/` con un pull request. Compruébalo antes con `python tools/validar_build.py builds/<Nombre>.json`.
+- **Datos**: recompensas de liga (`data/mecanica_liga.txt`), zonas (`data/zonas.txt`), búsquedas de comercio (`data/comercio.txt`) y regex (`data/regex.txt`).
+- **Fallos**: abre un issue y adjunta el zip de *Ajustes → Más → Crear diagnóstico para enviar* (no incluye chat).
+- Publicar actualizaciones de datos: ver [ACTUALIZAR.md](ACTUALIZAR.md).
 
 Licencia MIT.
