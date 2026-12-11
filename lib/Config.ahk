@@ -50,7 +50,8 @@
 ;              quitar comillas ni ";"): cfg["regex"] es un Map nombre -> expresión. Save borra del
 ;              archivo las que ya no estén en el Map. Los presets de serie están en data\regex.txt.
 ;   [actualizacion] url (URL base del manifest, por defecto Config.UrlOficial; vacío = desactivado;
-;              sin "/" final), auto (1/0, 1)
+;              sin "/" final), auto (1/0, 1), programa ("auto" | "avisar" | "no", auto: versión nueva
+;              del PROGRAMA desde las releases de GitHub; ver lib\AutoUpdate.ahk)
 ;
 ; El archivo se guarda en UTF-16 LE con BOM: es la única codificación con la que
 ; IniRead/IniWrite (API de Windows) leen bien acentos y eñes (clave "diseño", rutas
@@ -72,7 +73,7 @@ class Config {
         ["posicion", ["panelX", "panelY"]],
         ["avisos", ["x", "y", "ancho", "maxVisibles", "direccion", "duracion", "duracionImportante"]],
         ["comercio", ["liga"]],
-        ["actualizacion", ["url", "auto"]],
+        ["actualizacion", ["url", "auto", "programa"]],
         ["regex", []]]                       ; claves libres (nombre=expresión)
 
     ; Actualizaciones: URL base por defecto (raíz del repositorio = carpeta del programa, con
@@ -96,7 +97,7 @@ class Config {
             "avisos", Map("x", "", "y", "", "ancho", 340, "maxVisibles", 3, "direccion", "abajo",
                 "duracion", 8, "duracionImportante", 15),
             "comercio", Map("liga", "auto"),
-            "actualizacion", Map("url", Config.UrlOficial, "auto", 1),
+            "actualizacion", Map("url", Config.UrlOficial, "auto", 1, "programa", "auto"),
             "regex", Map())
     }
 
@@ -242,6 +243,7 @@ class Config {
         u := cfg["actualizacion"]
         u["url"] := RTrim(Trim(String(u["url"]), " `t`""), "/")
         u["auto"] := Config._Bool(u["auto"], d["actualizacion"]["auto"])
+        u["programa"] := Config.NormProgramaUpd(u["programa"])
         rx := Map(), rx.CaseSense := "Off"     ; como el .ini: "Botas" y "botas" son la misma
         for k, v in cfg["regex"] {
             k := Trim(String(k)), v := Trim(StrReplace(StrReplace(String(v), "`r"), "`n", " "))
@@ -350,6 +352,12 @@ class Config {
     }
 
     ; Dirección de apilado de los avisos: "arriba" (arriba, up, ↑) o "abajo" (todo lo demás)
+    ; [actualizacion] programa: "auto" (instalar sola la versión nueva), "avisar" o "no"; otro -> "auto"
+    static NormProgramaUpd(v) {
+        s := StrLower(Trim(String(v), " `t`""))
+        return (s = "avisar" || s = "no") ? s : "auto"
+    }
+
     static NormDireccion(v) {
         s := StrLower(Trim(String(v), " `t`""))
         return (s = "arriba" || s = "up" || s = "↑" || s = "hacia arriba") ? "arriba" : "abajo"
@@ -507,6 +515,9 @@ liga=auto
 url=https://raw.githubusercontent.com/DavidFernandezCano/Hooded-Helper/main
 ; Comprobar si hay actualizaciones al arrancar: 1 = sí, 0 = no.
 auto=1
+; Versión nueva del programa (exe): auto = se instala sola al arrancar con el juego
+; cerrado; avisar = solo avisa; no = nada. Con auto=0 o url vacía, nada.
+programa=auto
 
 [regex]
 ; Tus expresiones para buscar en tiendas y en el alijo (Ctrl+F en el juego), una

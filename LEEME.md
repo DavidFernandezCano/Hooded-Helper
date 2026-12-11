@@ -1,4 +1,4 @@
-# Hooded Helper 1.1
+# Hooded Helper 1.2
 
 Overlay para **Path of Exile 2** (Windows 10/11, AutoHotkey v2) centrado en **tu build**. Lee el log del
 juego (`Client.txt`) para saber tu nivel y tu clase, y con la build que hayas importado te dice qué gemas
@@ -13,15 +13,17 @@ y soportes usar, qué bases de objeto buscar, qué pasivas coger y de qué estar
   ciudad), nivel de área y muertes.
 - **Panel de la build** (a la izquierda por defecto), según la build importada y tu nivel:
   - **GEMAS**: habilidades y soportes del tramo actual de la build (la principal destacada, "NUEVA" en
-    las recién desbloqueadas).
+    las recién desbloqueadas). Cada soporte lleva el color de su atributo: verde (destreza), azul
+    (inteligencia) o rojo (fuerza).
   - **SIGUIENTE BASE**: las 2 próximas bases de objeto que buscar, con hueco, ilvl, nivel requerido y
     stats mínimos. `Ctrl+F5` (o el botón **Comercio** en modo interactivo) abre el trade oficial con esa
     búsqueda, siempre con **Compra instantánea** (Instant Buyout).
-  - **PASIVAS CLAVE** del tramo.
+  - **PASIVAS CLAVE** del tramo: las que ya has cogido salen con ✓ verde y las pendientes van primero.
+    En modo interactivo, clic en una para ver su **minimapa del árbol** (apartado 5).
   - **NOTAS**: hasta 3, primero las tuyas (`mis_notas.txt`) y luego los consejos importantes de la build.
   - Pie: muertes de la sesión y si estás dentro de la banda de XP de la zona.
 - **Fila "Liga → recompensa"**: en las zonas de campaña cuya mecánica de liga da una recompensa
-  garantizada, el panel muestra una fila fija con su icono (ver apartado 6).
+  garantizada, el panel muestra una fila fija con su icono y la recompensa en inglés (ver apartado 6).
 - **Avisos emergentes**:
   - al **subir de nivel**: gema nueva, toca cambiar de base, empieza un tramo nuevo de la build (y la
     mascota salta con el cartel **GOD**);
@@ -32,7 +34,8 @@ y soportes usar, qué bases de objeto buscar, qué pasivas coger y de qué estar
   clic derecho = elegir otra.
 - **Mascota** (Encapuchado o Pícaro), **transparencia**, **escala** para pantallas grandes, **idioma**
   español / inglés, **asistente** de primer arranque, **arranque y cierre con el juego**, acceso directo
-  «Jugar PoE2 + Hooded Helper», **actualizador** de datos desde GitHub y botón **Crear diagnóstico**.
+  «Jugar PoE2 + Hooded Helper», **actualizador** de datos desde GitHub, **aviso de versión nueva** del
+  programa (apartado 9) y botón **Crear diagnóstico**.
 
 ## 2. Instalación
 
@@ -76,7 +79,7 @@ Si no lo encuentra, ponlo a mano:
 | Atajo | Qué hace |
 |---|---|
 | `F2` | Mostrar / ocultar el overlay |
-| `Ctrl+F2` | Modo interactivo (borde dorado): arrastrar el panel y los avisos visibles, y botón **Comercio** en cada base. Vuelve a pulsar para salir |
+| `Ctrl+F2` | Modo interactivo (borde dorado): arrastrar el panel y los avisos visibles, botón **Comercio** en cada base y clic en una pasiva clave para ver el minimapa del árbol. Vuelve a pulsar para salir |
 | `F3` | Volver a ver los últimos avisos |
 | `Ctrl+F4` | Ventana de ajustes y notas |
 | `Ctrl+F5` | Abrir en el trade (Compra instantánea) la siguiente base de la build |
@@ -142,25 +145,44 @@ ascendencia, autor, versión del juego, fuente con enlace; en rojo si tiene erro
 Con **Elegir sola según mi personaje** (activado por defecto) se activa la build cuya ascendencia, o si
 no su clase, coincide con la de tu personaje. Si editas el `.json` activo, se recarga solo.
 
+**Desde una guía de Mobalytics**: guarda la página de la guía con **Ctrl+S** y pásala por
+`python tools\mobalytics_a_json.py guia.html` (está en el repositorio de GitHub; necesita Python 3). Deja
+la build en `builds\` y lo dudoso marcado con `[?]`: revísala antes de usarla. Detalles en
+[`builds/COMO_CREAR_UNA_BUILD.md`](builds/COMO_CREAR_UNA_BUILD.md#desde-una-guía-de-mobalytics).
+
 **Comprobar a mano**: `python tools\validar_build.py builds\<Nombre>.json` (está en el repositorio de
 GitHub; necesita Python 3.8). Es algo más estricto que el programa.
+
+**Pasivas clave con check automático**: el programa lee del log las pasivas que asignas (y las que
+quitas). En *PASIVAS CLAVE* las ya cogidas salen con ✓ verde y atenuadas, y las pendientes primero; al
+coger una sale el aviso «Pasiva clave hecha: X». Se guarda por personaje en `estado\pasivas_<personaje>.txt`.
+Ojo: se compara por el nombre en inglés; con el cliente en español puede que el log traiga el nombre
+traducido y no se marque.
+
+**Minimapa del árbol**: en modo interactivo (`Ctrl+F2`) los nombres de *PASIVAS CLAVE* salen en dorado.
+Clic en uno y se abre una ventanita con el nodo, el camino desde el inicio de tu clase y «a N puntos del
+inicio»; otro clic o salir del modo interactivo la cierra. Es un dibujo propio hecho con
+`data/arbol_pasivas.json` (árbol 1.0.0 de Path of Building; los cambios llegan solos con el
+actualizador). Los nodos de ascendencia no tienen minimapa.
 
 **Builds incluidas:**
 - `Shadow_Daggers_League_Starter.json`: Shadow de dagas para la 1.0, basada en la guía
   **"The ULTIMATE Shadow Levelling Build"** de **GuyThatDies** en Mobalytics
   (<https://mobalytics.gg/poe-2/builds/shadow-daggers-league-starter>). Todo el mérito es suyo.
+  Rehecha con la versión de la guía del 10-dic: Assassin, notables y dónde cae cada gema y soporte.
   Es **teórica**: se hizo antes de la salida de la 1.0 y no está probada en el juego.
 - `Ejemplo_Monk_Invoker.json`: ejemplo del formato (Ice Strike Invoker, 0.5); no sale de un PoB real.
 
 ## 6. Mecánica de liga: "Liga → recompensa"
 
 En la campaña, cada zona puede dar una recompensa **garantizada** (una vez por zona) por completar su
-mecánica de liga. Si la zona en la que estás tiene una, el panel muestra una fila fija con el icono y la
-recompensa (orbe exaltado, gema sin tallar, orbe regio...). En la ciudad no sale.
+mecánica de liga. Si la zona en la que estás tiene una, el panel muestra una fila fija
+«Liga → recompensa» con el icono y la recompensa en inglés, como sale en el juego y en el trade
+(Exalted Orb, Uncut Skill Gem, Regal Orb...). En la ciudad no sale.
 
 Los datos están en `data/mecanica_liga.txt` y vienen de la tabla de Mobalytics de la **0.4**
-(*League Mechanic Reward Cheat Sheet*). **Pueden cambiar en la 1.0**: cuando se confirmen se
-publicarán y te llegarán con el actualizador (apartado 9).
+(*League Mechanic Reward Cheat Sheet*). **La 1.0 cambia la mecánica**, así que pueden no cuadrar:
+cuando haya datos nuevos se publicarán y te llegarán con el actualizador (apartado 9).
 
 ## 7. Mis notas (`mis_notas.txt`)
 
@@ -239,7 +261,14 @@ Política oficial: <https://www.pathofexile.com/developer/docs> (*Third-Party Po
 - **Actualizador** (*Ajustes → Más → Actualizaciones*; por defecto comprueba al arrancar): baja de
   GitHub solo **datos** (`data/`, `builds/`, `assets/`), nunca programas. Cada archivo se verifica con
   **SHA-256** antes de tocar nada y se guarda una copia de lo sustituido en `backup\`. No toca
-  `config.ini`, `mis_notas.txt` ni `estado\`.
+  `config.ini`, `mis_notas.txt` ni `estado\`. Para desactivarlo del todo, deja vacía la URL en
+  *Ajustes → Más* (o `url=` en `[actualizacion]` de `config.ini`).
+- **El programa se actualiza solo** (desde la 1.2): al arrancar, con el juego cerrado, descarga la
+  última versión de las releases oficiales de GitHub, la comprueba con SHA-256, guarda una copia en
+  `backup\` y se vuelve a abrir. No toca tu `config.ini`, tus notas ni tus builds; si algo falla,
+  restaura la versión anterior. Se cambia en *Ajustes → Más → Programa*: **Auto** (por defecto),
+  **Avisar** (solo avisa y abre la página de la release) o **No**. Con la URL vacía o sin comprobar al
+  arrancar, no se conecta a nada.
 - **Liga del comercio**: con `liga=auto` (por defecto) las búsquedas van a Standard hasta la salida de la
   1.0 (11 de diciembre) y después a la liga nueva. Si el nombre no cuadra, escríbelo en
   *Ajustes → Más → Comercio* tal como sale en la web del trade.
@@ -306,6 +335,8 @@ HoodedHelper/
     comercio_alias.md       lista de alias de stats válidos para el JSON de las builds
     mecanica_liga.txt       recompensa garantizada de la mecánica de liga por zona
     regex.txt               expresiones de serie del botón de regex
+    gemas_soporte.txt       atributo de cada gema de soporte (color de los soportes)
+    arbol_pasivas.json      árbol de pasivas para el minimapa
     zonas.txt               tabla de zonas: ID|acto|nombre_en|nombre_es|nivel|notas
     tablas.ini              niveles de gema, banda de XP y otras tablas
     version.txt             versión de los datos (la usa el actualizador)
@@ -314,7 +345,7 @@ HoodedHelper/
     mascota/                animaciones de la mascota (encapuchado, picaro)
     iconos/                 iconos de las recompensas de liga
   lang/                     textos de la interfaz (es / en)
-  estado/                   datos internos del programa (se crea solo)
+  estado/                   datos internos del programa, p. ej. pasivas cogidas por personaje (se crea solo)
   zonas_desconocidas.txt    lo crea el programa: zonas que no están en data/zonas.txt
   frases_desconocidas.txt   lo crea el programa: frases del log en español sin reconocer
 ```

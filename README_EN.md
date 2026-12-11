@@ -1,4 +1,4 @@
-# Hooded Helper 1.1
+# Hooded Helper 1.2
 
 Overlay for **Path of Exile 2** (Windows 10/11, AutoHotkey v2) focused on **your build**. It reads the game
 log (`Client.txt`) to know your level and class, and with the build you imported it tells you which gems
@@ -17,15 +17,17 @@ and supports to use, which item bases to look for, which passives to take and wh
   town), area level and deaths.
 - **Build panel** (on the left by default), based on the imported build and your level:
   - **GEMS**: skills and supports for the build's current stage (main skill highlighted, "NEW" on the ones
-    just unlocked).
+    just unlocked). Each support shows its attribute colour: green (Dexterity), blue (Intelligence) or
+    red (Strength).
   - **NEXT BASE**: the next 2 item bases to look for, with slot, ilvl, required level and minimum stats.
     `Ctrl+F5` (or the **Trade** button in interactive mode) opens the official trade site with that
     search, always **Instant Buyout**.
-  - **KEY PASSIVES** for the stage.
+  - **KEY PASSIVES** for the stage: the ones you have already taken show a green ✓ and the pending ones
+    come first. In interactive mode, click one to see its **passive tree minimap** (section 5).
   - **NOTES**: up to 3, yours first (`mis_notas.txt`), then the build's important tips.
   - Footer: deaths this session and whether you are inside the zone's XP band.
 - **"League → reward" row**: in campaign zones whose league mechanic gives a guaranteed reward, the panel
-  shows a fixed row with its icon (see section 6).
+  shows a fixed row with its icon and the reward in English (see section 6).
 - **Pop-up notifications**:
   - on **level up**: new gem, time to change a base, a new build stage starts (and the mascot jumps with
     the **GOD** sign);
@@ -36,7 +38,8 @@ and supports to use, which item bases to look for, which passives to take and wh
   choose another.
 - **Mascot** (Hooded or Rogue), **transparency**, **scaling** for big screens, **Spanish / English**,
   first-run **wizard**, **start/close with the game**, "Jugar PoE2 + Hooded Helper" shortcut, data
-  **updater** from GitHub and a **Create diagnostics** button.
+  **updater** from GitHub, **new version notice** for the program (section 9) and a **Create diagnostics**
+  button.
 
 ## 2. Installation
 
@@ -81,7 +84,7 @@ If it cannot find it, set it by hand:
 | Hotkey | What it does |
 |---|---|
 | `F2` | Show / hide the overlay |
-| `Ctrl+F2` | Interactive mode (gold border): drag the panel and the visible pop-ups, and a **Trade** button on each base. Press again to exit |
+| `Ctrl+F2` | Interactive mode (gold border): drag the panel and the visible pop-ups, a **Trade** button on each base, and click a key passive to see the tree minimap. Press again to exit |
 | `F3` | Show the latest pop-ups again |
 | `Ctrl+F4` | Settings and notes window |
 | `Ctrl+F5` | Open the build's next base on the trade site (Instant Buyout) |
@@ -146,25 +149,44 @@ class and ascendancy, author, game version, source with link; in red if it has e
 **Preview**. With **Pick one automatically for my character** (on by default) the build whose ascendancy,
 or otherwise class, matches your character is activated. If you edit the active `.json`, it reloads by itself.
 
+**From a Mobalytics guide**: save the guide's page with **Ctrl+S** and run it through
+`python tools\mobalytics_a_json.py guide.html` (in the GitHub repository; needs Python 3). It puts the
+build in `builds\` and marks anything doubtful with `[?]`: review it before using it. Details in
+[`builds/HOW_TO_CREATE_A_BUILD.md`](builds/HOW_TO_CREATE_A_BUILD.md#from-a-mobalytics-guide).
+
 **Check by hand**: `python tools\validar_build.py builds\<Name>.json` (in the GitHub repository; needs
 Python 3.8). It is a bit stricter than the program.
+
+**Key passives with automatic check**: the program reads from the log the passives you allocate (and
+unallocate). In *KEY PASSIVES* the ones already taken show a green ✓ and are dimmed, and the pending ones
+come first; when you take one you get the pop-up "Key passive done: X". It is saved per character in
+`estado\pasivas_<character>.txt`. Note: it compares by the English name; with the Spanish client the log
+may bring the translated name and it will not be ticked.
+
+**Passive tree minimap**: in interactive mode (`Ctrl+F2`) the *KEY PASSIVES* names turn gold. Click one
+and a small window opens with the node, the path from your class's start and "N points from the start";
+another click or leaving interactive mode closes it. It is our own drawing made from
+`data/arbol_pasivas.json` (Path of Building's 1.0.0 tree; changes arrive on their own with the
+updater). Ascendancy nodes have no minimap.
 
 **Included builds:**
 - `Shadow_Daggers_League_Starter.json`: dagger Shadow for 1.0, based on the guide
   **"The ULTIMATE Shadow Levelling Build"** by **GuyThatDies** on Mobalytics
   (<https://mobalytics.gg/poe-2/builds/shadow-daggers-league-starter>). All credit to him.
+  Remade with the 10 Dec version of the guide: Assassin, notables and where each gem and support drops.
   It is **theoretical**: written before 1.0 came out and not tested in game. Its texts are in Spanish.
 - `Ejemplo_Monk_Invoker.json`: format example (Ice Strike Invoker, 0.5); not taken from a real PoB.
 
 ## 6. League mechanic: "League → reward"
 
 In the campaign, each zone may give a **guaranteed** reward (once per zone) for completing its league
-mechanic. If the zone you are in has one, the panel shows a fixed row with the icon and the reward
-(Exalted Orb, Uncut Skill Gem, Regal Orb...). It is not shown in town.
+mechanic. If the zone you are in has one, the panel shows a fixed "League → reward" row with the icon and
+the reward in English, as it appears in the game and on the trade site (Exalted Orb, Uncut Skill Gem,
+Regal Orb...). It is not shown in town.
 
 The data is in `data/mecanica_liga.txt` and comes from Mobalytics' **0.4** table
-(*League Mechanic Reward Cheat Sheet*). **It may change in 1.0**: once confirmed it will be published and
-reach you through the updater (section 9).
+(*League Mechanic Reward Cheat Sheet*). **1.0 changes the mechanic**, so it may not match: once there is
+new data it will be published and reach you through the updater (section 9).
 
 ## 7. My notes (`mis_notas.txt`)
 
@@ -248,7 +270,13 @@ Official policy: <https://www.pathofexile.com/developer/docs> (*Third-Party Poli
 - **Updater** (*Settings → More → Updates*; checks on start-up by default): downloads only **data** from
   GitHub (`data/`, `builds/`, `assets/`), never programs. Every file is checked with **SHA-256** before
   anything is touched, and a copy of what it replaces is kept in `backup\`. It never touches
-  `config.ini`, `mis_notas.txt` or `estado\`.
+  `config.ini`, `mis_notas.txt` or `estado\`. To turn it off completely, leave the URL empty in
+  *Settings → More* (or `url=` under `[actualizacion]` in `config.ini`).
+- **The program updates itself** (since 1.2): at start-up, with the game closed, it downloads the latest
+  version from the official GitHub releases, verifies it with SHA-256, keeps a backup in `backup\` and
+  reopens. Your `config.ini`, notes and builds are never touched; if anything fails, the previous version
+  is restored. Change it in *Settings → More → Program*: **Auto** (default), **Notify** (only tells you
+  and opens the release page) or **Off**. With an empty URL or start-up checks off, it connects nowhere.
 - **Trade league**: with `liga=auto` (default) searches go to Standard until 1.0 is released
   (December 11) and to the new league afterwards. If the name does not match, type it in
   *Settings → More → Trade* (*Más → Comercio*) exactly as it appears on the trade site.
@@ -313,6 +341,8 @@ HoodedHelper/
     comercio_alias.md       list of valid stat aliases for build JSON files
     mecanica_liga.txt       guaranteed league mechanic reward per zone
     regex.txt               built-in expressions for the regex button
+    gemas_soporte.txt       attribute of each support gem (support colours)
+    arbol_pasivas.json      passive tree for the minimap
     zonas.txt               zone table: ID|act|name_en|name_es|level|notes
     tablas.ini              gem levels, XP band and other tables
     version.txt             data version (used by the updater)
@@ -321,9 +351,13 @@ HoodedHelper/
     mascota/                mascot animations (encapuchado, picaro)
     iconos/                 league reward icons
   lang/                     interface texts (es / en)
-  estado/                   the program's internal data (created automatically)
+  estado/                   the program's internal data, e.g. passives taken per character (created automatically)
   zonas_desconocidas.txt    created by the program: zones not in data/zonas.txt
   frases_desconocidas.txt   created by the program: unrecognised Spanish log lines
 ```
 
 If you update the program by hand, keep `mis_notas.txt`, `config.ini`, `estado/` and your builds in `builds/`.
+
+**Developers**: automated tests are in `tests\` in the GitHub repository
+(`powershell -ExecutionPolicy Bypass -File tests\ejecutar_pruebas.ps1`; they run on a hidden desktop;
+see [`tests/LEEME.md`](tests/LEEME.md), in Spanish).

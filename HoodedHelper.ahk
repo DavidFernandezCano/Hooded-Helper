@@ -7,7 +7,7 @@
 ;@Ahk2Exe-SetName Hooded Helper
 ;@Ahk2Exe-SetProductName Hooded Helper
 ;@Ahk2Exe-SetDescription Hooded Helper - ayudante de build para Path of Exile 2
-;@Ahk2Exe-SetVersion 1.1.0
+;@Ahk2Exe-SetVersion 1.2.0
 ;@Ahk2Exe-SetCompanyName Hooded Helper
 ;@Ahk2Exe-SetCopyright Uso personal. No afiliado a Grinding Gear Games.
 ;@Ahk2Exe-SetOrigFilename HoodedHelper.exe
@@ -49,6 +49,8 @@ Persistent
 #Include lib\TradeLinks.ahk
 #Include lib\Updater.ahk
 #Include lib\VersionPrograma.ahk
+#Include lib\FirmaRelease.ahk
+#Include lib\AutoUpdate.ahk
 #Include lib\Wizard.ahk
 #Include lib\BuildPreview.ahk
 #Include lib\BuildImport.ahk
@@ -56,6 +58,10 @@ Persistent
 #Include lib\Autostart.ahk
 #Include lib\RegexButton.ahk
 
+; Instalador de la actualización del programa: una copia del exe en %TEMP% lanzada con
+; /aplicar-actualizacion sustituye los archivos y vuelve a abrir HoodedHelper.exe (lib\AutoUpdate.ahk)
+if AutoUpdate.EsModoAplicar()
+    ExitApp(AutoUpdate.ModoAplicar())
 App.Start()
 
 class App {
@@ -96,6 +102,11 @@ class App {
     static gamePanelOpen := false   ; tienda (M) u otro panel del juego a pantalla completa abierto
     static chatOpen := false        ; escribiendo en el chat (Intro): no interpretar teclas
     static boundHotkeys := []
+    static autoUpd := ""            ; AutoUpdate en curso (descarga/descompresión del programa nuevo) o ""
+    static progEsperas := 0         ; reintentos en esta sesión con una ventana a medias (máx. 10)
+    static progLanzado := false     ; instalador lanzado: el programa está a punto de cerrarse
+    static actualizandoDatos := false   ; CheckUpdates (datos) en marcha: no cerrar para instalar el programa
+    static progReintentosDatos := 0     ; esperas en ProgramUpdateReady por el actualizador de datos
 
     ; ------------------------------------------------------------------ arranque
     static Start() {
@@ -198,11 +209,16 @@ class App {
         SetTimer(() => this.CheckDim(), 1000)
         if this.UpdCfg("auto", 1)
             SetTimer(() => this.CheckUpdates(false), -10000)   ; tras arrancar, sin bloquear
-        ; versión nueva del programa (solo avisa): con la casilla de arrancar y la URL de datos no vacía
-        if this.UpdCfg("auto", 1) && this.cfg.Has("actualizacion") && this.cfg["actualizacion"].Has("url")
-            && this.cfg["actualizacion"]["url"] != ""
-            SetTimer(() => this.CheckProgramVersion(false), -20000)
+        ; versión nueva del programa (avisa o, con programa=auto, se instala sola: lib\AutoUpdate.ahk): con la
+        ; casilla de arrancar, la URL de datos no vacía y [actualizacion] programa distinto de "no"
+        if this.ProgramChecksEnabled()
+            SetTimer(() => this.CheckProgramVersion(false), VersionPrograma.UrlPruebas() != "" ? -3000 : -20000)
+        SetTimer(() => this.ProgramUpdateNotices(), -2500)   ; «actualizado a la X» / «no se pudo»
         OnExit((*) => this.Shutdown())
+        ; abierta por el instalador tras actualizar: señal de que esta versión ha cargado bien (si no llega
+        ; en AutoUpdate.EsperaArranqueMs, el instalador la cierra y vuelve a la anterior)
+        if AutoUpdate.TieneArg(AutoUpdate.ArgActualizado)
+            AutoUpdate.MarcarArrancada(this.dir)
     }
 
     static FirstRunNotice() {
@@ -1088,7 +1104,17 @@ class App {
     }
 
     ; Busca consejos/datos nuevos en el repo y los aplica (solo archivos de datos, verificados con SHA-256)
+    ; Síncrono: mientras corre, actualizandoDatos = true (la instalación del programa espera: no se cierra
+    ; el programa a mitad de Updater.Apply)
     static CheckUpdates(manual := false) {
+        this.actualizandoDatos := true
+        try
+            this._CheckUpdates(manual)
+        finally
+            this.actualizandoDatos := false
+    }
+
+    static _CheckUpdates(manual) {
         if manual
             this.CheckProgramVersion(true)   ; asíncrono: el botón de Ajustes mira también el programa
         ; url vacía a propósito = actualizaciones desactivadas (UpdCfg trata "" como "falta" y daría la oficial)
@@ -1162,6 +1188,19 @@ class App {
         ev := VersionPrograma.Evaluar(r["version"], VersionPrograma.Local(this.dir), est["avisada"])
         est["remota"] := r["version"], est["url"] := r["url"]
         est["comprobado"] := FormatTime(, "yyyy-MM-dd HH:mm")
+        ; arranque con [actualizacion] programa=auto: instalar sola (o esperar) en vez de avisar
+        dec := manual ? "" : this.ProgramUpdateDecision(ev["nueva"], r["version"], r)
+        if !manual
+            AutoUpdate.AnotarDecision(this.dir, dec)
+        if (dec = "instalar" || dec = "posponer" || dec = "esperar") {
+            try VersionPrograma.GuardarEstado(this.dir, est)
+            this.PaintProgramVersion(est)
+            if (dec = "instalar")
+                this.StartProgramUpdate(r)
+            else if (dec = "esperar" && ++this.progEsperas <= 10)
+                SetTimer(() => this.CheckProgramVersion(false), -60000)
+            return
+        }
         if ev["avisar"]
             est["avisada"] := r["version"]
         try VersionPrograma.GuardarEstado(this.dir, est)
@@ -1187,13 +1226,131 @@ class App {
             return
         corta := VersionPrograma.Corta(loc)
         if (VersionPrograma.Comparar(est["remota"], loc) > 0) {
-            try this.settings.SetProgramStatus(I18n.T("main.ver.nueva", VersionPrograma.Corta(est["remota"]), corta),
-                "aviso", est["url"] != "" ? est["url"] : VersionPrograma.UrlReleases)
+            auto := A_IsCompiled && this.ProgramChecksEnabled() && Config.NormProgramaUpd(this.UpdCfg("programa", "auto")) = "auto"
+                && AutoUpdate.Intentos(AutoUpdate.LeerEstado(this.dir), est["remota"]) < AutoUpdate.MaxIntentos
+            try this.settings.SetProgramStatus(I18n.T(auto ? "main.auto.pendiente" : "main.ver.nueva",
+                VersionPrograma.Corta(est["remota"]), corta), "aviso", est["url"] != "" ? est["url"] : VersionPrograma.UrlReleases)
         } else if (est["comprobado"] != "") {
             try this.settings.SetProgramStatus(I18n.T("main.ver.alDia", corta, est["comprobado"]), "ok")
         } else {
             try this.settings.SetProgramStatus(I18n.T("main.ver.sinComprobar", corta))
         }
+    }
+
+    ; ------------------------------------------------------------------ actualización automática del programa
+    ; Conexiones automáticas: [actualizacion] auto=1, url no vacía (vacía = el usuario no quiere conexiones)
+    ; y programa distinto de "no"
+    static ProgramChecksEnabled() {
+        try {
+            u := this.cfg["actualizacion"]
+            return u["auto"] && Trim(u["url"]) != "" && Config.NormProgramaUpd(u.Has("programa") ? u["programa"] : "") != "no"
+        }
+        return false
+    }
+
+    static ProgramUpdateDecision(nueva, version, rel := "") {
+        juego := false
+        try juego := this.gw.Check()
+        juego := juego || Autostart.IsPlayArg()
+        ocupado := (IsObject(this.autoUpd)) || this.actualizandoDatos
+        try ocupado := ocupado || (IsObject(this.wizard) && this.wizard.IsVisible())
+        try ocupado := ocupado || (this.settings.IsVisible() && this.settings._AjustesSucios())
+        p := Map("modo", this.UpdCfg("programa", "auto"), "conexiones", this.ProgramChecksEnabled(),
+            "compilado", A_IsCompiled, "nueva", nueva, "juegoAbierto", juego,
+            "intentos", AutoUpdate.Intentos(AutoUpdate.LeerEstado(this.dir), version),
+            "sinActualizar", AutoUpdate.TieneArg(AutoUpdate.ArgSinActualizar), "ocupado", ocupado)
+        dec := AutoUpdate.Decidir(p)
+        if (dec = "instalar") {
+            ; lo que impide instalar sola (y nunca cambia solo): solo avisar, sin cerrar, y anotarlo una vez
+            m := AutoUpdate.MotivoSinFirma()
+            if (m = "" && IsObject(rel)) {
+                el := AutoUpdate.ElegirAssets(rel)
+                m := el["ok"] ? "" : el["error"]
+            }
+            if (m = "")
+                m := AutoUpdate.MotivoNoInstalar(this.dir)
+            if (m != "") {
+                AutoUpdate.AnotarUnaVez(this.dir, version, m)
+                p["bloqueo"] := m
+                dec := AutoUpdate.Decidir(p)
+            }
+        }
+        return dec
+    }
+
+    ; Descarga y prepara (asíncrono); al acabar, ProgramUpdateReady cierra el programa y lanza el instalador
+    static StartProgramUpdate(r) {
+        if IsObject(this.autoUpd)
+            return
+        AutoUpdate.AnotarIntento(this.dir, r["version"])     ; antes de empezar: un cierre a medias también cuenta
+        this.autoUpd := AutoUpdate(this.dir)
+        this.autoUpd.Iniciar(r, (res) => this.ProgramUpdateReady(res))
+    }
+
+    static ProgramUpdateReady(res) {
+        this.autoUpd := ""
+        if !res["ok"] {
+            AutoUpdate.AnotarFallo(this.dir, res["version"], res["error"])
+            try this.settings.SetProgramStatus(I18n.T("main.auto.error", res["error"]), "error")
+            if (res.Has("firma") && res["firma"]) {
+                ; firma mala: no se reintenta (no gastar los intentos en bucle); esa versión pasa a solo avisar
+                AutoUpdate.AnotarIntento(this.dir, res["version"], AutoUpdate.MaxIntentos)
+                SetTimer(() => this.CheckProgramVersion(false), -2000)
+            }
+            return
+        }
+        ; el actualizador de datos está a mitad de Apply(): esperar a que acabe (sin cerrar nada)
+        if (this.actualizandoDatos && ++this.progReintentosDatos <= 40) {
+            this.autoUpd := res        ; ocupado (y que la limpieza de %TEMP% no borre lo descargado)
+            SetTimer(() => App.ProgramUpdateReady(res), -3000)
+            return
+        }
+        ; último control: con el juego abierto (o una ventana a medias) no se cierra nada; al próximo arranque
+        juego := false
+        try juego := this.gw.Check()
+        ocupado := this.actualizandoDatos
+        try ocupado := (IsObject(this.wizard) && this.wizard.IsVisible())
+        try ocupado := ocupado || (this.settings.IsVisible() && this.settings._AjustesSucios())
+        if (juego || ocupado) {
+            AutoUpdate.AnotarIntento(this.dir, res["version"], -1)
+            try AutoUpdate.Limpiar()
+            return
+        }
+        try {
+            this.progLanzado := true
+            AutoUpdate.Lanzar(this.dir, res)
+        } catch as e {
+            ; no se ha cerrado nada (exe renombrado, carpeta sin permisos...): se queda abierto
+            this.progLanzado := false
+            AutoUpdate.AnotarUnaVez(this.dir, res["version"], "No se pudo lanzar el instalador: " e.Message)
+            try AutoUpdate.Limpiar()
+            return
+        }
+        try this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.auto.titulo"), "cabecera", I18n.T("main.ver.cab"),
+            "lineas", [Map("tipo", "INFO", "texto", I18n.T("main.auto.instalando", VersionPrograma.Corta(res["version"])))]))
+        SetTimer(() => ExitApp(), -1500)      ; el instalador espera a que este proceso termine
+    }
+
+    ; Al arrancar: aviso de «actualizado a la X» o de «no se pudo» (una vez) y limpieza de %TEMP%
+    static ProgramUpdateNotices() {
+        est := AutoUpdate.LeerEstado(this.dir)
+        cambio := false
+        if (est["instalada"] != "") {
+            txt := I18n.T("main.auto.hecho", VersionPrograma.Corta(est["instalada"]))
+            try this.toasts.Push(Map("tipo", "importante", "titulo", I18n.T("main.auto.titulo"), "cabecera", I18n.T("main.ver.cab"),
+                "lineas", [Map("tipo", "INFO", "texto", txt)]))
+            est["instalada"] := "", cambio := true
+        }
+        if (est["fallida"] != "") {
+            txt := I18n.T("main.auto.fallo", VersionPrograma.Corta(est["fallida"]), VersionPrograma.Corta(VersionPrograma.Local(this.dir)))
+            try this.toasts.Push(Map("tipo", "info", "titulo", I18n.T("main.auto.titulo"), "cabecera", I18n.T("main.ver.cab"),
+                "lineas", [Map("tipo", "VIGILA", "texto", txt)]))
+            est["fallida"] := "", cambio := true
+        }
+        if cambio
+            try AutoUpdate.GuardarEstado(this.dir, est)
+        if !IsObject(this.autoUpd)
+            SetTimer(() => (IsObject(App.autoUpd) || App.progLanzado ? 0 : AutoUpdate.Limpiar()), -30000)
     }
 
     ; ------------------------------------------------------------------ idioma

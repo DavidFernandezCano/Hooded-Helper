@@ -1,6 +1,6 @@
 # Manifest de Hooded Helper — generado por tools/generar_manifest.py
-version=2026.12.11-1
-notas=Colores de soportes, árbol de pasivas 0.5.5 y build Shadow Daggers rehecha
+version=2026.12.11-2
+notas=Árbol de pasivas 1.0
 archivo=assets/icono.ico|133820|6510ae0062bfcefd2bfc29b569a58f484e1bec00a006818e8c92cd5fc5601d30
 archivo=assets/iconos/amuleto.png|1301|8a4e090797f31295d1f77b59034e08543f7df3113241b08588a0e89e957cb5cc
 archivo=assets/iconos/amuleto_2x.png|3095|8b3644acb49bb5364643a87c13a5c10ce3dc8445a8a68d308ed2ee6895b75ec9
@@ -302,7 +302,7 @@ archivo=builds/COMO_CREAR_UNA_BUILD.md|67420|d41025c490d10c7410febef860f5bbfb0fb
 archivo=builds/Ejemplo_Monk_Invoker.json|13286|84fedb4a7ff689830ee9279f37369423d45e99b0025128758f8789d8974408da
 archivo=builds/HOW_TO_CREATE_A_BUILD.md|67055|cee8ce02e2b97ee5e6ced9859b402f9551fd9a86c2f9ba2d2cdf950f8f4ec985
 archivo=builds/Shadow_Daggers_League_Starter.json|27965|a658bbfc384a961db57e6828a5508b081366ccdb20889ffbf40b61b69f4ab8d4
-archivo=data/arbol_pasivas.json|349090|5cab22bdd1bd79a088db50e2e494e5e230da6d6abaae22dc12022fee5f505c09
+archivo=data/arbol_pasivas.json|381300|83920a61d7dd2b0e0fe658da0ac55214b0b0af3d71c1dac152dcb5b2d1414142
 archivo=data/comercio.txt|18767|ba0fa71064d20eeb9600de249509b7ec89e4df851026df7fcaf65673a037c3a2
 archivo=data/comercio_alias.md|13243|ac352dbbbfc6acc03dc14e0a89abbd7407fec8cc2b9d21eaa55bd450b01e308c
 archivo=data/gemas_soporte.txt|12786|60f470c1e0e2f572ff13000fa51205b505bb83b37bcba82b68c176f9363132da

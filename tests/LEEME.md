@@ -118,9 +118,13 @@ saltan las capturas. `demo_ajustes` y `demo_settings_v11` reciben además el arg
 | `demo_regex` | Botón «.*» de regex: copiar al portapapeles y menú con clic derecho (un segundo AHK pulsa las teclas del menú). |
 | `validar_build` | `tools\validar_build.py` contra ~35 builds rotas a propósito (`tests\validar_build\probar_validar_build.py`). |
 | `test_updater` | `tests\test_updater.ps1`: actualizador de datos por HTTP local, hashes SHA-256, rutas maliciosas y manifest. |
+| `test_autoupdate` | Actualización automática del programa (`lib\AutoUpdate.ahk`) sin red: assets (zip, SHA256SUMS.txt y .sig), firma con la clave de prueba, decisión, archivos protegidos, extracción segura (zip slip, rutas absolutas, `~`, punto/espacio final...), instalar y restaurar en local, exe renombrado, viejo colgado, versión nueva sin marca de arranque, carpeta sin permisos y marcador `.hh_pruebas`. |
+| `test_autoupdate_e2e` | `tests\test_autoupdate.ps1`: compila la versión actual y una 9.9.9, «GitHub» local con `python -m http.server` y `HH_PRUEBAS_URL_RELEASES`; sin marcador `.hh_pruebas`, juego abierto, exe renombrado, `backup\` no escribible, hash malo, firma mala (clave de prueba de `fixtures\firma_prueba`), fallo con restauración, versión nueva que falla al cargar y actualización completa (al menos 600 s). |
 | `integracion` | `tests\integracion.ps1`: arranca el programa real en %TEMP% y le va añadiendo el log (modos normal, es, en, full, sinlog). |
 
 `test_updater` e `integracion` solo se ejecutan si existen sus `.ps1`.
+
+**Ganchos de prueba y marcador.** `HH_PRUEBAS_URL_RELEASES`, `HH_PRUEBAS_RUTA_JUEGO`, `HH_PRUEBAS_SIN_FIRMA=1` y `HH_PRUEBAS_CLAVE_FIRMA` solo se aceptan si existe el archivo `<carpeta del programa>\.hh_pruebas` (el zip de la release nunca lo trae; `test_autoupdate.ps1` e `integracion.ps1` lo crean en sus copias temporales). `HH_PRUEBAS_SIN_LOG` no lo necesita (solo desactiva cosas).
 
 ## El log de partida es sintético
 
@@ -131,3 +135,4 @@ del Client.txt). Para regenerarlo:
 ```powershell
 python tests\fixtures\generar_log_ejemplo.py
 ```
+

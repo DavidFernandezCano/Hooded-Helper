@@ -22,3 +22,9 @@ tests/capturas/
 tests/*_test.txt
 # Salidas de la prueba de mobalytics_a_json.py
 tests/validar_build/casos/mobalytics_*
+
+# Clave privada de firma de releases (vive en %USERPROFILE%\.hooded-helper; nunca al repo)
+clave_firma_privada*.xml
+
+# Marcador de pruebas (activa los ganchos HH_PRUEBAS_*; nunca va en el zip)
+.hh_pruebas
