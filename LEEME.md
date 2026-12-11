@@ -19,7 +19,7 @@ y soportes usar, qué bases de objeto buscar, qué pasivas coger y de qué estar
     stats mínimos. `Ctrl+F5` (o el botón **Comercio** en modo interactivo) abre el trade oficial con esa
     búsqueda, siempre con **Compra instantánea** (Instant Buyout).
   - **PASIVAS CLAVE** del tramo: las que ya has cogido salen con ✓ verde y las pendientes van primero.
-    En modo interactivo, clic en una para ver su **minimapa del árbol** (apartado 5).
+    Deja el ratón quieto encima de una (o, en modo interactivo, haz clic) para ver su **minimapa del árbol** (apartado 5).
   - **NOTAS**: hasta 3, primero las tuyas (`mis_notas.txt`) y luego los consejos importantes de la build.
   - Pie: muertes de la sesión y si estás dentro de la banda de XP de la zona.
 - **Fila "Liga → recompensa"**: en las zonas de campaña cuya mecánica de liga da una recompensa
@@ -159,9 +159,11 @@ coger una sale el aviso «Pasiva clave hecha: X». Se guarda por personaje en `e
 Ojo: se compara por el nombre en inglés; con el cliente en español puede que el log traiga el nombre
 traducido y no se marque.
 
-**Minimapa del árbol**: en modo interactivo (`Ctrl+F2`) los nombres de *PASIVAS CLAVE* salen en dorado.
-Clic en uno y se abre una ventanita con el nodo, el camino desde el inicio de tu clase y «a N puntos del
-inicio»; otro clic o salir del modo interactivo la cierra. Es un dibujo propio hecho con
+**Minimapa del árbol**: deja el ratón quieto medio segundo sobre el nombre de una *PASIVA CLAVE* y se abre
+una ventanita con el nodo, el camino desde el inicio de tu clase y «a N puntos del inicio»; se cierra al
+apartar el ratón (no sale con un botón del ratón pulsado ni con el panel atenuado; se quita en Ajustes →
+Build). También con clic: en modo interactivo (`Ctrl+F2`) los nombres salen en dorado y un clic la deja
+abierta hasta otro clic o salir del modo interactivo. Es un dibujo propio hecho con
 `data/arbol_pasivas.json` (árbol 1.0.0 de Path of Building; los cambios llegan solos con el
 actualizador). Los nodos de ascendencia no tienen minimapa.
 

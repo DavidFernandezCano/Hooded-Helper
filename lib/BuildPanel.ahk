@@ -10,6 +10,9 @@
 ;   p.OnTradeClick := (indiceBase) => ...    ; botón "Comercio" de la base n.º indiceBase (1 o 2) de vm["bases"]
 ;   p.OnPassiveClick := (nombre, x, y) => ... ; clic en una pasiva clave (modo interactivo, vm["arbol"] = true):
 ;                                            ; x, y = punto de pantalla junto al panel para abrir el minimapa del árbol
+;   p.PassiveAt(xPant, yPant) → Map("indice", i, "nombre", ..., "x", xMapa, "y", yMapa) o ""  ; pasiva clave
+;                                            ; cuyo NOMBRE (rectángulo del control) contiene el punto de pantalla;
+;                                            ; x, y como en OnPassiveClick. "" si el panel está oculto o no hay ninguna
 ;   p.Update(vm)                             ; vm = Map descrito en SPEC_V3.md (abajo)
 ;   p.Show(), p.Hide(), p.Toggle(), p.IsVisible()
 ;   p.SetInteractive(true)                   ; sin click-through, borde dorado, arrastrable, botones "Comercio"
@@ -154,6 +157,29 @@ class BuildPanel {
     }
 
     IsVisible() => this.visible
+
+    ; Pasiva clave cuyo nombre está bajo el punto de pantalla (xs, ys), con las posiciones reales de los
+    ; controles. Para el minimapa al pasar el ratón (el panel es click-through: App sondea el cursor).
+    PassiveAt(xs, ys) {
+        if (!this.visible || !this.gui)
+            return ""
+        pas := this.vm.Get("pasivas", [])
+        if !(pas is Array) || !pas.Length
+            return ""
+        try WinGetClientPos(&wx, &wy, , , this.gui)
+        catch
+            return ""
+        loop Min(pas.Length, this.pasRows.Length) {
+            r := this.pasRows[A_Index]
+            if !this.st[r.name.Hwnd]["vis"]
+                continue
+            r.name.GetPos(&cx, &cy, &cw, &ch)
+            if (xs >= wx + cx && xs < wx + cx + cw && ys >= wy + cy && ys < wy + cy + ch)
+                return Map("indice", A_Index, "nombre", pas[A_Index].Get("nombre", ""),
+                    "x", wx + this.w + this._S(6), "y", wy + cy)
+        }
+        return ""
+    }
 
     SetOpacity(alpha) {
         this._StopFade()

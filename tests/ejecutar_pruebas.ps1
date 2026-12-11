@@ -276,7 +276,7 @@ function Add-Prueba {
         Segundos = $(if ($Segundos) { $Segundos } else { $Timeout })
     })
 }
-foreach ($n in 'test_json', 'test_builddata', 'test_trade', 'test_tips', 'test_config_avisos', 'test_version', 'test_autoupdate', 'test_firma') {
+foreach ($n in 'test_json', 'test_builddata', 'test_trade', 'test_tips', 'test_config_avisos', 'test_version', 'test_autoupdate', 'test_firma', 'test_hover') {
     Add-Prueba $n 'ahk' (Join-Path $tests "$n.ahk")
 }
 Add-Prueba 'test_motor' 'ahk' (Join-Path $tests 'test_motor.ahk') -Argumentos @($logEjemplo)

@@ -313,6 +313,38 @@ p.Update(vmFull)
 Check("sin 'hecha': vuelve el ◆ y la nota", pr[2].mark.Text = Chr(0x25C6) && p.st[pr[2].name.Hwnd]["fg"] = BuildPanel.COL["texto"]
     && pr[1].nota.Visible)
 
+; PassiveAt (minimapa al pasar el ratón): rectángulo del NOMBRE en pantalla, también en modo normal
+Fuera0(v) => !IsObject(v)
+WinGetClientPos(&pwx, &pwy, , , p.gui)
+pr[2].name.GetPos(&nx, &ny, &nw, &nh)
+hitP := p.PassiveAt(pwx + nx + nw // 2, pwy + ny + nh // 2)
+Check("PassiveAt: dentro del nombre de la 2ª", IsObject(hitP) && hitP["indice"] = 2 && hitP["nombre"] = "Falling Rain"
+    && hitP["x"] = pwx + p.w + 6 && hitP["y"] = pwy + ny, IsObject(hitP) ? hitP["indice"] "/" hitP["x"] "," hitP["y"] : "''")
+hitE := p.PassiveAt(pwx + nx, pwy + ny)
+Check("PassiveAt: esquina superior izquierda del nombre (dentro)", IsObject(hitE) && hitE["indice"] = 2)
+Check("PassiveAt: justo a la derecha del nombre (nota) -> ''", Fuera0(p.PassiveAt(pwx + nx + nw, pwy + ny + nh // 2)))
+Check("PassiveAt: sobre el ◆ -> ''", Fuera0(p.PassiveAt(pwx + nx - 4, pwy + ny + nh // 2)))
+Check("PassiveAt: fuera del panel -> ''", Fuera0(p.PassiveAt(pwx - 50, pwy + ny + nh // 2)))
+pr[1].name.GetPos(&n1x, &n1y, &n1w, &n1h)
+hit1 := p.PassiveAt(pwx + n1x + 2, pwy + n1y + n1h - 1)
+Check("PassiveAt: última fila de píxeles de la 1ª", IsObject(hit1) && hit1["indice"] = 1 && hit1["nombre"] = "Ice Breaker")
+p.Update(vmHecha)
+pr[2].name.GetPos(&hx, &hy, &hw, &hh)
+hitH := p.PassiveAt(pwx + hx + hw // 2, pwy + hy + hh // 2)
+Check("PassiveAt: fila hecha (✓) también", IsObject(hitH) && hitH["indice"] = 2 && hitH["nombre"] = "Falling Rain")
+vmSinPas := vmFull.Clone(), vmSinPas["pasivas"] := []
+p.Update(vmSinPas)
+Check("PassiveAt: sin pasivas -> ''", Fuera0(p.PassiveAt(pwx + hx + hw // 2, pwy + hy + hh // 2)) && !pr[1].name.Visible)
+p.Update(vmFull)
+WinMove(pwx + 30, pwy + 20, , , p.gui)
+pr[2].name.GetPos(&nx, &ny, &nw, &nh)
+hitM := p.PassiveAt(pwx + 30 + nx + nw // 2, pwy + 20 + ny + nh // 2)
+Check("PassiveAt: sigue al panel movido", IsObject(hitM) && hitM["indice"] = 2)
+p.Hide()
+Check("PassiveAt: panel oculto -> ''", Fuera0(p.PassiveAt(pwx + 30 + nx + nw // 2, pwy + 20 + ny + nh // 2)))
+WinMove(pwx, pwy, , , p.gui)
+p.Show()
+
 ; altura máxima: muchas notas largas -> recorta por orden
 vmMax := vmFull.Clone()
 vmMax["notas"] := [vmFull["notas"][2], vmFull["notas"][2], vmFull["notas"][2]]

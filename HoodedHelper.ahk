@@ -42,6 +42,7 @@ Persistent
 #Include lib\GemColors.ahk
 #Include lib\TreeMap.ahk
 #Include lib\TreeMapPopup.ahk
+#Include lib\PassiveHover.ahk
 #Include lib\Toasts.ahk
 #Include lib\SettingsWindow.ahk
 #Include lib\Diagnostico.ahk
@@ -81,6 +82,11 @@ class App {
     static mascot := ""
     static wizard := ""
     static arbol := ""       ; TreeMapPopup (minimapa del árbol) o ""
+    static arbolPorClic := false    ; minimapa abierto con clic (modo interactivo): el hover no lo cierra
+    static hover := ""              ; PassiveHover (minimapa al dejar el ratón sobre una pasiva clave)
+    static hoverFn := ""            ; App.HoverTick (SetTimer de 100 ms solo con el panel visible)
+    static hoverOn := false
+    static hoverX := "", hoverY := "", hoverInfo := ""   ; última posición del cursor y pasiva bajo ella
     static importer := ""
     static gw := ""
     static rb := ""
@@ -153,6 +159,8 @@ class App {
             try {
                 this.arbol := TreeMapPopup(this.dir "\data\arbol_pasivas.json")
                 this.panel.OnPassiveClick := (nombre, x, y) => this.ShowTreeMap(nombre, x, y)
+                this.hover := PassiveHover()
+                this.hoverFn := ObjBindMethod(this, "HoverTick")
             } catch as e
                 this.LogError("TreeMap", e)
         }
@@ -882,12 +890,113 @@ class App {
     static ShowTreeMap(nombre, x, y) {
         if !IsObject(this.arbol)
             return
-        clase := this.gs.clsBase
-        if (clase = "" && IsObject(this.bd))
-            try clase := GameState.BaseClass(this.bd.info["clase"])
-        try this.arbol.Toggle(nombre, clase, x, y)
-        catch as e
+        clase := this.TreeMapClase(&nota)
+        try {
+            ; ya abierto por el hover con esta pasiva: el clic lo deja fijo (ya no se cierra al apartar el ratón)
+            if (IsObject(this.hover) && this.hover.abierto = nombre && this.arbol.IsVisible())
+                this.arbolPorClic := true
+            else
+                this.arbolPorClic := this.arbol.Toggle(nombre, clase, x, y, , , , nota) ? true : false
+        } catch as e
             this.LogError("TreeMap", e)
+        if IsObject(this.hover) {
+            this.hover.Reset()
+            this.hover.Bloquear(nombre)       ; si el clic lo cierra, no reabrirlo mientras siga encima
+        }
+    }
+
+    ; clase para el camino del minimapa: la de la BUILD (sus pasivas clave son para esa clase); solo sin
+    ; build se usa la del personaje del log. Si no coinciden, nota = aviso que se pinta en el minimapa.
+    static TreeMapClase(&nota) {
+        clase := "", clasePj := this.gs.clsBase
+        if IsObject(this.bd)
+            try clase := GameState.BaseClass(this.bd.info["clase"])
+        if (clase = "")
+            clase := clasePj
+        nota := (clasePj != "" && clase != "" && clasePj != clase) ? I18n.T("treemap.otraClase", clase, clasePj) : ""
+        return clase
+    }
+
+    ; ---- minimapa al dejar el ratón sobre una pasiva clave (también en modo normal) ----
+    ; El panel es click-through (no recibe WM_MOUSEMOVE): se sondea la posición del cursor (GetCursorPos,
+    ; nada del juego) cada 100 ms, solo con árbol, [general] arbolAlPasar=1 y el panel visible.
+    ; Las reglas de tiempos están en lib\PassiveHover.ahk.
+    static HoverSync() {
+        g := this.cfg["general"]
+        want := IsObject(this.arbol) && IsObject(this.hover) && (g.Has("arbolAlPasar") ? g["arbolAlPasar"] : 1)
+            && IsObject(this.panel) && this.panel.IsVisible()
+        if (want && !this.hoverOn) {
+            this.hoverOn := true, this.hoverX := ""
+            SetTimer(this.hoverFn, 100)
+        } else if (!want && this.hoverOn) {
+            this.hoverOn := false
+            SetTimer(this.hoverFn, 0)
+            this.HoverCerrar()
+        }
+    }
+
+    ; cierra el minimapa si lo abrió el hover (el abierto con clic se queda) y olvida el estado
+    static HoverCerrar() {
+        if !IsObject(this.hover)
+            return
+        if (this.hover.abierto != "" && !this.arbolPorClic)
+            try this.arbol.Hide()
+        this.hover.Reset()
+        this.hoverX := "", this.hoverInfo := ""
+    }
+
+    static HoverTick() {
+        if (!IsObject(this.arbol) || !IsObject(this.hover))
+            return
+        ; oculto: nada. Atenuado sí (jugando casi siempre lo está): al abrir el minimapa se despierta.
+        if !this.panel.IsVisible() {
+            if (this.hover.abierto != "" || this.hover.cand != "")
+                this.HoverCerrar()
+            return
+        }
+        pt := Buffer(8, 0)
+        if !DllCall("GetCursorPos", "ptr", pt)
+            return
+        x := NumGet(pt, 0, "int"), y := NumGet(pt, 4, "int")
+        vis := this.arbol.IsVisible()
+        if this.arbolPorClic {                    ; abierto con clic: el hover no hace nada hasta que se cierre
+            if vis
+                return
+            this.arbolPorClic := false
+            this.hoverX := ""
+        }
+        if (this.hover.abierto != "" && !vis) {     ; cerrado por otra vía (Esc, clic en él, fin del modo interactivo)
+            ab := this.hover.abierto
+            this.hover.Reset(), this.hover.Bloquear(ab)
+            this.hoverX := ""
+        }
+        if (x = this.hoverX && y = this.hoverY && !this.hover.Pendiente())
+            return                                  ; cursor quieto y nada a la espera: no se recalcula nada
+        if (x != this.hoverX || y != this.hoverY) {
+            this.hoverX := x, this.hoverY := y
+            this.hoverInfo := this.panel.PassiveAt(x, y)
+        }
+        info := this.hoverInfo
+        hit := IsObject(info) ? info["nombre"] : ""
+        sobreMapa := vis && x >= this.arbol.x && x < this.arbol.x + this.arbol.w
+            && y >= this.arbol.y && y < this.arbol.y + this.arbol.h
+        botones := GetKeyState("LButton") || GetKeyState("RButton") || GetKeyState("MButton")
+        acc := PassiveHover.Decidir(this.hover, x, y, hit, sobreMapa, A_TickCount, botones)
+        if (acc = "mostrar" && IsObject(info)) {
+            clase := this.TreeMapClase(&nota)
+            ok := false
+            try ok := this.arbol.Show(info["nombre"], clase, info["x"], info["y"], , , , nota)
+            catch as e
+                this.LogError("TreeMap", e)
+            if ok
+                this.WakeUp()                       ; el panel vuelve a su opacidad mientras se mira el árbol
+            if !ok {                                ; sin nodo o error: no reintentar en cada vuelta
+                if vis
+                    try this.arbol.Hide()
+                this.hover.Reset(), this.hover.Bloquear(hit)
+            }
+        } else if (acc = "ocultar")
+            try this.arbol.Hide()
     }
 
     static ToggleInteractive() {
@@ -958,6 +1067,7 @@ class App {
         if (c["general"]["rutaLog"] != oldLog)
             this.OpenLog()
         this.Refresh()
+        this.HoverSync()      ; [general] arbolAlPasar
     }
 
     ; Mostrar el overlay solo con PoE2 (o nuestras ventanas) en primer plano
@@ -986,6 +1096,7 @@ class App {
             if this.rb
                 try this.rb.Hide()
         }
+        this.HoverSync()      ; el sondeo del ratón para el minimapa solo corre con el panel visible
     }
 
     static GameActive() {
@@ -1472,6 +1583,10 @@ class App {
         g := this.cfg["general"]
         if (!(g.Has("atenuar") ? g["atenuar"] : 1) || this.interactive || this.dimmed)
             return
+        if IsObject(this.arbol) && this.arbol.IsVisible() {     ; mirando el minimapa: no atenuar
+            this.lastActivity := A_TickCount
+            return
+        }
         secs := this.GetPct("atenuarSeg", 20)
         if (A_TickCount - this.lastActivity < secs * 1000)
             return
