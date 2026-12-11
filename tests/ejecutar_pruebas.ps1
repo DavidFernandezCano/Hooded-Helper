@@ -276,7 +276,7 @@ function Add-Prueba {
         Segundos = $(if ($Segundos) { $Segundos } else { $Timeout })
     })
 }
-foreach ($n in 'test_json', 'test_builddata', 'test_trade', 'test_tips', 'test_config_avisos', 'test_version') {
+foreach ($n in 'test_json', 'test_builddata', 'test_trade', 'test_tips', 'test_config_avisos', 'test_version', 'test_autoupdate', 'test_firma') {
     Add-Prueba $n 'ahk' (Join-Path $tests "$n.ahk")
 }
 Add-Prueba 'test_motor' 'ahk' (Join-Path $tests 'test_motor.ahk') -Argumentos @($logEjemplo)
@@ -293,6 +293,8 @@ Add-Prueba 'validar_build' 'py' (Join-Path $tests 'validar_build\probar_validar_
 Add-Prueba 'mobalytics' 'py' (Join-Path $tests 'validar_build\probar_mobalytics.py')
 $tu = Join-Path $tests 'test_updater.ps1'
 if (Test-Path -LiteralPath $tu) { Add-Prueba 'test_updater' 'ps1' $tu -Segundos ([Math]::Max($Timeout, 300)) }
+$ta = Join-Path $tests 'test_autoupdate.ps1'     # compila dos versiones y actualiza una copia en %TEMP%
+if (Test-Path -LiteralPath $ta) { Add-Prueba 'test_autoupdate_e2e' 'ps1' $ta -Segundos ([Math]::Max($Timeout, 600)) }
 $ip = Join-Path $tests 'integracion.ps1'
 if (Test-Path -LiteralPath $ip) { Add-Prueba 'integracion' 'ps1' $ip -Segundos ([Math]::Max($Timeout, 900)) }
 

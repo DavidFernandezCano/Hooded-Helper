@@ -4,6 +4,7 @@
 # Compila Hooded Helper a HoodedHelper.exe (AutoHotkey v2, 64 bits) bajo Wine y prepara la distribución:
 #   dist/HoodedHelper/          exe + .ahk + lib/ consejos/ data/ builds/ assets/ LEEME.md config.ini mis_notas.txt
 #   dist/HoodedHelper_vX.Y.zip  lo mismo comprimido (sin estado/, errores, zonas/frases desconocidas, backup/)
+#   dist/SHA256SUMS.txt         "sha256  HoodedHelper_vX.Y.zip" (subirlo a la release junto al zip)
 #
 # entrada.ahk: nombre del script principal dentro de la carpeta del programa (por defecto HoodedHelper.ahk;
 # si no existe, PoE2Consejero.ahk). En dist/ siempre se llama HoodedHelper.ahk.
@@ -88,7 +89,7 @@ AHK_TIMEOUT=60 "$RUN_AHK" "$HERE/compilar.ahk" "$(winpath "$TMP/HoodedHelper.exe
 
 echo "== 4/4 distribución"
 OUT="$DIST/HoodedHelper"
-rm -rf "$OUT" "$DIST"/HoodedHelper_v*.zip
+rm -rf "$OUT" "$DIST"/HoodedHelper_v*.zip "$DIST/SHA256SUMS.txt"
 mkdir -p "$OUT"
 cp "$TMP/HoodedHelper.exe" "$OUT/"
 cp "$SRC/$ENTRADA" "$OUT/HoodedHelper.ahk"
@@ -108,3 +109,7 @@ ZIP="$DIST/HoodedHelper_v$ZIPVER.zip"
 ( cd "$DIST" && zip -q -r -X "$(basename "$ZIP")" HoodedHelper )
 echo "exe:  $OUT/HoodedHelper.exe ($(stat -c %s "$OUT/HoodedHelper.exe") bytes, versión $VERSION)"
 echo "zip:  $ZIP ($(stat -c %s "$ZIP") bytes, $(unzip -l "$ZIP" | tail -1 | awk '{print $2}') archivos)"
+# Hash del zip para la actualización automática del programa (lib/AutoUpdate.ahk): subir a la release
+# el zip Y dist/SHA256SUMS.txt
+( cd "$DIST" && sha256sum "$(basename "$ZIP")" > SHA256SUMS.txt )
+echo "sums: $DIST/SHA256SUMS.txt"

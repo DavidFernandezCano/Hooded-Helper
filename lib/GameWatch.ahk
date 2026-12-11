@@ -22,12 +22,22 @@
 ; cerrado, una instantánea de la lista de procesos (CreateToolhelp32Snapshot, ~1 ms); la ruta
 ; del exe solo se pide para procesos con nombre de PoE (QueryFullProcessImageName y, si falla,
 ; WMI) y se recuerda para los PID de PoE1 descartados.
+; Pruebas: con la variable de entorno HH_PRUEBAS_RUTA_JUEGO (y el marcador .hh_pruebas junto al programa) solo cuentan los PoE2 cuya ruta empiece
+; por ella (para que un juego real abierto en el PC no cambie el resultado de tests\test_autoupdate.ps1).
 ; Antibaneo: solo lista procesos y lee la ruta del ejecutable; nunca abre la memoria del juego.
 ; =============================================================================
 
 class GameWatch {
     static NameRe := "i)^PathOfExile(?:Steam|_KG|_x64[^\\/]*|Steam_x64)?\.exe$"
     static MarkPoE2 := "Path of Exile 2"
+    ; solo pruebas y solo con el archivo marcador <carpeta del programa>\.hh_pruebas (ver
+    ; VersionPrograma.ModoPruebas; el zip de la release nunca lo trae); vacío = cualquier ruta
+    static FiltroRuta := GameWatch._LeerFiltroRuta()
+
+    static _LeerFiltroRuta() {
+        a := FileExist(A_ScriptDir "\.hh_pruebas")
+        return (a != "" && !InStr(a, "D")) ? EnvGet("HH_PRUEBAS_RUTA_JUEGO") : ""
+    }
 
     OnStart := ""
     OnExit := ""
@@ -124,7 +134,7 @@ class GameWatch {
             path := GameWatch._ExePath(p.pid, p.name)
             if (path = "")
                 continue                  ; aún arrancando o sin acceso: se reintenta en el próximo tick
-            if InStr(path, GameWatch.MarkPoE2)
+            if InStr(path, GameWatch.MarkPoE2) && (GameWatch.FiltroRuta = "" || InStr(path, GameWatch.FiltroRuta) = 1)
                 found := {pid: p.pid, path: path}
             else
                 this._ignored[p.pid] := path

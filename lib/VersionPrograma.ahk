@@ -4,17 +4,22 @@
 ; VersionPrograma.ahk — aviso de versión nueva del PROGRAMA (exe y código) de Hooded Helper
 ;
 ; El actualizador (Updater.ahk) solo trae datos; el programa nuevo llega con el zip de la release.
-; Esto solo AVISA: consulta la última release de GitHub y compara versiones. Nunca descarga ni
-; instala nada; el usuario abre la página de la release en el navegador si quiere.
+; Esto solo consulta la última release de GitHub y compara versiones (nunca descarga): con
+; [actualizacion] programa=auto, lib\AutoUpdate.ahk descarga e instala el zip de la release (lista de
+; assets en r["assets"]); con "avisar", el usuario abre la página de la release en el navegador.
 ;
 ;   v := VersionPrograma.Local(dir)       ; versión del programa: la del .exe (FileGetVersion) o, sin
 ;                                         ; compilar, la de ";@Ahk2Exe-SetVersion" de dir\HoodedHelper.ahk
 ;                                         ; (ÚNICA fuente de la versión). "1.1.0" o "" si no se sabe.
 ;   VersionPrograma.Comprobar(cb)         ; ASÍNCRONO (WinHttp + SetTimer, máx. TimeoutMs): llama a
-;       cb(r) con r = Map(ok, version, tag, url, nombre, error, silencioso). Devuelve false si ya hay
+;       cb(r) con r = Map(ok, version, tag, url, nombre, error, silencioso, assets). Devuelve false si ya hay
 ;       una comprobación en curso (entonces no llama a cb). silencioso = fallo de red, tiempo agotado
 ;       o límite de la API (403/429): no merece entrar en errores.txt.
-;   VersionPrograma.ParseRelease(texto)   ; JSON de /releases/latest -> mismo Map que arriba (sin red)
+;   VersionPrograma.ParseRelease(texto)   ; JSON de /releases/latest -> mismo Map que arriba (sin red);
+;                                         ; assets = Array de Map(nombre, url, tam) (browser_download_url)
+;   VersionPrograma.ApiUrl()              ; UrlApi o, SOLO para pruebas, HH_PRUEBAS_URL_RELEASES si es
+;                                         ; http://127.0.0.1 o http://localhost (servidor de releases local)
+;                                         ; y existe el marcador <dirPrograma>\.hh_pruebas (ModoPruebas)
 ;   VersionPrograma.Normalizar("v1.2")    ; "1.2"; "" si no es una versión final (1.2-beta, rc, ...)
 ;   VersionPrograma.Comparar(a, b)        ; >0 si a es más nueva que b (numérica por partes; 1.1 = 1.1.0)
 ;   VersionPrograma.Corta("1.1.0.0")      ; "1.1" (para enseñar)
@@ -34,6 +39,34 @@ class VersionPrograma {
     static TimeoutMs := 15000
     static MaxTam := 4 * 1024 * 1024
     static _enCurso := ""
+
+    ; URL de la API de la última release. Pruebas: variable de entorno HH_PRUEBAS_URL_RELEASES con la URL
+    ; completa de un "releases/latest" falso; solo se acepta en 127.0.0.1 / localhost (nunca otro host)
+    ; y con el marcador de pruebas (ModoPruebas).
+    static ApiUrl() {
+        p := VersionPrograma.UrlPruebas()
+        return p != "" ? p : VersionPrograma.UrlApi
+    }
+
+    ; Modo de pruebas: los ganchos HH_PRUEBAS_URL_RELEASES, HH_PRUEBAS_SIN_FIRMA (AutoUpdate) y
+    ; HH_PRUEBAS_RUTA_JUEGO (GameWatch) solo se aceptan si existe el ARCHIVO marcador <carpeta del
+    ; programa>\.hh_pruebas. El zip de la release nunca lo trae (tools\compilar.bat solo copia lib, lang,
+    ; data... y unos pocos archivos con nombre fijo; AutoUpdate.Clasificar lo protege) y las pruebas lo
+    ; crean en sus copias temporales. Así una variable de entorno puesta por otro programa no basta.
+    static MarcadorPruebas := ".hh_pruebas"
+    static DirPruebas := A_ScriptDir        ; carpeta del programa (las pruebas .ahk lo cambian)
+
+    static ModoPruebas(dir := "") {
+        a := FileExist(RTrim(dir != "" ? dir : VersionPrograma.DirPruebas, "\") "\" VersionPrograma.MarcadorPruebas)
+        return a != "" && !InStr(a, "D")
+    }
+
+    static UrlPruebas() {
+        if !VersionPrograma.ModoPruebas()
+            return ""
+        p := Trim(EnvGet("HH_PRUEBAS_URL_RELEASES"))
+        return RegExMatch(p, "i)^http://(127\.0\.0\.1|localhost)(:\d{1,5})?/[^\s`"'<>]*$") ? p : ""
+    }
 
     ; ---------------------------------------------------------------- versiones
     ; "1.1" / "v1.2" / "V 1.2.1" / " 01.2 " -> "1.1" / "1.2" / "1.2.1" / "1.2". Pre-releases y
@@ -135,6 +168,14 @@ class VersionPrograma {
         }
         r["version"] := v
         r["url"] := VersionPrograma.UrlSegura(o.Has("html_url") ? o["html_url"] : "")
+        if o.Has("assets") && (o["assets"] is Array) {
+            for a in o["assets"] {
+                if !(a is Map) || !a.Has("name") || !a.Has("browser_download_url")
+                    continue
+                tam := a.Has("size") && IsNumber(a["size"]) ? Integer(a["size"]) : -1
+                r["assets"].Push(Map("nombre", String(a["name"]), "url", String(a["browser_download_url"]), "tam", tam))
+            }
+        }
         r["ok"] := true
         return r
     }
@@ -149,7 +190,7 @@ class VersionPrograma {
     }
 
     static _Resultado() => Map("ok", false, "version", "", "tag", "", "url", "", "nombre", "",
-        "error", "", "silencioso", false)
+        "error", "", "silencioso", false, "assets", [])
 
     ; ---------------------------------------------------------------- red (asíncrona)
     static Comprobar(alAcabar) {
@@ -157,7 +198,7 @@ class VersionPrograma {
             return false
         try {
             req := ComObject("WinHttp.WinHttpRequest.5.1")
-            req.Open("GET", VersionPrograma.UrlApi, true)
+            req.Open("GET", VersionPrograma.ApiUrl(), true)
             req.SetRequestHeader("User-Agent", "HoodedHelper")
             req.SetRequestHeader("Accept", "application/vnd.github+json")
             req.SetTimeouts(5000, 5000, 5000, 10000)

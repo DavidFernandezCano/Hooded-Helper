@@ -70,6 +70,9 @@ function Prueba-Modo([string]$m) {
         Remove-Item (Join-Path $prog $f) -ErrorAction SilentlyContinue
     }
     Set-Content (Join-Path $prog 'estado\aviso_aceptado.txt') 'ok'
+    # marcador de pruebas: los ganchos HH_PRUEBAS_* (URL de releases, ruta del juego, firma) solo valen con él
+    # (el zip de la release nunca lo trae; ver VersionPrograma.ModoPruebas)
+    Set-Content (Join-Path $prog '.hh_pruebas') 'pruebas'
 
     $rutaLog = Join-Path $it 'logs\Client.txt'
     $general = @("rutaLog=$rutaLog", 'soloConJuego=0', 'atenuarSeg=8', 'asistenteHecho=1')

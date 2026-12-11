@@ -31,7 +31,9 @@
 ;   sw.OnCheckProgram := () => ...   ; enlace "Comprobar versión del programa" (Más, junto al botón anterior;
 ;       funciona aunque la URL de datos esté vacía: es una acción explícita del usuario). Estado y enlace con
 ;       sw.SetProgramStatus(texto [, color [, url]]): con url (página de la release en github.com) el enlace
-;       pasa a "Ver la descarga en GitHub" y la abre en el navegador. Nunca se descarga nada.
+;       pasa a "Ver la descarga en GitHub" y la abre en el navegador. Desde aquí nunca se descarga nada:
+;       la instalación automática ([actualizacion] programa=auto, selector «Programa» junto a la casilla)
+;       la hace el programa al arrancar (lib\AutoUpdate.ahk).
 ;   sw.OnDiagnostico := () => ...    ; "Crear diagnóstico para enviar" (Más). Si devuelve una ruta (texto),
 ;       se muestra "Creado: <archivo>"; o usa sw.SetDiagStatus(texto [, color]).
 ;   sw.OnWizard := () => ...         ; "Volver a abrir el asistente de inicio" (Más)
@@ -1273,7 +1275,15 @@ class SettingsWindow {
         DllCall("SendMessage", "ptr", this.edUrl.Hwnd, "uint", 0x1501, "ptr", 1,
             "str", this._L("mas.urlCue"))
         y += 38
-        this._Casilla(G, x, y, "actualizacion.auto", this._L("mas.auto"), 300)
+        this._Casilla(G, x, y, "actualizacion.auto", this._L("mas.auto"), 232)
+        ; versión nueva del PROGRAMA: Auto (se instala sola al arrancar con el juego cerrado) | Avisar | No
+        this._Txt(G, "x" (x + 266) " y" y " w74 h27 0x200 Right", this._L("mas.programa"), 12, C.txt)
+        this.progSeg := Map()
+        sx := x + 346, sw := (w - 346 - 2 * 3) // 3
+        for i, v in [["auto", this._L("mas.progAuto")], ["avisar", this._L("mas.progAvisar")], ["no", this._L("mas.progNo")]] {
+            this.progSeg[v[1]] := this._Segmento(G, sx, y, (i = 3 ? x + w - sx : sw), 27, v[2], "_ElegirProgramaUpd", v[1])
+            sx += sw + 3
+        }
         y += 32
         this.btnUpd := this._Boton(G, x, y, 250, 30, this._L("mas.buscar"), false, "_BotonActualizar", 0xE895)
         ; versión del programa: enlace "Comprobar…" o, si hay una nueva, "Ver la descarga en GitHub"
@@ -1688,6 +1698,7 @@ class SettingsWindow {
         this._PintarPosicion()
         this._PintarEscala()
         this._PintarIdioma()
+        try this._PintarProgramaUpd()
         this._PintarPersonaje()
         this._PintarAtajoComercio()
         this.edLiga.Value := e["comercio"]["liga"]
@@ -2754,6 +2765,24 @@ class SettingsWindow {
         try cbs(Config.Clone(nuevo))
         this._MarcarAjustes()
         return true
+    }
+
+    ; ----- versión nueva del programa: [actualizacion] programa = auto | avisar | no -----
+    _ElegirProgramaUpd(v) {
+        this.edit["actualizacion"]["programa"] := Config.NormProgramaUpd(v)
+        this._PintarProgramaUpd()
+        this._MarcarAjustes()
+    }
+
+    _PintarProgramaUpd() {
+        C := SettingsWindow.C
+        sel := Config.NormProgramaUpd(this.edit["actualizacion"].Has("programa") ? this.edit["actualizacion"]["programa"] : "")
+        for v, seg in this.progSeg {
+            on := (v = sel)
+            this._Recolorear(seg.texto, on ? C.bg : C.txt, on ? C.oro : C.btn)
+            for m in seg.marco
+                this._Recolorear(m, , on ? C.oro : C.btnBorde)
+        }
     }
 
     ; ----- idioma -----

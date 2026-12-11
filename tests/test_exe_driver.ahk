@@ -52,8 +52,18 @@ Dialogos(pid, cuando) {
 ; --- metadatos del exe (recursos que mete tools/compilar.ahk)
 v := FileGetVersion(exe)
 Out("versión del exe: " v)
-if (v != "1.1.0.0")
-    Fallo("versión inesperada: " v)
+; la versión esperada sale de ;@Ahk2Exe-SetVersion del HoodedHelper.ahk del repo (única fuente)
+esperada := ""
+try Loop Read, A_ScriptDir "\..\HoodedHelper.ahk" {
+    if RegExMatch(A_LoopReadLine, "i)^\s*;@Ahk2Exe-SetVersion\s+(\S+)", &m) {
+        esperada := m[1]
+        break
+    }
+}
+while (esperada != "" && StrSplit(esperada, ".").Length < 4)
+    esperada .= ".0"
+if (esperada = "" || v != esperada)
+    Fallo("versión inesperada: " v " (esperada " esperada ")")
 n := DllCall("Shell32\ExtractIconExW", "str", exe, "int", -1, "ptr", 0, "ptr", 0, "uint", 0, "uint")
 Out("grupos de iconos: " n)
 hIcon := 0

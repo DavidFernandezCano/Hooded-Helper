@@ -13,7 +13,7 @@
   peticiones req_<nombre> y espera done_<nombre> (las atiende un vigilante externo). Si no, se saltan.
 
 .PARAMETER Compilar
-  Compila antes con tools\compilar.bat (con ZIPVER=1.1).
+  Compila antes con tools\compilar.bat (ZIPVER = versión de HoodedHelper.ahk).
 
 .PARAMETER Timeout
   Segundos máximos para el driver (por defecto 120).
@@ -42,7 +42,9 @@ $IT = Join-Path $env:TEMP 'HoodedHelper_itexe'
 if (-not (Test-Path $AHK)) { Write-Host "No encuentro AutoHotkey v2 en $AHK (o define AHK_EXE)"; exit 1 }
 
 if ($Compilar) {
-    $env:ZIPVER = '1.1'
+    # versión del zip = ;@Ahk2Exe-SetVersion de HoodedHelper.ahk sin el ".0" final (1.2.0 -> 1.2)
+    $sv = Select-String -Path (Join-Path $SRC 'HoodedHelper.ahk') -Pattern '^\s*;@Ahk2Exe-SetVersion\s+(\S+)' | Select-Object -First 1
+    $env:ZIPVER = if ($sv) { $sv.Matches[0].Groups[1].Value -replace '\.0$', '' } else { '1.2' }
     & cmd.exe /c "`"$SRC\tools\compilar.bat`""
     if ($LASTEXITCODE -ne 0) { Write-Host "ERROR: tools\compilar.bat ha fallado (código $LASTEXITCODE)"; exit 1 }
 }

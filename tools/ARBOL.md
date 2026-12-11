@@ -44,15 +44,17 @@ el mismo resultado byte a byte con la 0.5).
 
 ## 3. Comprobar
 
-El script imprime nodos por tipo, conexiones, límites, inicios y avisos. Referencia 0.5.5:
+El script imprime nodos por tipo, conexiones, límites, inicios y avisos. Referencia:
 
-| Dato | 0.5.5 |
-|---|---|
-| Nodos | 4093 (2781 pequeños, 293 atributos, 968 notables, 33 keystones, 12 joyas, 6 inicios) |
-| Conexiones | 4749 |
-| Excluidos | 431 de ascendencia, 368 maestrías, 22 aislados (huecos «Sinister», notables sueltos) |
-| Tamaño | ~349 KB (el actualizador admite hasta 50 MB por archivo; ideal < 1 MB) |
-| Límites | [-12576, -12361, 12638, 12650] |
+| Dato | 0.5.5 | 1.0.0 (11-dic-2026, PoB `TreeData/1_0/tree.lua`; solo hay .lua) |
+|---|---|---|
+| Nodos | 4093 (2781 s, 293 A, 968 N, 33 K, 12 J, 6 I) | 4458 (3000 s, 305 A, 1049 N, 38 K, 60 J, 6 I) |
+| Excluidos | 431 ascendencia, 368 maestrías, 22 aislados | 23 aislados (huecos «Sinister», notables sueltos) |
+| Tamaño | ~349 KB | ~381 KB |
+| Límites | [-12576, -12361, 12638, 12650] | [-12807, -12392, 12638, 12655] |
+
+Fuente oficial alternativa: https://github.com/grindinggear/poe2-skilltree-export (tag `1.0.0`, `data.json`,
+formato distinto al de PoB: el script lee el de PoB).
 
 Revisa que:
 - **No** haya aviso de «nodos no alcanzables desde los inicios» (el grafo debe ser conexo).
