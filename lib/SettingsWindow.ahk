@@ -1135,6 +1135,9 @@ class SettingsWindow {
         y += 38
         this.bdImportAyuda := this._Txt(G, "x" x " y" y " w" w " h32",
             this._L("bd.importarAyuda"), 12, C.tenue)
+        y += 40
+        ; minimapa del árbol al dejar el ratón sobre una pasiva clave del panel ([general] arbolAlPasar)
+        this._Casilla(G, x, y, "arbolAlPasar", this._L("bd.arbolAlPasar"), w - 28)
 
         ; ---- columna derecha: cómo es una build ----
         this._Rect(G, 552, y0, 1, H - 66 - y0, C.borde)

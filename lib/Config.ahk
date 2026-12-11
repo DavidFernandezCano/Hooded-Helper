@@ -27,7 +27,8 @@
 ;              esperarJuego (1/0, 1: sin el juego abierto, esperar en la bandeja sin mostrar nada),
 ;              cerrarConJuego (1/0, 0: salir al cerrarse PoE2), botonRegex (1/0, 1: botón de regex junto al panel),
 ;              mascotaPersonaje (carpeta de assets\mascota\<id>\, "encapuchado"; otra: "picaro";
-;              se guarda en minúsculas, solo a-z 0-9 _ -)
+;              se guarda en minúsculas, solo a-z 0-9 _ -),
+;              arbolAlPasar (1/0, 1: minimapa del árbol al dejar el ratón quieto sobre una pasiva clave del panel)
 ;              Compatibilidad: si solo existe la clave vieja "opacidad", vale para panel y avisos
 ;              (Save la sustituye por las dos nuevas).
 ;   [atajos]   mostrar=F2, interactivo=^F2, avisos=F3, ajustes=^F4, masOpaco=^!PgUp, menosOpaco=^!PgDn,
@@ -68,7 +69,7 @@ class Config {
         ["general", ["rutaLog", "opacidadPanel", "opacidadAvisos", "atenuar", "atenuarSeg",
             "opacidadAtenuada", "avisos", "diseño", "build", "buildAuto", "escala", "tamanoLetra",
             "mascota", "mascotaAlto", "sonido", "asistenteHecho", "idioma", "conWindows", "esperarJuego",
-            "cerrarConJuego", "botonRegex", "mascotaPersonaje"]],
+            "cerrarConJuego", "botonRegex", "mascotaPersonaje", "arbolAlPasar"]],
         ["atajos", ["mostrar", "interactivo", "avisos", "ajustes", "masOpaco", "menosOpaco", "comercio", "ocultarCon"]],
         ["posicion", ["panelX", "panelY"]],
         ["avisos", ["x", "y", "ancho", "maxVisibles", "direccion", "duracion", "duracionImportante"]],
@@ -90,7 +91,8 @@ class Config {
                 "atenuarSeg", 20, "opacidadAtenuada", 35, "avisos", 1, "diseño", "checklist",
                 "build", "", "buildAuto", 1, "escala", "auto", "tamanoLetra", 100, "mascota", 1,
                 "mascotaAlto", 84, "sonido", 0, "asistenteHecho", 0, "idioma", "auto", "conWindows", 0,
-                "esperarJuego", 1, "cerrarConJuego", 0, "botonRegex", 1, "mascotaPersonaje", "encapuchado"),
+                "esperarJuego", 1, "cerrarConJuego", 0, "botonRegex", 1, "mascotaPersonaje", "encapuchado",
+                "arbolAlPasar", 1),
             "atajos", Map("mostrar", "F2", "interactivo", "^F2", "avisos", "F3", "ajustes", "^F4",
                 "masOpaco", "^!PgUp", "menosOpaco", "^!PgDn", "comercio", "^F5", "ocultarCon", "M"),
             "posicion", Map("panelX", "", "panelY", "", "avisosX", "", "avisosY", ""),
@@ -204,7 +206,7 @@ class Config {
         for k, r in Config.Rangos
             g[k] := Max(r[1], Min(r[2], Config._Int(g[k], d["general"][k])))
         for k in ["avisos", "atenuar", "buildAuto", "mascota", "sonido", "asistenteHecho", "conWindows",
-                "esperarJuego", "cerrarConJuego", "botonRegex"]
+                "esperarJuego", "cerrarConJuego", "botonRegex", "arbolAlPasar"]
             g[k] := Config._Bool(g[k], d["general"][k])
         g["escala"] := Config.NormEscala(g["escala"])
         idi := StrLower(Trim(String(g["idioma"])))
@@ -452,6 +454,9 @@ esperarJuego=1
 cerrarConJuego=0
 ; Botón de regex (búsquedas para tiendas y alijo) junto al panel: 1 = sí, 0 = no.
 botonRegex=1
+; Minimapa del árbol al dejar el ratón quieto (medio segundo) sobre una pasiva
+; clave del panel: 1 = sí, 0 = no (sigue funcionando el clic con Ctrl+F2).
+arbolAlPasar=1
 ; 1 = el asistente de inicio ya se completó (no se vuelve a abrir solo).
 ; Ponlo a 0 para que salga otra vez al arrancar.
 asistenteHecho=0

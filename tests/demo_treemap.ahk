@@ -270,6 +270,12 @@ if FileExist(real) {
             Out("  render real desde la clase más lejana (" lejos "): " inf.ms " ms, nodos visibles " inf.nodos ", flecha " inf.flecha ", camino " inf.camino)
             GuardarPng(hbm, "render_real_lejano_" lejos)
             TreeMap.FreeBitmap(hbm)
+            ; build de Shadow con personaje de otra clase: camino desde Shadow y nota en la 2.ª línea del pie
+            hbm := mr.RenderBitmap("Essence of the Storm", "Shadow", 300, 300, 1.0, I18n.T("treemap.otraClase", "Shadow", "Warrior"))
+            Check("árbol real: render con nota de otra clase", hbm != 0, mr.error)
+            Check("árbol real: Essence of the Storm cerca de Shadow (sin flecha)", hbm && !mr.lastInfo.flecha, mr.lastInfo.camino)
+            GuardarPng(hbm, "render_real_nota_otra_clase")
+            TreeMap.FreeBitmap(hbm)
             hbm := mr.RenderBitmap("Flow Like Water", clase, 300, 300)
             Check("árbol real: render", hbm != 0, mr.error)
             if hbm {

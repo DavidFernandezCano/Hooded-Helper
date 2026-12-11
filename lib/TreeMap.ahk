@@ -11,7 +11,7 @@
 ;   mapa.Path(desdeId, hastaId) → [ids]               ; BFS por "c"; [] si no hay camino
 ;   mapa.Inicio(claseBase) → id | ""
 ;   mapa.Node(id) → Map(n, x, y, t) | ""
-;   mapa.RenderBitmap(nombre, claseBase, w, h, escala := 1.0) → HBITMAP | 0
+;   mapa.RenderBitmap(nombre, claseBase, w, h, escala := 1.0, nota := "") → HBITMAP | 0   (nota: 2ª línea del pie)
 ;       DIB de 32 bpp de arriba abajo, alfa PREMULTIPLICADO (listo para UpdateLayeredWindow).
 ;       Quien lo recibe lo libera con TreeMap.FreeBitmap(hbm). mapa.lastInfo: datos del último dibujo.
 ;   TreeMap.FreeBitmap(hbm) · TreeMap.Shutdown()     ; Shutdown se registra solo con OnExit
@@ -209,7 +209,7 @@ class TreeMap {
     }
 
     ; ---------------------------------------------------------------- dibujo
-    RenderBitmap(nombre, claseBase, w, h, escala := 1.0) {
+    RenderBitmap(nombre, claseBase, w, h, escala := 1.0, nota := "") {
         this.lastInfo := ""
         t0 := TreeMap._Ms()
         w := Max(80, Round(w)), h := Max(80, Round(h))
@@ -225,7 +225,7 @@ class TreeMap {
         camino := si ? this._Bfs(si, ti) : []
 
         ; zonas: cabecera (nombre), mapa, pie (versión del árbol)
-        cabH := Round(28 * ke), pieH := Round(20 * ke)
+        cabH := Round(28 * ke), linH := Round(20 * ke), pieH := nota != "" ? 2 * linH - Round(4 * ke) : linH   ; 2ª línea para la nota
         mx0 := 1, my0 := cabH, mw := w - 2, mh := h - cabH - pieH
         cx := mx0 + mw / 2, cy := my0 + mh / 2
         lado := Min(mw, mh)
@@ -234,8 +234,8 @@ class TreeMap {
         ; encuadre: centrado en el objetivo; zoom que deje ver el inicio (y el camino) si cabe razonablemente
         tx := this._x[ti], ty := this._y[ti]
         zMax := lado / 2400                 ; como mucho ~2400 unidades de árbol en el lado corto
-        zMin := lado / 15000                ; ver más de ~15000 unidades ya no se distingue nada
-        zLocal := lado / 4500
+        zMin := lado / 7000                 ; más lejos de ~7000 unidades ya no se distingue el nodo:
+        zLocal := lado / 4000               ; entonces zoom local alrededor del objetivo + flecha al inicio
         flecha := false
         if si {
             dx := 1, dy := 1
@@ -429,10 +429,12 @@ class TreeMap {
             pad := 10 * ke
             Texto(this._n[ti], Fuente("Segoe UI Semibold", 12), Formato(1), Brocha(TreeMap.C_TITULO), pad, 0, w - 2 * pad, cabH)
             bPie := Brocha(TreeMap.C_PIE)
-            Texto(I18n.T("treemap.pie", this.juego != "" ? this.juego : "?"), fPeq, Formato(0), bPie, pad, my0 + mh, w / 2, pieH)
+            Texto(I18n.T("treemap.pie", this.juego != "" ? this.juego : "?"), fPeq, Formato(0), bPie, pad, my0 + mh, w / 2, linH)
+            if (nota != "")
+                Texto(nota, fPeq, Formato(0), Brocha(TreeMap.C_TITULO), pad, my0 + mh + linH - Round(6 * ke), w - 2 * pad, linH)
             der := !si ? "" : camino.Length ? I18n.T("treemap.puntos", camino.Length - 1) : I18n.T("treemap.sinCamino")
             if (der != "")
-                Texto(der, fPeq, Formato(2), bPie, w / 2, my0 + mh, w / 2 - pad, pieH)
+                Texto(der, fPeq, Formato(2), bPie, w / 2, my0 + mh, w / 2 - pad, linH)
             DllCall("gdiplus\GdipFlush", "Ptr", g, "Int", 1)
         } finally {
             loop res.Length {

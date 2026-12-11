@@ -23,7 +23,7 @@ and supports to use, which item bases to look for, which passives to take and wh
     `Ctrl+F5` (or the **Trade** button in interactive mode) opens the official trade site with that
     search, always **Instant Buyout**.
   - **KEY PASSIVES** for the stage: the ones you have already taken show a green ✓ and the pending ones
-    come first. In interactive mode, click one to see its **passive tree minimap** (section 5).
+    come first. Rest the mouse on one (or click it in interactive mode) to see its **passive tree minimap** (section 5).
   - **NOTES**: up to 3, yours first (`mis_notas.txt`), then the build's important tips.
   - Footer: deaths this session and whether you are inside the zone's XP band.
 - **"League → reward" row**: in campaign zones whose league mechanic gives a guaranteed reward, the panel
@@ -163,9 +163,11 @@ come first; when you take one you get the pop-up "Key passive done: X". It is sa
 `estado\pasivas_<character>.txt`. Note: it compares by the English name; with the Spanish client the log
 may bring the translated name and it will not be ticked.
 
-**Passive tree minimap**: in interactive mode (`Ctrl+F2`) the *KEY PASSIVES* names turn gold. Click one
-and a small window opens with the node, the path from your class's start and "N points from the start";
-another click or leaving interactive mode closes it. It is our own drawing made from
+**Passive tree minimap**: rest the mouse for half a second on a *KEY PASSIVE* name and a small window
+opens with the node, the path from your class's start and "N points from the start"; it closes when you
+move the mouse away (it does not open while a mouse button is held or while the panel is dimmed; turn it off
+in Settings → Build). Clicking works too: in interactive mode (`Ctrl+F2`) the names turn gold and a click
+keeps it open until another click or leaving interactive mode. It is our own drawing made from
 `data/arbol_pasivas.json` (Path of Building's 1.0.0 tree; changes arrive on their own with the
 updater). Ascendancy nodes have no minimap.
 

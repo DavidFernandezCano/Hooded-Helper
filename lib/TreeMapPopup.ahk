@@ -44,11 +44,11 @@ class TreeMapPopup {
 
     Preload(ms := 50) => this.mapa.Preload(ms)
 
-    Show(nombre, claseBase, x, y, w := 300, h := 300, escala := 1.0) {
+    Show(nombre, claseBase, x, y, w := 300, h := 300, escala := 1.0, nota := "") {
         if !this.gui
             return false
         k := (IsNumber(escala) && escala > 0) ? escala + 0 : 1.0
-        hbm := this.mapa.RenderBitmap(nombre, claseBase, Round(w * k), Round(h * k), k)
+        hbm := this.mapa.RenderBitmap(nombre, claseBase, Round(w * k), Round(h * k), k, nota)
         if !hbm {
             this.error := this.mapa.error
             return false
@@ -78,12 +78,12 @@ class TreeMapPopup {
 
     IsVisible(*) => this.visible
 
-    Toggle(nombre, claseBase, x, y, w := 300, h := 300, escala := 1.0) {
+    Toggle(nombre, claseBase, x, y, w := 300, h := 300, escala := 1.0, nota := "") {
         if (this.visible && TreeMap._Clave(nombre) == TreeMap._Clave(this.nombre)) {
             this.Hide()
             return false
         }
-        return this.Show(nombre, claseBase, x, y, w, h, escala)
+        return this.Show(nombre, claseBase, x, y, w, h, escala, nota)
     }
 
     Destroy() {
