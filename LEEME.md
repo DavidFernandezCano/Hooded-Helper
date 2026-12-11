@@ -1,4 +1,4 @@
-# Hooded Helper 1.2
+# Hooded Helper 1.2.1
 
 Overlay para **Path of Exile 2** (Windows 10/11, AutoHotkey v2) centrado en **tu build**. Lee el log del
 juego (`Client.txt`) para saber tu nivel y tu clase, y con la build que hayas importado te dice qué gemas
