@@ -7,7 +7,7 @@
 ;@Ahk2Exe-SetName Hooded Helper
 ;@Ahk2Exe-SetProductName Hooded Helper
 ;@Ahk2Exe-SetDescription Hooded Helper - ayudante de build para Path of Exile 2
-;@Ahk2Exe-SetVersion 1.2.0
+;@Ahk2Exe-SetVersion 1.2.1
 ;@Ahk2Exe-SetCompanyName Hooded Helper
 ;@Ahk2Exe-SetCopyright Uso personal. No afiliado a Grinding Gear Games.
 ;@Ahk2Exe-SetOrigFilename HoodedHelper.exe
