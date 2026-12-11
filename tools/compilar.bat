@@ -75,7 +75,10 @@ if not exist "%OUT%\HoodedHelper.exe" ( echo ERROR: no se ha generado el exe & g
 echo Copiando archivos ...
 copy /y "%SRC%\%ENTRADA%" "%OUT%\HoodedHelper.ahk" >nul
 for %%D in (lib lang consejos data builds assets) do if exist "%SRC%\%%D" robocopy "%SRC%\%%D" "%OUT%\%%D" /e /njh /njs /nfl /ndl /xf errores.txt zonas_desconocidas.txt frases_desconocidas.txt *.bak >nul
-for %%F in (LEEME.md config.ini mis_notas.txt) do if exist "%SRC%\%%F" copy /y "%SRC%\%%F" "%OUT%\" >nul
+for %%F in (LEEME.md README_EN.md LICENSE config.ini mis_notas.txt mis_notas_en.txt) do if exist "%SRC%\%%F" copy /y "%SRC%\%%F" "%OUT%\" >nul
+rem Herramientas de builds (Python 3): validador y conversor de guías de Mobalytics
+if not exist "%OUT%\tools" mkdir "%OUT%\tools"
+for %%F in (validar_build.py mobalytics_a_json.py) do if exist "%SRC%\tools\%%F" copy /y "%SRC%\tools\%%F" "%OUT%\tools\" >nul
 
 echo Comprimiendo ...
 powershell -NoProfile -Command "Compress-Archive -Path '%OUT%' -DestinationPath '%SRC%\dist\HoodedHelper_v%ZIPVER%.zip' -Force"
